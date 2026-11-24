@@ -61,6 +61,37 @@ def mc(n_paths, n_steps, bridge, seed):
     ps = alive.mean(); se = math.sqrt(ps*(1-ps)/n_paths)
     return ps, se
 
+def exact_mc(n_paths, seed, batch=100_000):
+    """Grid-free survival: sample the jump times of both legs, move Z between them as a
+    Brownian motion with drift and apply the exact bridge crossing probability on each gap."""
+    rng = np.random.default_rng(seed); L = p.lam1 + p.lam2; mu = p.muX1 - p.muX2; alive_n = 0
+    for _ in range(n_paths // batch):
+        n = batch; N = rng.poisson(L*T, n); K = N.max()
+        t = np.sort(np.where(np.arange(K)[None, :] < N[:, None], rng.random((n, K))*T, T), axis=1)
+        t = np.concatenate([t, np.full((n, 1), T)], axis=1)
+        Z = np.zeros(n); alive = np.ones(n, bool); prev = np.zeros(n)
+        for k in range(K+1):
+            d = t[:, k]-prev; prev = t[:, k]
+            Zn = Z + mu*d + sigZ*np.sqrt(d)*rng.standard_normal(n)
+            hit = Zn <= m
+            pc = np.zeros(n); ok = (d > 0) & ~hit
+            pc[ok] = np.exp(-2*(Z[ok]-m)*(Zn[ok]-m)/(sigZ**2*d[ok]))
+            hit |= rng.random(n) < pc
+            Z = Zn
+            if k < K:
+                a1 = rng.random(n) < p.lam1/L; up = rng.random(n)
+                j1 = np.where(up < p.p1, rng.exponential(p.eta1_pos, n), -rng.exponential(p.eta1_neg, n))
+                j2 = np.where(up < p.p2, rng.exponential(p.eta2_pos, n), -rng.exponential(p.eta2_neg, n))
+                Z = Z + np.where(k < N, np.where(a1, j1, -j2), 0.0)
+                hit |= Z <= m
+            alive &= ~hit
+        alive_n += alive.sum()
+    ps = alive_n/n_paths
+    return ps, math.sqrt(ps*(1-ps)/n_paths)
+
+t0 = time.time(); ps_ex, se_ex = exact_mc(2_000_000, seed=2026); ex_secs = time.time()-t0
+print(f"exact jump-time MC  p_surv={ps_ex:.6f}+-{se_ex:.6f}  z={(ps_lap-ps_ex)/se_ex:+.2f}  ({ex_secs:.1f}s)", flush=True)
+
 NP = 200_000
 print("=== convergence (Brownian-bridge corrected) ===", flush=True)
 conv=[]
@@ -75,6 +106,7 @@ for ns in (125, 250, 500, 1000, 2000, 4000):
     print(f"  naive   steps={ns:5d}  p_surv={ps:.5f}+-{se:.5f}  z={(ps_lap-ps)/se:+.2f}  ({el:.1f}s)", flush=True)
 
 out={"h0":h0,"laplace_p_surv":float(ps_lap),"laplace_ms":lap_time*1000,"sigma_Z":sigZ,
-     "n_paths":NP,"convergence":conv}
+     "n_paths":NP,"convergence":conv,
+     "exact_jump_time":{"n_paths":2_000_000,"p_surv":ps_ex,"se":se_ex,"z_vs_lap":(ps_lap-ps_ex)/se_ex,"secs":ex_secs}}
 json.dump(out, open("results/mc_convergence.json","w"), indent=2, default=float)
 print("SAVED results/mc_convergence.json", flush=True)

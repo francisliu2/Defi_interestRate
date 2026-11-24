@@ -6,7 +6,7 @@ Computes conditional mean, variance, skewness, and excess kurtosis of Pi_T
 for both the Laplace--resolvent method and Monte Carlo simulation, across a
 range of initial log-health values h0, reporting H0 = exp(h0) alongside
 them where space allows. Also verifies the analytical
-no-shorting limit at h0 = 100.
+no-shorting limit at h0 = 20.
 
 Parameters are loaded from results/params_WBTC_WETH_headline.json (produced by
 jobs/calibrate_btc_eth.py).  Re-running calibrate_btc_eth.py then this
@@ -53,9 +53,9 @@ def main() -> None:
     print(f"Initial prices: WBTC S10={MARKET.S10:.6f}, WETH S20={MARKET.S20:.6f}")
     print(f"Horizon T={T:.6f} yr (1 month = 1/12)")
 
-    # 0.07 sits just above the origination minimum h0_min = 0.0662 (paper Table 3).
+    # 0.07 sits just above the origination minimum h0_min = 0.0662 (paper Table 4).
     H0_LOG_GRID = [0.07, 0.10, 0.25, 0.50, 0.75, 1.00, 1.50, 2.00]
-    H0_NOSHORT = 100.0          # proxy for h0 -> infinity
+    H0_NOSHORT = 20.0           # proxy for h0 -> infinity (exp(gamma*h0) overflows beyond ~50)
 
     MC_PATHS = 100_000
     MC_STEPS = 252
@@ -151,7 +151,7 @@ def main() -> None:
     # ── No-shorting limit ─────────────────────────────────────────────────────────
 
     print("\n" + "=" * 78)
-    print("NO-SHORTING LIMIT  —  h0 = 100 vs. analytical E[exp(k X_{1,T})]")
+    print("NO-SHORTING LIMIT  —  h0 = 20 vs. analytical E[exp(k X_{1,T})]")
     print("=" * 78)
 
     model = BivariateKouModel(params=PARAMS)
@@ -175,7 +175,7 @@ def main() -> None:
         err = abs(lap - anal) / abs(anal)
         print(f"{name:<18}  {lap:>14.8f}  {anal:>14.8f}  {err:>12.2e}")
 
-    # Table 3 of the paper is read from this file.
+    # Table 4 of the paper is read from this file.
     import json
     REPO_ROOT = Path(__file__).resolve().parent.parent
     out = [{"h0": h0, "H0": float(np.exp(h0)),

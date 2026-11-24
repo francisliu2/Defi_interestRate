@@ -61,8 +61,6 @@ def main():
             ax.spines[s].set_visible(False)
     fig.tight_layout()
     fig.savefig(ROOT / "latex/fig_realised_backtest.pdf")
-    fig.savefig(Path("/private/tmp/claude-501/-Users-tedig-Defi-interestRate/"
-                     "24298d8c-dc1d-4d7e-98f9-1cbf1183f1e1/scratchpad/fig_rb.png"), dpi=130)
     print("saved latex/fig_realised_backtest.pdf")
 
 

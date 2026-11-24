@@ -1,5 +1,6 @@
 #!/bin/bash
-# Reproduce Sections 6-7 and Table D.2 of latex/optimal_long_short_merged.tex.
+# Reproduce Sections 6-7 (Tables 3-5, Figure 1, the log-wealth check) and Table 17 of
+# latex/optimal_long_short_merged.tex.
 #
 # Those results use the benchmark parameters (ECF shape parameters with sample drifts),
 # results/params_WBTC_WETH_benchmark.json, built by jobs/build_benchmark_params.py.
@@ -12,7 +13,14 @@
 # Usage: bash jobs/run_merged_benchmark.sh        (about 50 minutes)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-python3 "$ROOT/jobs/build_benchmark_params.py"
+# the uv-locked environment unless PYTHON is set (absolute path: the jobs run from a temp copy)
+if [[ -z "${PYTHON:-}" ]]; then
+  if [[ -x "$ROOT/.venv/bin/python" ]]; then PYTHON="$ROOT/.venv/bin/python"
+  elif command -v uv >/dev/null; then PYTHON="uv run --project $ROOT python"
+  else echo "no .venv and no uv: run 'uv sync --locked' or set PYTHON" >&2; exit 1; fi
+fi
+PY=($PYTHON)
+"${PY[@]}" "$ROOT/jobs/build_benchmark_params.py"
 
 W="$(mktemp -d)"
 trap 'rm -rf "$W"' EXIT
@@ -25,7 +33,7 @@ cd "$W"
 for job in numerical_comparison mc_convergence sensitivity_analysis overshoot_table \
            regime_calibration kelly_sizing; do
   echo "running $job"
-  PYTHONPATH="$W" python3 -u "jobs/$job.py" > "logs/$job.log" 2>&1
+  PYTHONPATH="$W" "${PY[@]}" -u "jobs/$job.py" > "logs/$job.log" 2>&1
 done
 
 OUT="$ROOT/results/merged"

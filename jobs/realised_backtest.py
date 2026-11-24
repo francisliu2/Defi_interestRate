@@ -29,14 +29,23 @@ unlevered benchmark with a Newey--West standard error (daily excess log returns,
   * an ex-ante rule: lever to 2x for the next month only if the trailing 365-day
     realised spread growth (price plus carry) was positive.
 
-Caveats: hourly marks miss intra-hour crossings; forward-filled (stale) hours carry
-the last real oracle price; reserve parameters (b, LTV, bonus) are today's, not the
-historical ones; gas and swap slippage enter only through ``cost_bps``.
+Reserve parameters are historical: the liquidation threshold, maximum LTV and bonus
+in force at each hour come from the on-chain CollateralConfigurationChanged events in
+results/reserve_config_history.csv (jobs/fetch_reserve_config_history.py). A pair
+starts once its collateral was enabled; a governance cut of the threshold can trigger
+liquidation; while the LTV is zero no debt can be added (existing debt may stay), and a fixed
+leverage above the cap in force is capped at resets (``share_resets_capped`` in the output).
+``--params current`` replays with today's constant parameters instead.
 
-Writes results/realised_backtest.json and results/realised_backtest_pairs.csv.
+Caveats: hourly marks miss intra-hour crossings; forward-filled (stale) hours carry
+the last real oracle price; gas and swap slippage enter only through ``cost_bps``.
+
+Writes results/realised_backtest.json and results/realised_backtest_pairs.csv
+(``--params current``: results/realised_backtest_current_params*.{json,csv}).
 """
 from __future__ import annotations
 
+import functools
 import json
 import math
 import sys
@@ -60,6 +69,7 @@ CLASS = {"USDC": "USD", "USDT": "USD", "USDe": "USD", "WBTC": "BTC", "cbBTC": "B
 LEVERAGES = [1.25, 1.5, 2.0, 2.5, 3.0, "max"]
 HORIZONS = [1, 7, 30, 90, 365, "hold"]
 N_PHASES = 4
+MIN_CAP_SHARE = 0.9         # run a fixed L0 only if the cap allows it in at least this share of hours
 NW_LAG_DAYS = 60
 HOLD_STAGGER_DAYS = 120
 COSTS_BPS = [0.0, 10.0]
@@ -72,16 +82,31 @@ def group(c, d):
 
 
 @numba.njit(cache=True)
-def simulate(S1, S2, s1, r2, roll, L, b, bonus, full_mode, cost):
-    """Hourly replay; returns equity path, liquidation events, ruin flag."""
+def _sized_debt(Lx, E0, d_old, c, up):
+    """Debt d with d = (Lx - 1) E_post, where E_post = E0 - c |d - d_old| (cost on the traded debt)."""
+    if up:
+        return (Lx - 1.0) * (E0 + c * d_old) / (1.0 + c * (Lx - 1.0))
+    return (Lx - 1.0) * (E0 - c * d_old) / (1.0 - c * (Lx - 1.0))
+
+
+@numba.njit(cache=True)
+def _replay(S1, S2, s1, r2, roll, ltarget, track_cap, b, bonus, lcap, full_mode, cost):
     n = S1.shape[0]
     eq = np.empty(n)
     n1 = 0.0
     n2 = 0.0
-    E = 1.0
     nliq = 0
     ruined = False
+    n_reset = 0
+    n_capped = 0
+    last_cap = 1.0                       # "max" target: the last cap above one, from the slice start
     for t in range(n):
+        if lcap[t] > 1.0:
+            last_cap = lcap[t]
+            break
+    for t in range(n):
+        if lcap[t] > 1.0:
+            last_cap = lcap[t]
         if t > 0:
             n1 *= math.exp(s1[t] * DT)
             n2 *= math.exp(r2[t] * DT)
@@ -89,17 +114,27 @@ def simulate(S1, S2, s1, r2, roll, L, b, bonus, full_mode, cost):
             eq[t] = 0.0
             continue
         if roll[t]:
-            E = n1 * S1[t] - n2 * S2[t] if t > 0 else 1.0
-            d_new = (L - 1.0) * E
-            E -= cost * abs(d_new - n2 * S2[t])
-            n1 = L * E / S1[t]
-            n2 = (L - 1.0) * E / S2[t]
+            E0 = n1 * S1[t] - n2 * S2[t] if t > 0 else 1.0
+            d_old = n2 * S2[t]
+            Lstar = last_cap if track_cap else ltarget[t]
+            if (Lstar - 1.0) * E0 <= d_old:          # repaying towards the target is always allowed
+                d_new = _sized_debt(Lstar, E0, d_old, cost, False)
+            else:                                    # adding debt: only up to the cap in force
+                d_t = _sized_debt(Lstar, E0, d_old, cost, True)
+                d_c = _sized_debt(lcap[t], E0, d_old, cost, True) if lcap[t] > 1.0 else 0.0
+                d_new = min(d_t, max(d_old, d_c))
+                if d_new < d_t - 1e-12 * max(1.0, abs(E0)):
+                    n_capped += 1
+            n_reset += 1
+            E = E0 - cost * abs(d_new - d_old)
+            n1 = (E + d_new) / S1[t]
+            n2 = d_new / S2[t]
         it = 0
-        while n2 > 0.0 and b * n1 * S1[t] < n2 * S2[t] and it < 50:
-            hf = b * n1 * S1[t] / (n2 * S2[t])
+        while n2 > 0.0 and b[t] * n1 * S1[t] < n2 * S2[t] and it < 50:
+            hf = b[t] * n1 * S1[t] / (n2 * S2[t])
             frac = 1.0 if (full_mode or hf <= 0.95) else 0.5
             repay = frac * n2 * S2[t]
-            seize = repay * (1.0 + bonus) / S1[t]
+            seize = repay * (1.0 + bonus[t]) / S1[t]
             nliq += 1
             if seize >= n1:          # collateral exhausted: bad debt, borrower wiped out
                 n1 = 0.0
@@ -112,7 +147,34 @@ def simulate(S1, S2, s1, r2, roll, L, b, bonus, full_mode, cost):
                 n2 = 0.0
             it += 1
         eq[t] = 0.0 if ruined else n1 * S1[t] - n2 * S2[t]
-    return eq, nliq, ruined
+    return eq, nliq, ruined, (n_capped / n_reset if n_reset else 0.0)
+
+
+def simulate(S1, S2, s1, r2, roll, L, b, bonus, lcap, full_mode, cost):
+    """Hourly replay; returns equity path, liquidation events, ruin flag and the share of resets
+    at which the leverage cap bound.
+
+    ``L`` is the target leverage at each reset: a number, an hourly array (read at reset hours),
+    or ``"max"`` (the cap in force; during a borrowing freeze, LTV 0, the last cap before it).
+    ``b``, ``bonus`` and ``lcap`` (the maximum initial leverage 1/(1 - LTV)) are hourly arrays.
+    A reset may always repay down to the target; it may add debt only up to the cap, and keeps
+    debt it already holds above the cap (Aave v3 checks the LTV only when debt is added). The
+    trading cost is charged on the debt actually traded, and the debt is sized against equity
+    after the cost, so the leverage after a reset is exactly the target (or the cap).
+    """
+    n = len(S1)
+    track = isinstance(L, str)
+    if track and L != "max":
+        raise ValueError(f"unknown leverage spec {L!r}")
+    lt = np.ones(n) if track else np.broadcast_to(np.asarray(L, float), (n,)).astype(float)
+    return _replay(np.asarray(S1, float), np.asarray(S2, float), np.asarray(s1, float),
+                   np.asarray(r2, float), np.asarray(roll, np.bool_), lt, track, np.asarray(b, float),
+                   np.asarray(bonus, float), np.asarray(lcap, float), bool(full_mode), float(cost))
+
+
+def admissible(capA, L):
+    """Run a fixed leverage only if the cap allows it in at least MIN_CAP_SHARE of hours."""
+    return L == "max" or float(np.mean(capA >= L)) >= MIN_CAP_SHARE
 
 
 def load_pair(c, d):
@@ -127,6 +189,35 @@ def load_pair(c, d):
     df = df.ffill().loc[:last].dropna(subset=["S1", "S2"])
     df = df.asfreq("1h").ffill().fillna({"s1": 0.0, "r2": 0.0})
     return df
+
+
+@functools.lru_cache(maxsize=1)
+def _config_history():
+    return pd.read_csv(ROOT / "results/reserve_config_history.csv", parse_dates=["timestamp"])
+
+
+def param_series(collateral, index, current_cfg, mode):
+    """Hourly threshold, bonus and leverage cap for the collateral over ``index``.
+
+    Historical mode: last on-chain configuration at or before each hour (UTC); hours
+    before the collateral was first configured are dropped by the caller (NaN here).
+    """
+    n = len(index)
+    if mode == "current":
+        ltv = current_cfg["ltv"]
+        return (np.full(n, current_cfg["b"]), np.full(n, current_cfg["bonus"]),
+                np.full(n, (1.0 - 1e-6) / (1.0 - ltv)))
+    h = _config_history()
+    # on-chain order: by block, stable within a block, so the last event of an hour wins
+    h = h[h.symbol == collateral].sort_values(["timestamp", "block"], kind="stable").set_index("timestamp")
+    h = h[~h.index.duplicated(keep="last")]
+    # an event at hh:mm applies from the next hourly mark
+    x = h[["liquidation_threshold", "liquidation_bonus", "ltv"]].reindex(
+        h.index.union(index)).ffill().reindex(index)
+    lt, bonus, ltv = (x[c].to_numpy(float) for c in ("liquidation_threshold", "liquidation_bonus", "ltv"))
+    lcap = np.where(ltv > 0, (1.0 - 1e-6) / (1.0 - ltv), 1.0)
+    lt = np.where(lt > 0, lt, np.nan)          # threshold 0 = not usable as collateral
+    return lt, bonus, lcap
 
 
 def roll_mask(n, hours_per_roll, offset):
@@ -153,17 +244,40 @@ def nw_se(x, lag):
     return math.sqrt(max(v, 0.0) / n)
 
 
-def run_pair(args):
-    c, d, cfg = args
+def pair_inputs(c, d, cfg, pmode):
+    """Hourly panel and reserve parameters of a pair, starting once the collateral was enabled
+    on-chain (the same start in both parameter modes, so the modes differ only in parameters)."""
     df = load_pair(c, d)
+    hist = param_series(c, df.index, None, "historical")
+    ok = np.isfinite(hist[0])
+    if not ok.any():
+        raise ValueError(f"{c}: no usable on-chain collateral configuration in reserve_config_history.csv")
+    first = int(np.argmax(ok))
+    df = df.iloc[first:]
+    if pmode == "historical":
+        bA, bonA, capA = (x[first:] for x in hist)
+    else:
+        bA, bonA, capA = param_series(c, df.index, cfg, pmode)
+    off = ~np.isfinite(bA)
+    if off.any():                              # disabled again later: hold the last threshold and bonus
+        bA = pd.Series(bA).ffill().to_numpy()
+        bonA = pd.Series(np.where(off, np.nan, bonA)).ffill().to_numpy()
+    return df, bA, bonA, capA
+
+
+def run_pair(args):
+    c, d, cfg, pmode = args
+    df, bA, bonA, capA = pair_inputs(c, d, cfg, pmode)
     S1, S2 = df["S1"].values, df["S2"].values
     s1, r2 = df["s1"].values, df["r2"].values
     n = len(df)
     years = (n - 1) * DT
-    lmax = (1.0 - 1e-6) / (1.0 - cfg["ltv"])
+    lmax = float(np.max(capA))
+    lcap_typical = float(np.median(capA[capA > 1.0])) if np.any(capA > 1.0) else 1.0   # label of "max"
     out = {"collateral": c, "debt": d, "group": group(c, d), "start": str(df.index[0]),
-           "end": str(df.index[-1]), "years": years, "b": cfg["b"], "ltv": cfg["ltv"],
-           "bonus": cfg["bonus"], "L_max": lmax, "results": []}
+           "end": str(df.index[-1]), "years": years, "params": pmode,
+           "b_range": [float(np.min(bA)), float(np.max(bA))],
+           "L_max_range": [float(np.min(capA)), lmax], "results": []}
     for cost_bps in COSTS_BPS:
         cost = cost_bps * 1e-4
         for mode in ("aave", "full"):
@@ -182,18 +296,19 @@ def run_pair(args):
                     sl = slice(ph if H == "hold" else 0, n)
                     yrs[ph] = (n - sl.start - 1) * DT
                     m = roll_mask(n - sl.start, hpr, 0 if H == "hold" else ph)
-                    base[ph] = simulate(S1[sl], S2[sl], s1[sl], r2[sl], m, 1.0, cfg["b"], cfg["bonus"],
-                                        False, cost)[0]
+                    base[ph] = simulate(S1[sl], S2[sl], s1[sl], r2[sl], m, 1.0, bA[sl], bonA[sl],
+                                        capA[sl], False, cost)[0]
                 for Lspec in LEVERAGES:
-                    L = lmax if Lspec == "max" else float(Lspec)
-                    if L > lmax:
+                    L = Lspec if Lspec == "max" else float(Lspec)
+                    if not admissible(capA, L):
                         continue
-                    g, gx, nl, ru, se = [], [], 0, 0, None
+                    g, gx, nl, ru, se, capped = [], [], 0, 0, None, []
                     for ph in phases:
                         sl = slice(ph if H == "hold" else 0, n)
                         m = roll_mask(n - sl.start, hpr, 0 if H == "hold" else ph)
-                        eq, nliq, ruined = simulate(S1[sl], S2[sl], s1[sl], r2[sl], m, L, cfg["b"],
-                                                    cfg["bonus"], mode == "full", cost)
+                        eq, nliq, ruined, cap_share = simulate(S1[sl], S2[sl], s1[sl], r2[sl], m, L, bA[sl],
+                                                               bonA[sl], capA[sl], mode == "full", cost)
+                        capped.append(cap_share)
                         nl += nliq
                         ru += int(ruined)
                         gl = math.log(eq[-1]) / yrs[ph] if eq[-1] > 0 else -math.inf
@@ -205,17 +320,19 @@ def run_pair(args):
                             dl = dl[np.isfinite(dl)]
                             se = nw_se(dl, NW_LAG_DAYS) * 365.0
                     out["results"].append({
-                        "mode": mode, "cost_bps": cost_bps, "horizon": H, "L0": Lspec, "L": L,
+                        "mode": mode, "cost_bps": cost_bps, "horizon": H, "L0": Lspec,
+                        "L": lcap_typical if Lspec == "max" else L,
                         "growth": float(np.mean(g)), "excess": float(np.mean(gx)),
                         "excess_phases": [float(x) for x in gx], "se_nw": se,
                         "t": (float(np.mean(gx)) / se) if (se and np.all(np.isfinite(gx))) else None,
                         "liquidations": nl / len(phases), "ruined_phases": ru,
+                        "share_resets_capped": float(np.mean(capped)),
                         "unlevered_growth": float(np.mean([math.log(base[p][-1]) / yrs[p] for p in phases])),
                     })
     # calendar-year excess growth, L=2, 30-day rolls (phase 0), Aave mechanics, no cost
     m = roll_mask(n, 30 * 24, 0)
-    eq2 = simulate(S1, S2, s1, r2, m, min(2.0, lmax), cfg["b"], cfg["bonus"], False, 0.0)[0]
-    eq1 = simulate(S1, S2, s1, r2, m, 1.0, cfg["b"], cfg["bonus"], False, 0.0)[0]
+    eq2, _, _, cap2 = simulate(S1, S2, s1, r2, m, 2.0, bA, bonA, capA, False, 0.0)
+    eq1 = simulate(S1, S2, s1, r2, m, 1.0, bA, bonA, capA, False, 0.0)[0]
     s2 = pd.Series(eq2, df.index)
     s1e = pd.Series(eq1, df.index)
     by_year = {}
@@ -226,8 +343,9 @@ def run_pair(args):
             continue
         x2 = math.log(a2.iloc[-1] / a2.iloc[0]) / span if a2.iloc[-1] > 0 else -math.inf
         by_year[str(y)] = {"span": span, "excess": x2 - math.log(a1.iloc[-1] / a1.iloc[0]) / span}
-    out["by_year_L2_30d"] = by_year
-    out["ex_ante_rule"] = ex_ante_rule(df, cfg, lmax)
+    out["by_year_L2_30d"] = by_year if admissible(capA, 2.0) else {}
+    out["by_year_L2_30d_capped_share"] = cap2
+    out["ex_ante_rule"] = ex_ante_rule(df, bA, bonA, capA)
     out["realised_breakeven"] = realised_breakeven(df)
     return out
 
@@ -253,9 +371,8 @@ def realised_breakeven(df):
             "se_margin_nw": nw_se(1.0 - R2 / R1, NW_LAG_DAYS) * 365.0}
 
 
-def ex_ante_rule(df, cfg, lmax, L=2.0, lookback_days=365, roll_days=30):
+def ex_ante_rule(df, bA, bonA, capA, L=2.0, lookback_days=365, roll_days=30):
     """Lever to L for the next roll only if trailing spread growth (price + carry) > 0."""
-    L = min(L, lmax)
     S1, S2, s1, r2 = (df[k].values for k in ("S1", "S2", "s1", "r2"))
     n, lb, hpr = len(df), lookback_days * 24, roll_days * 24
     if n < lb + 4 * hpr:
@@ -263,22 +380,19 @@ def ex_ante_rule(df, cfg, lmax, L=2.0, lookback_days=365, roll_days=30):
     spread = np.log(S1 / S2) + np.cumsum(s1 - r2) * DT
     sl = slice(lb, n)
     S1, S2, s1, r2, spread_t = S1[sl], S2[sl], s1[sl], r2[sl], spread
+    bA, bonA, capA = bA[sl], bonA[sl], capA[sl]
     m = roll_mask(len(S1), hpr, 0)
     rolls = np.flatnonzero(m)
     signal = np.array([spread_t[lb + k] - spread_t[k] > 0 for k in rolls])
-    # replay: leverage is L on rolls with a positive signal, 1 otherwise
+    # one continuous replay per rule (so debt carries across rolls as in the main replay):
+    # target leverage L on rolls with a positive signal, 1 otherwise
+    if not admissible(capA, L):
+        return None
     eqs = {}
     for name, Ls in (("rule", np.where(signal, L, 1.0)), ("always", np.full(len(rolls), L)),
                      ("unlevered", np.ones(len(rolls)))):
-        eq = np.empty(len(S1))
-        E = 1.0
-        for i, r0 in enumerate(rolls):
-            r1 = rolls[i + 1] if i + 1 < len(rolls) else len(S1)
-            seg = simulate(S1[r0:r1] * 1.0, S2[r0:r1] * 1.0, s1[r0:r1], r2[r0:r1],
-                           roll_mask(r1 - r0, 0, 0), Ls[i], cfg["b"], cfg["bonus"], False, 0.0)[0]
-            eq[r0:r1] = E * seg
-            E = eq[r1 - 1]
-        eqs[name] = eq
+        target = np.repeat(Ls, np.diff(np.append(rolls, len(S1))))
+        eqs[name] = simulate(S1, S2, s1, r2, m, target, bA, bonA, capA, False, 0.0)[0]
     years = (len(S1) - 1) * DT
     g = {k: (math.log(v[-1]) / years if v[-1] > 0 else -math.inf) for k, v in eqs.items()}
     return {"years": years, "share_levered": float(signal.mean()), "growth": g,
@@ -293,7 +407,7 @@ def summarise(pairs):
             rows.append({"collateral": p["collateral"], "debt": p["debt"], "group": p["group"],
                          "years": p["years"], **{k: r[k] for k in ("mode", "cost_bps", "horizon",
                          "L0", "L", "growth", "excess", "se_nw", "t", "liquidations",
-                         "ruined_phases", "unlevered_growth")}})
+                         "ruined_phases", "unlevered_growth", "share_resets_capped")}})
     df = pd.DataFrame(rows)
     df["horizon"] = df["horizon"].astype(str)
     df["L0"] = df["L0"].astype(str)
@@ -310,6 +424,12 @@ def summarise(pairs):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--params", choices=["historical", "current"], default="historical",
+                    help="reserve parameters: on-chain history (default) or today's constant values")
+    pmode = ap.parse_args().params
+    suffix = "_current_params" if pmode == "current" else ""
     cs = pd.read_csv(ROOT / "results/pair_cross_section_daily.csv")
     cfgs = pd.read_csv(ROOT / "data/AAVE_full/reserve_configs_v3_eth.csv").set_index("symbol")
     tasks = []
@@ -318,10 +438,10 @@ def main():
         row = cfgs.loc[c]
         tasks.append((c, d, {"b": float(row["reserveLiquidationThreshold"]),
                              "ltv": float(row["baseLTVasCollateral"]),
-                             "bonus": float(row["liquidationBonus"])}))
+                             "bonus": float(row["liquidationBonus"])}, pmode))
     t0 = time.time()
     simulate(np.ones(3), np.ones(3), np.zeros(3), np.zeros(3), np.ones(3, np.bool_),
-             1.0, 0.8, 0.05, False, 0.0)          # compile once before forking
+             1.0, np.full(3, 0.8), np.full(3, 0.05), np.full(3, 5.0), False, 0.0)   # compile once
     with Pool() as pool:
         pairs = []
         for k, res in enumerate(pool.imap_unordered(run_pair, tasks), 1):
@@ -330,12 +450,13 @@ def main():
                   flush=True)
     pairs.sort(key=lambda p: (p["collateral"], p["debt"]))
     df, summ = summarise(pairs)
-    df.to_csv(ROOT / "results/realised_backtest_pairs.csv", index=False)
+    df.to_csv(ROOT / f"results/realised_backtest{suffix}_pairs.csv", index=False)
     json.dump({"config": {"leverages": [str(x) for x in LEVERAGES], "horizons": [str(h) for h in HORIZONS],
-                          "n_phases": N_PHASES, "nw_lag_days": NW_LAG_DAYS, "costs_bps": COSTS_BPS},
+                          "n_phases": N_PHASES, "nw_lag_days": NW_LAG_DAYS, "costs_bps": COSTS_BPS,
+                          "reserve_parameters": pmode},
                "summary": summ, "pairs": pairs},
-              open(ROOT / "results/realised_backtest.json", "w"), indent=1, default=float)
-    print("SAVED results/realised_backtest.json, results/realised_backtest_pairs.csv")
+              open(ROOT / f"results/realised_backtest{suffix}.json", "w"), indent=1, default=float)
+    print(f"SAVED results/realised_backtest{suffix}.json, results/realised_backtest{suffix}_pairs.csv")
 
 
 if __name__ == "__main__":

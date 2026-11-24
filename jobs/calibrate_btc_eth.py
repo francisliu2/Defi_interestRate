@@ -437,6 +437,12 @@ def save_params(
             "n_starts":   N_STARTS,
             "seed":       SEED,
         },
+        "second_moment_penalty": {
+            "weight": result.moment_weight,
+            "sample": result.moment_target,
+            "model": result.moment_model,
+            "note": "annualised Var X1, Var X2, Cov of the EWM-demeaned returns; the estimator's third penalty",
+        },
         "aave_rates": {
             k: float(v) for k, v in rates.items()
         },
