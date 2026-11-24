@@ -49,7 +49,7 @@
 \newcommand{\hf}{H}
 \newcommand{\diff}{\mathrm{d}}
 
-\title[Evaluating leveraged DeFi long--short positions]{Evaluating Leveraged DeFi Long--Short Positions under Jump Risk: Killed Moments, Liquidation Recovery and the Limits of Optimal Sizing}
+\title[Evaluating leveraged DeFi long--short positions]{Evaluating Leveraged DeFi Long--Short Positions under Jump Risk}
 \author{Francis Liu}
 \institute{Working paper}
 \date{\today}
@@ -700,18 +700,71 @@
 % ------------------------------------------------------------
 \begin{frame}{Benchmark: Drift Kept Outside the Fit}
   \small
-  ECF on $840$ four-hour WBTC/WETH returns (Aave v3, 2026-03-17 to 08-04): $\sigma_i,\lambda_i,p_i,\eta_{i,\pm},\rho$
+  ECF $+$ second-moment penalty on $840$ four-hour WBTC/WETH returns (Aave v3, 2026-03-17 to 08-04): $\sigma_i,\lambda_i,p_i,\eta_{i,\pm},\rho$
   \vspace{0.3em}
 
   \textbf{Drift is not fitted}
   \begin{itemize}
     \item Drift precision depends only on calendar length, not on sampling frequency
-    \item A free drift in the ECF phase on de-meaned returns $=$ normalizer, not forecast ($\mu_1-\mu_2=-0.86$, wrong sign)
+    \item A free drift in the ECF phase on de-meaned returns $=$ normalizer, not forecast ($\mu_1-\mu_2=+0.67$, six times the sample drift)
     \item Benchmark: window's sample drift incl.\ Aave rates, $\mu_1=-0.314$, $\mu_2=-0.417$
     \item Spread drift $\nu=\mu_1-\mu_2=+0.103$/yr ($+0.128$ price, $-0.025$ net carry)
   \end{itemize}
   \vspace{0.3em}
   \textbf{Any stated view can be substituted} --- the map is exact given its inputs
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Liquidation Recovery and Jump Overshoot}
+  \small
+  Liquidator repays debt, seizes collateral worth $(1+\ell)\times$ repayment:\quad
+  $R_\tau = V_{2,\tau}\big(e^{h_\tau}/b-(1+\ell)\big)$,\ $h_\tau\le0$
+  \begin{itemize}
+    \item Exact via \emph{bivariate tilts} of the same $3\times3$ system
+    \item At $H_0=1.16$: $\E[W_T]$ $0.969\to0.987$, variance $0.057\to0.031$; overshoot correction $-0.5\%$
+    \item Larger jumps: \alert{jump size}, not variance, drives the correction ($-25\%$ at $20\times$)
+  \end{itemize}
+  \vspace{-0.3em}
+  \begin{center}
+    \includegraphics[width=0.86\linewidth]{fig_slide_recovery.pdf}
+  \end{center}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Overshoot Law and Bad Debt}
+  \small
+  Overshoot $u=-h_\tau$: creeping atom $+$ two exponential phases
+  \[
+    \E[f(u)\one_{\{\tau\le T\}}]=P_0f(0)+\sum_{i=1}^2P_i\!\int_0^\infty\! f(u)\,r_ie^{-r_iu}\diff u,
+    \quad r_1=\tfrac1{\eta_{1,-}},\ r_2=\tfrac1{\eta_{2,+}}
+  \]
+  \vspace{-0.6em}
+  \begin{center}
+    \includegraphics[width=0.84\linewidth]{fig_slide_overshoot.pdf}
+  \end{center}
+  \vspace{-0.4em}
+  Weights from three hitting moments (checked at $j=5,10$ to $10^{-10}$);
+  bad debt in closed form $P_1e^{-r_1u^\star}+P_2e^{-r_2u^\star}$: $10^{-11}$ headline, $4\times10^{-5}$ full-history fit
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Expected Log Wealth (Kelly)}
+  \small
+  Per unit equity, survival and liquidation branches:
+  \[
+    W_T=\frac{e^{X_{2,T}}(e^{h_T}-b)}{H_0-b}\ \text{on }\{\tau>T\},\qquad
+    R_\tau=\frac{e^{X_{2,\tau}}(e^{-u}-c)}{H_0-b},\ c=b(1+\ell)
+  \]
+  Series for the survival branch:
+  \[
+    \log(e^h-b)=h-\sum_{n\ge1}\tfrac{b^n}{n}e^{-nh}
+    \ \Rightarrow\ \E[\log W_T] = \text{tilted killed moments} + \text{overshoot integral}
+  \]
+  \begin{itemize}
+    \item Without recovery $\log W_T=-\infty$ on liquidation: Kelly never levers
+    \item Bad-debt paths floored at $10^{-4}$ (immaterial here)
+    \item Agrees with bridge MC within $0.5$ s.e.; $\approx0.3$\,s per buffer
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -723,85 +776,43 @@
       \toprule
       $h_0$ & $H_0$ & $\surv^{\mathrm{Lap}}$ & $\surv^{\mathrm{MC}}$ & Mean & Var. \\
       \midrule
-      $0.07$ & $1.07$ & $0.6053$ & $0.6190$ & $1.1386$ & $0.0387$ \\
-      $0.10$ & $1.11$ & $0.7545$ & $0.7628$ & $1.0840$ & $0.0367$ \\
-      $0.25$ & $1.28$ & $0.9906$ & $0.9912$ & $0.9914$ & $0.0282$ \\
-      $0.50$ & $1.65$ & $1.0000$ & $1.0000$ & $0.9817$ & $0.0149$ \\
-      $1.00$ & $2.72$ & $1.0000$ & $1.0000$ & $0.9776$ & $0.0085$ \\
-      $2.00$ & $7.39$ & $1.0000$ & $1.0000$ & $0.9752$ & $0.0068$ \\
+      $0.07$ & $1.07$ & $0.7040$ & $0.7140$ & $1.0742$ & $0.0295$ \\
+      $0.10$ & $1.11$ & $0.8567$ & $0.8628$ & $1.0341$ & $0.0282$ \\
+      $0.25$ & $1.28$ & $0.9996$ & $0.9997$ & $0.9873$ & $0.0201$ \\
+      $0.50$ & $1.65$ & $1.0000$ & $1.0000$ & $0.9817$ & $0.0131$ \\
+      $1.00$ & $2.72$ & $1.0000$ & $1.0000$ & $0.9775$ & $0.0108$ \\
+      $2.00$ & $7.39$ & $1.0000$ & $1.0000$ & $0.9752$ & $0.0108$ \\
       \midrule
-      $\infty$ & $\infty$ & $1$ & --- & $0.9742$ & $0.0065$ \\
+      $\infty$ & $\infty$ & $1$ & --- & $0.9742$ & $0.0110$ \\
       \bottomrule
       \end{tabular}
       \vspace{0.3em}
 
-      Conditional moments; no-shorting limit exact to $10^{-12}$
+      Conditional moments; no-shorting limit matched to $4\times10^{-6}$
     \end{column}
     \begin{column}{0.42\linewidth}
-      \textbf{Survival at $h_0=0.07$} (Laplace $0.6053$)
+      \textbf{Survival at $h_0=0.07$} (Laplace $0.7040$)
       \vspace{0.2em}
 
       \begin{tabular}{rcc}
       \toprule
       steps & bridge MC & naive bias \\
       \midrule
-      $125$ & $0.6077$ & $+0.0145$ \\
-      $500$ & $0.6061$ & $+0.0076$ \\
-      $4{,}000$ & $0.6065$ & $+0.0039$ \\
+      $125$ & $0.7003$ & $+0.0101$ \\
+      $500$ & $0.7023$ & $+0.0077$ \\
+      $4{,}000$ & $0.7019$ & $+0.0025$ \\
+      exact$^\ast$ & $0.7036$ & --- \\
       \bottomrule
       \end{tabular}
       \vspace{0.4em}
 
       \begin{itemize}
         \item Naive MC misses intra-step crossings: one-sided bias
-        \item Bridge-corrected: within $1$ s.e.\ from $500$ steps
-        \item Laplace $23$\,ms vs $\approx22$\,s: \alert{three orders of magnitude}, no noise
+        \item Bridge-corrected: within $2$ s.e.\ from $250$ steps; $^\ast$grid-free, $2\times10^6$ paths, $z=1.1$
+        \item Laplace $50$\,ms vs $\approx37$\,s: \alert{nearly three orders of magnitude}, no noise
       \end{itemize}
     \end{column}
   \end{columns}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Liquidation Recovery and Jump Overshoot}
-  \small
-  Liquidator repays debt, seizes collateral worth $(1+\ell)\times$ repayment
-  \[
-    R_\tau = V_{2,\tau}\Big(\frac{e^{h_\tau}}{b}-(1+\ell)\Big),\qquad h_\tau\le0
-  \]
-  \begin{itemize}
-    \item Exact via \emph{bivariate tilts} of the same $3\times3$ system: $R_\tau=Ae^{X_{1,\tau}}-Be^{X_{2,\tau}}$
-    \item Recovery matters: at $H_0=1.16$, $\E[W_T]$ $0.927\to0.981$, variance $0.127\to0.053$
-    \item Overshoot correction $-3\%$ at fitted (small) jumps
-    \item Scaled jumps: $-59\%$ at $10\times$; at $20\times$ mean recovery $<0$ (bad debt)
-    \item Same at \emph{fixed} jump variance: \alert{jump size}, not variance, drives it
-  \end{itemize}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Overshoot Law, Bad Debt and Log Wealth}
-  \small
-  \textbf{Overshoot} $u=-h_\tau$: creeping atom $+$ two exponential phases
-  \[
-    \E[f(u)\one_{\{\tau\le T\}}]=P_0f(0)+\sum_{i=1}^2P_i\!\int_0^\infty\! f(u)\,r_ie^{-r_iu}\diff u,
-    \quad r_1=\tfrac1{\eta_{1,-}},\ r_2=\tfrac1{\eta_{2,+}}
-  \]
-  Weights from three hitting moments; checked at $j=5,10$ to $10^{-10}$
-  \vspace{0.3em}
-
-  \textbf{Bad debt} in closed form: $\Pbb(R_\tau\le0,\tau\le T)=P_1e^{-r_1u^\star}+P_2e^{-r_2u^\star}$
-  \begin{itemize}
-    \item $10^{-9}$ at the headline fit; $3\times10^{-4}$ under the full-history fit (larger jumps)
-  \end{itemize}
-  \vspace{0.3em}
-
-  \textbf{Expected log wealth} (Kelly) semi-analytic
-  \[
-    \log(e^h-b)=h-\sum_{n\ge1}\tfrac{b^n}{n}e^{-nh}
-    \ \Rightarrow\ \E[\log W_T] = \text{tilted killed moments} + \text{overshoot integral}
-  \]
-  \begin{itemize}
-    \item Agrees with bridge MC within $1.6$ s.e.; $\approx0.3$\,s per buffer
-  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -813,25 +824,25 @@
       \toprule
       Rule & Parameter & $L_0$ \\
       \midrule
-      Liquidation budget & $\liq\le0.05$ & $2.86$ \\
-       & $\liq\le0.10$ & $3.05$ \\
-       & $\liq\le0.20$ & $3.31$ \\
+      Liquidation budget & $\liq\le0.05$ & $3.13$ \\
+       & $\liq\le0.10$ & $3.30$ \\
+       & $\liq\le0.20$ & $3.51$ \\
       \midrule
-      Mean--variance on $W_T$ & $\alpha=0.5$ & $2.19$ \\
-       & $\alpha=1$ & $1.91$ \\
-       & $\alpha=2$ & $1.40$ \\
-      Kelly & full & $1.91$ \\
-       & half & $1.45$ \\
-       & quarter & $1.23$ \\
+      Mean--variance on $W_T$ & $\alpha=0.5$ & $2.57$ \\
+       & $\alpha=1$ & $2.57$ \\
+       & $\alpha=2$ & $1.91$ \\
+      Kelly & full & $2.57$ \\
+       & half & $1.78$ \\
+       & quarter & $1.39$ \\
       \midrule
-      Any of these, no drift view & --- & $1$ \\
+      No drift view ($\alpha=2$: $1.08$) & --- & $1$ \\
       \bottomrule
       \end{tabular}
     \end{column}
     \begin{column}{0.48\linewidth}
       \small
       \begin{itemize}
-        \item Budget rule robust: $L_0\in[2.66,3.04]$ for $\nu\in[-0.5,+0.6]$
+        \item Budget rule robust: $L_0\in[2.87,3.37]$ for $\nu\in[-0.5,+0.6]$
         \item Mean--variance and Kelly driven by the drift
         \item No relative-drift view $\Rightarrow$ \alert{unlevered}
         \item Fractional Kelly scales debt, not the decision to borrow
@@ -841,6 +852,20 @@
   \end{columns}
   \vspace{0.3em}
   Benchmark sample drift $\nu=+0.103$; avoid conditional moments (survivorship)
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Robust Rule versus Drift-Driven Rules}
+  \small
+  Selected leverage as the drift view $\nu$ varies (everything else at the benchmark)
+  \begin{center}
+    \includegraphics[width=0.95\linewidth]{fig_slide_rules.pdf}
+  \end{center}
+  \vspace{-0.4em}
+  \begin{itemize}
+    \item Liquidation budget: driven by volatility and jumps, nearly flat in $\nu$
+    \item Mean--variance and Kelly: unlevered below the break-even, then step up with the view
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -861,23 +886,43 @@
       \toprule
       Calibration & $\alpha=1$ & Kelly \\
       \midrule
-      Headline & $0.008$ & $0.008$ \\
-      Full, daily & $0.054$ & $0.048$ \\
-      2024--, 4h & $0.049$ & $0.045$ \\
+      Headline & $-0.018$ & $-0.018$ \\
+      Full, daily & $-0.022$ & $-0.019$ \\
+      2024--, 4h & $-0.019$ & $-0.018$ \\
       \bottomrule
       \end{tabular}
       \vspace{0.3em}
 
       \begin{itemize}
         \item Independent of $T$; $\approx$ linear in $\alpha$
-        \item Small: $0.4$--$11\%$/yr
-        \item Positive only via collateral's own jumps
+        \item Model: $-0.9$ to $-4.5\%$/yr; diffusion part negative, WBTC jumps add back $1$--$3.5\%$
+        \item \alert{Model-free}: $-2.3\%$ (95\% CI $-4.1$ to $-0.6$); by year $+3.7$, $+0.3$, $-8.5$, $-4.8\%$
       \end{itemize}
     \end{column}
     \begin{column}{0.54\linewidth}
       \includegraphics[width=\linewidth]{fig_buffer_drift.pdf}
     \end{column}
   \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Rebalanced Books: Same Break-Even}
+  \small
+  Reset to $h_0$ every $\Delta$: i.i.d.\ static books, growth $\E[\log W_\Delta]/\Delta$.
+  Constant leverage $L$: only a jump past $\log\frac{bL}{L-1}$ liquidates, and
+  \[
+    g'(1)=\nu-\nu^\star_{\mathrm{Kelly}}\qquad\text{(It\^o; WETH jumps cancel)}
+  \]
+  \vspace{-0.6em}
+  \begin{center}
+    \includegraphics[width=0.68\linewidth]{fig_rebalancing.pdf}
+  \end{center}
+  \vspace{-0.6em}
+  \begin{itemize}
+    \item Rebalancing changes \alert{how much} leverage pays above $\nu^\star$, not \alert{whether}
+    \item Daily / monthly resets $\approx$ continuous up to $L=2$; MC (hourly) matches to $2\times10^{-4}$
+    \item Also with common jumps and for mean--variance; $10$\,bp costs add $0.1$--$0.5\%$/yr
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -888,10 +933,10 @@
   \]
   \begin{itemize}
     \item Sample spread drift $\hat\nu=+0.10$; s.e.\ $0.34$ (headline), $0.19$ (3.7 years)
-    \item Separating $+0.10$ from $+0.05$ at 2 s.e.\ needs $\approx210$ years
-    \item Posterior $\Pbb(\nu>\nu^\star)\approx$ \alert{one half} (carry-anchored prior); $\approx0.6$ (flat)
-    \item Bayes--Kelly: lever iff $m>\nu^\star+\tfrac12Ts^2$ $\Rightarrow$ decided by the prior's shrinkage
-    \item Reversed book (WETH collateral): $\nu=-0.11$ vs break-even $+0.10$ to $+0.19$
+    \item Margin over the model-free break-even $+0.12$, s.e.\ $0.21$ $\Rightarrow$ $\approx40$ years to detect
+    \item Posterior $\Pbb(\nu>\nu^\star)=0.54$--$0.73$ under a carry-anchored prior: \alert{little better than a coin}
+    \item Bayes--Kelly (lever iff $m>\nu^\star+\tfrac12Ts^2$) levers to $1.3$--$1.4$; with the sign of an ECF-only fit it would not
+    \item Reversed book (WETH collateral): $\nu=-0.11$
   \end{itemize}
   \vspace{0.4em}
   \alert{Optimal leverage hinges on an input the data cannot pin down}
@@ -900,7 +945,7 @@
 % ------------------------------------------------------------
 \begin{frame}{Did Leverage Pay? Realised Replay of 37 Pairs}
   \scriptsize
-  Hourly replay, Aave v3 2023-01 to 2026-10, protocol liquidation rules, no model
+  Hourly replay, Aave v3 2023-01 to 2026-10, protocol liquidation rules and historical reserve parameters, no model
   \vspace{0.2em}
 
   \begin{columns}[T]
@@ -911,7 +956,7 @@
       \midrule
       1 day & $-0.04$ (4) & $-0.29$ (3) \\
       30 days & $-0.04$ (4) & $-0.33$ (4) \\
-      Hold & $-0.02$ (12) & $-0.30$ (10) \\
+      Hold & $-0.01$ (13) & $-0.18$ (10) \\
       \bottomrule
       \end{tabular}
       \vspace{0.2em}
@@ -921,6 +966,7 @@
 
       \begin{itemize}
         \item $1.25\times$ beat unlevered in \alert{4 of 37}, none significant
+        \item Pooled (Driscoll--Kraay): loss significant from $2\times$, not at $1.25\times$
         \item 2025: $0/29$ cross-asset pair-years positive
         \item One cycle; BTC $\times3.6$, BTC/ETH $\times2.3$
       \end{itemize}
@@ -932,7 +978,7 @@
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{What the Replay Says About the Model}
+\begin{frame}{Why the Estimator Matches Second Moments}
   \small
   WBTC/WETH, annualised
   \vspace{0.2em}
@@ -940,32 +986,101 @@
   \begin{center}
   \begin{tabular}{lcc}
   \toprule
-  & Model (independent jumps) & Realised, daily \\
+  & ECF fit without the penalty & Realised, daily \\
   \midrule
   Correlation & $0.50$ & $0.81$ \\
   Covariance & $0.11$ & $0.24$ \\
   Spread variance & $0.23$ & $0.14$ \\
-  Break-even $\nu^\star=\mathrm{Var}_1-\mathrm{Cov}$ & $+0.048$ & $-0.023$ \\
+  Break-even $\nu^\star=\mathrm{Var}_1-\mathrm{Cov}$ & $+0.049$ & $-0.023$ \\
   \bottomrule
   \end{tabular}
   \end{center}
   \begin{itemize}
-    \item $85\%$ of large days move both legs the same way: \alert{common jumps}
-    \item Independent jumps cannot carry co-movement $\Rightarrow$ spread variance overstated by $60\%$
-    \item Explains the out-of-sample over-prediction of $\liq$ ($1.3$--$1.6\times$)
-    \item Fix: a common Poisson component (stays in the exponential-phase class)
+    \item An ECF fit on a bounded grid matches the body of the law, not its second moments
+    \item Spread variance overstated by $60\%$ $\Rightarrow$ break-even sign flipped, $\liq$ over-predicted $1.3$--$1.6\times$ out of sample
+    \item \alert{Paper's estimator}: penalty $\kappa_m\sum_v((v_\theta-\hat v)/\hat v)^2$ on $\mathrm{Var}X_1,\mathrm{Var}X_2,\mathrm{Cov}$ $\Rightarrow$ $\nu^\star=-0.019$
+    \item Not a data artefact: Chainlink feeds (Aave's oracle) give the same daily moments, $\hat\nu^\star=-0.027$
   \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{Interest-Rate Carry and Regimes}
+\begin{frame}{The Moment Penalty versus Common Jumps}
+  \small
+  Common Poisson jumps moving both legs: spread stays mixed-exponential, $4+4$ phases, $5\times5$ barrier system
+  \vspace{0.3em}
+
+  \begin{center}
+  \begin{tabular}{lcccc}
+  \toprule
+  Full history, daily & $\mathrm{Var}\,Z$ & $\nu^\star_{\mathrm{Kelly}}$ & ECF misfit & OOS $\liq$, $h_0=0.10$ \\
+  \midrule
+  Sample / realised & $0.128$ & $-0.023$ & --- & $0.273$ \\
+  ECF only, independent & $0.228$ & $+0.049$ & $2.8$ & $0.375$ \\
+  ECF only, common jumps & $0.213$ & $+0.036$ & $2.7$ & --- \\
+  \alert{Paper} (moment-matched) & $0.133$ & $-0.019$ & $8.1$ & $0.315$ \\
+  Paper with common jumps & $0.137$ & $-0.018$ & $5.9$ & $0.302$ \\
+  Block bootstrap (no model) & --- & --- & --- & $0.300$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Common jumps alone change little; \alert{matching the second moments} fixes the sign of $\nu^\star$
+    \item Sign match largely by construction; the out-of-sample gain is the real test: bias $1.37\times\to1.15\times$
+    \item Paper's map $\approx$ block bootstrap out of sample; common jumps ($+6$ parameters) only a robustness check
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Reliability of the Out-of-Sample Forecasts}
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig_reliability.pdf}
+  \small
+  \begin{itemize}
+    \item Brier $=$ reliability $-$ resolution $+$ uncertainty: resolution $\le0.06$ for every predictor --- none separates risky from calm months
+    \item The moment penalty cuts the calibration error of the daily forecast from $0.011$--$0.038$ to $0.004$--$0.020$
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Penalty Weights and Crash Windows}
+  \small
+  \begin{itemize}
+    \item Anchor weights $\times\tfrac14$ to $\times16$: every output moves in the third decimal
+    \item No anchors: $\lambda_1\approx2{,}200$ tiny jumps, spread volatility $0.267\to0.466$ $\Rightarrow$ anchors identify, weight does not matter
+    \item Moment weight $\times\tfrac14$ to $\times16$: spread volatility $0.278\to0.263$; without it $0.335$ (sample $0.274$)
+  \end{itemize}
+  \vspace{0.3em}
+  \begin{center}
+  \begin{tabular}{lcccc}
+  \toprule
+  BTC/ETH, 4h (Coinbase) & overshoot at $H_0=1.16$ & $P(\text{bad debt})$ & $L_0$ Kou & $L_0$ GBM$^\dagger$ \\
+  \midrule
+  Headline 2026 & $-0.5\%$ & $10^{-11}$ & $3.13$ & $3.04$ \\
+  March 2020 & $-9\%$ & $3\times10^{-4}$ & $2.14$ & $2.08$ \\
+  May--June 2022 & $-2\%$ & $5\times10^{-9}$ & $2.63$ & $2.58$ \\
+  November 2022 & $-1.4\%$ & $10^{-6}$ & $2.74$ & $2.65$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \footnotesize $L_0$ at a $5\%$ liquidation budget; GBM$^\dagger$ with the same total spread variance.
+  \small
+  \begin{itemize}
+    \item Jumps matter for \alert{recovery and bad debt}, not for the liquidation budget
+    \item The budget is driven by the variance level; without the moment penalty the crash fits triple it
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Interest-Rate Carry, Regimes and Governance}
   \small
   \begin{itemize}
     \item Deterministic carry $=$ per-leg drift shift $\mu_1\mapsto\mu_1+r_s$, $\mu_2\mapsto\mu_2+r_b$
-    \item 37-pair pre-registered cross-section: carry worth $\le0.035$ barrier s.d.\ per month for cross-asset pairs
+    \item 37-pair cross-section (screening rule fixed in advance): carry worth $\le0.035$ barrier s.d.\ per month for cross-asset pairs
     \item Rate-curve kink $\Rightarrow$ two-state regime, $6\times6$ resolvent
     \item Calibrated: opening regime moves survival by $\le0.09$ pp at a month --- inert
     \item Depeg $d$ $=$ same book at $h_0+\log(1-d)$: low-volatility pairs are depeg-fragile
+    \item Threshold $b$ is set by governance: changed $0$--$4$ times per asset since 2023 (on-chain events)
+    \item A change $b\to b'$ $=$ shift $h_0+\log(b'/b)$: a $3$-point cut triples $\liq$ at $H_0=1.16$ ($0.03\to0.11$)
   \end{itemize}
 \end{frame}
 
@@ -975,14 +1090,14 @@
     \item Leveraged DeFi long--short $\rightarrow$ one scalar first-passage problem in $h_0$
     \item Killed moments, survival, exact recovery, overshoot law, bad debt, $\E\log W$: one $3\times3$ system
     \item Validated; three orders of magnitude faster than simulation
-    \item Sizing: any objective hinges on a small break-even drift the data cannot estimate
+    \item Sizing: any objective hinges on one break-even drift, estimable without a model, whose sign changes by year
     \item Ex post, leverage rarely paid (4/37 pairs at $1.25\times$, none significant)
-    \item \alert{Output is the map, not a leverage number}
+    \item \alert{Output is the map (recovery, bad debt at any buffer), not a leverage number}
   \end{itemize}
   \vspace{0.6em}
   \textbf{Next}
   \begin{itemize}
-    \item Common jump component
+    \item Common jumps in the recovery and overshoot results
     \item Decision-theoretic sizing under drift uncertainty
     \item Endogenous utilization; dynamic collateral management
   \end{itemize}
