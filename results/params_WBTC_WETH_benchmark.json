@@ -1,7 +1,7 @@
 {
-  "_note": "Benchmark for the merged paper: ECF shape parameters of params_WBTC_WETH.json with the headline window's sample drifts (price growth plus carry) in place of the ECF drift normalizers. Built by jobs/build_benchmark_params.py.",
+  "_note": "Benchmark for the merged paper: ECF shape parameters of params_WBTC_WETH_headline.json with the headline window's sample drifts (price growth plus carry) in place of the ECF drift normalizers. Built by jobs/build_benchmark_params.py.",
   "meta": {
-    "run_at": "2026-10-14T12:33:55.061126+00:00",
+    "run_at": "2026-11-10T23:18:28.645675+00:00",
     "data": "AAVE v3 Ethereum WBTC/WETH 4h on-chain data",
     "asset1": "WBTC",
     "asset2": "WETH",
@@ -101,108 +101,126 @@
     },
     "model_rate_adjusted": {
       "mu_price_growth": {
-        "WBTC": 0.30248996722292226,
-        "WETH": 1.1607226355960722
+        "WBTC": -0.2783444547091622,
+        "WETH": -0.9500833894233486
       },
       "muX_log_process": {
-        "WBTC": -0.5745040992272386,
-        "WETH": 0.22176140373886877
+        "WBTC": 0.635898196091158,
+        "WETH": 1.4630033283188895
       },
       "expected_log_return_drift": {
-        "WBTC": 0.2617520941321472,
-        "WETH": 1.0716651130672454
+        "WBTC": -0.34768424083878846,
+        "WETH": -1.0734169808807499
       },
       "note": "mu_i is the model normalizer for E[exp(X_i(t))], not a directional forecast. Compare against empirical first moments before applying user drift views."
     },
     "model_raw_ecf": {
       "mu_price_growth": {
-        "WBTC": 0.3024293852976334,
-        "WETH": 1.135618140046623
+        "WBTC": -0.27840503663445104,
+        "WETH": -0.9751878849727977
       },
       "muX_log_process": {
-        "WBTC": -0.5745646811525273,
-        "WETH": 0.1966569081894195
+        "WBTC": 0.6358376141658691,
+        "WETH": 1.4378988327694402
       },
       "expected_log_return_drift": {
-        "WBTC": 0.2616915122068584,
-        "WETH": 1.0465606175177962
+        "WBTC": -0.34774482276407737,
+        "WETH": -1.0985214764301992
       }
     }
   },
   "params": {
     "mu1": -0.31373663697339627,
-    "sigma1": 0.26420423265737336,
-    "lam1": 358.2931592376608,
-    "p1": 0.7697042317968746,
-    "eta1_pos": 0.004131388862606639,
-    "eta1_neg": 0.003673309370070836,
+    "sigma1": 0.35891599411999286,
+    "lam1": 357.62099876842484,
+    "p1": 0.11728548714964704,
+    "eta1_pos": 0.004110641023882092,
+    "eta1_neg": 0.0036619622245016286,
     "mu2": -0.4167865316054912,
-    "sigma2": 0.3282370358321696,
-    "lam2": 450.65232184597335,
-    "p2": 0.45721640656481194,
-    "eta2_pos": 0.011257598489179722,
-    "eta2_neg": 0.006008320305675488,
-    "rho": 0.8474913799853285,
-    "jump_compensator1": 0.8769940664501608,
-    "jump_compensator2": 0.9389612318572035,
-    "muX1": -1.190730703423557,
-    "muX2": -1.3557477634626947
+    "sigma2": 0.4640206570566175,
+    "lam2": 447.33186852467895,
+    "p2": 0.010665595953869325,
+    "eta2_pos": 0.01121912303082281,
+    "eta2_neg": 0.005852184343815783,
+    "rho": 0.9434030846012804,
+    "jump_compensator1": -0.9142426508003202,
+    "jump_compensator2": -2.413086717742238,
+    "muX1": 0.6005060138269239,
+    "muX2": 1.9963001861367466
   },
   "params_raw_ecf": {
-    "mu1": 0.3024293852976334,
-    "sigma1": 0.26420423265737336,
-    "lam1": 358.2931592376608,
-    "p1": 0.7697042317968746,
-    "eta1_pos": 0.004131388862606639,
-    "eta1_neg": 0.003673309370070836,
-    "mu2": 1.135618140046623,
-    "sigma2": 0.3282370358321696,
-    "lam2": 450.65232184597335,
-    "p2": 0.45721640656481194,
-    "eta2_pos": 0.011257598489179722,
-    "eta2_neg": 0.006008320305675488,
-    "rho": 0.8474913799853285,
-    "jump_compensator1": 0.8769940664501608,
-    "jump_compensator2": 0.9389612318572035,
-    "muX1": -0.5745646811525273,
-    "muX2": 0.1966569081894195
+    "mu1": -0.27840503663445104,
+    "sigma1": 0.35891599411999286,
+    "lam1": 357.62099876842484,
+    "p1": 0.11728548714964704,
+    "eta1_pos": 0.004110641023882092,
+    "eta1_neg": 0.0036619622245016286,
+    "mu2": -0.9751878849727977,
+    "sigma2": 0.4640206570566175,
+    "lam2": 447.33186852467895,
+    "p2": 0.010665595953869325,
+    "eta2_pos": 0.01121912303082281,
+    "eta2_neg": 0.005852184343815783,
+    "rho": 0.9434030846012804,
+    "jump_compensator1": -0.9142426508003202,
+    "jump_compensator2": -2.413086717742238,
+    "muX1": 0.6358376141658691,
+    "muX2": 1.4378988327694402
   },
   "drift_summary_raw_ecf": {
     "saved_mu_convention": "price_growth_mu",
     "muX_convention": "log_process_muX",
     "asset1": {
-      "mu_price_growth": 0.3024293852976334,
-      "jump_price_compensator": 0.8769940664501608,
-      "muX_log_process": -0.5745646811525273,
-      "expected_log_return_drift": 0.2616915122068584
+      "mu_price_growth": -0.27840503663445104,
+      "diffusion_ito_correction": 0.06441034541757137,
+      "jump_price_compensator": -0.9786529962178916,
+      "log_to_price_correction": -0.9142426508003202,
+      "muX_log_process": 0.6358376141658691,
+      "expected_log_return_drift": -0.34774482276407737
     },
     "asset2": {
-      "mu_price_growth": 1.135618140046623,
-      "jump_price_compensator": 0.9389612318572035,
-      "muX_log_process": 0.1966569081894195,
-      "expected_log_return_drift": 1.0465606175177962
+      "mu_price_growth": -0.9751878849727977,
+      "diffusion_ito_correction": 0.10765758508762752,
+      "jump_price_compensator": -2.5207443028298653,
+      "log_to_price_correction": -2.413086717742238,
+      "muX_log_process": 1.4378988327694402,
+      "expected_log_return_drift": -1.0985214764301992
     },
     "spread": {
-      "mu_price_growth_1_minus_2": -0.8331887547489896,
-      "muX_1_minus_2": -0.7712215893419468,
-      "expected_log_return_drift_1_minus_2": -0.7848691053109378
+      "mu_price_growth_1_minus_2": 0.6967828483383467,
+      "muX_1_minus_2": -0.802061218603571,
+      "expected_log_return_drift_1_minus_2": 0.7507766536661218
     }
   },
   "ecf": {
-    "objective": 0.0020250810146769387,
+    "objective": 0.008564690605121378,
     "objective_by_group": {
-      "joint_pm": 0.0013182062540330784,
-      "joint_pp": 0.0034858677054950076,
-      "jump_tail": 0.003020704767771242,
-      "marginal_1": 0.0025965189276013025,
-      "marginal_2": 0.0016465507348265946,
-      "spread": 0.00047421760100821865,
-      "total": 0.002023651559994787
+      "joint_pm": 0.007944988668926817,
+      "joint_pp": 0.012271769685901976,
+      "jump_tail": 0.003020704767315759,
+      "marginal_1": 0.008961578302646189,
+      "marginal_2": 0.01155724796512402,
+      "spread": 0.0008004745998993911,
+      "total": 0.008486957462801053
     },
     "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
-    "n_iter": 76,
-    "best_start_index": 19
+    "n_iter": 637,
+    "best_start_index": 25
+  },
+  "second_moment_penalty": {
+    "weight": 1.0,
+    "sample": {
+      "var1": 0.1388191413254336,
+      "var2": 0.2468288519623907,
+      "cov": 0.1584065392363252
+    },
+    "model": {
+      "var1": 0.13870461213899704,
+      "var2": 0.2468299244569041,
+      "cov": 0.15711853409811255
+    },
+    "note": "annualised Var X1, Var X2, Cov of the EWM-demeaned returns; the estimator's third penalty"
   },
   "benchmark_drift": {
     "nu_price": 0.12809380825625521,

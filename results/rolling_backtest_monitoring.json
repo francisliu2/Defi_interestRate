@@ -1,0 +1,3241 @@
+{
+  "n_paths": 20000,
+  "substeps_per_4h": 8,
+  "max_dev_vs_stored": 0.0,
+  "summary": {
+    "daily_12m/pred_fitted": {
+      "0.05": {
+        "continuous": 0.5358176455887647,
+        "four_hourly": 0.5215270709749732,
+        "realised": 0.45454545454545453,
+        "monitoring_part": 0.014290574613791409,
+        "remaining_part": 0.06698161642951865,
+        "brier_four_hourly": 0.2715828404484734
+      },
+      "0.1": {
+        "continuous": 0.28905068800182887,
+        "four_hourly": 0.28008740684753847,
+        "realised": 0.2727272727272727,
+        "monitoring_part": 0.008963281154290417,
+        "remaining_part": 0.007360134120265762,
+        "brier_four_hourly": 0.24434995646293178
+      },
+      "0.15": {
+        "continuous": 0.1458825333138656,
+        "four_hourly": 0.14079897382912998,
+        "realised": 0.09090909090909091,
+        "monitoring_part": 0.0050835594847355985,
+        "remaining_part": 0.0498898829200391,
+        "brier_four_hourly": 0.09317659857855437
+      }
+    },
+    "daily_12m/pred_carry_only": {
+      "0.05": {
+        "continuous": 0.5851382745855844,
+        "four_hourly": 0.5706173548181699,
+        "realised": 0.45454545454545453,
+        "monitoring_part": 0.01452091976741439,
+        "remaining_part": 0.11607190027271551,
+        "brier_four_hourly": 0.2695474012895642
+      },
+      "0.1": {
+        "continuous": 0.31480935237974444,
+        "four_hourly": 0.3051952557977885,
+        "realised": 0.2727272727272727,
+        "monitoring_part": 0.009614096581956007,
+        "remaining_part": 0.032467983070515745,
+        "brier_four_hourly": 0.20863224556435206
+      },
+      "0.15": {
+        "continuous": 0.15227393410436618,
+        "four_hourly": 0.14696804211585027,
+        "realised": 0.09090909090909091,
+        "monitoring_part": 0.005305891988515905,
+        "remaining_part": 0.056058951206759376,
+        "brier_four_hourly": 0.08041553047866255
+      }
+    },
+    "4h_6m/pred_fitted": {
+      "0.05": {
+        "continuous": 0.6195882380961609,
+        "four_hourly": 0.6096411766419244,
+        "realised": 0.45454545454545453,
+        "monitoring_part": 0.009947061454236433,
+        "remaining_part": 0.1550957220964699,
+        "brier_four_hourly": 0.29332903062973353
+      },
+      "0.1": {
+        "continuous": 0.44962069718436337,
+        "four_hourly": 0.4434330558998036,
+        "realised": 0.2727272727272727,
+        "monitoring_part": 0.0061876412845598035,
+        "remaining_part": 0.1707057831725308,
+        "brier_four_hourly": 0.26523407813956923
+      },
+      "0.15": {
+        "continuous": 0.3331739830627276,
+        "four_hourly": 0.328632216141248,
+        "realised": 0.09090909090909091,
+        "monitoring_part": 0.00454176692147954,
+        "remaining_part": 0.2377231252321571,
+        "brier_four_hourly": 0.16136313135355032
+      }
+    },
+    "4h_6m/pred_carry_only": {
+      "0.05": {
+        "continuous": 0.6166589521336295,
+        "four_hourly": 0.601898249788761,
+        "realised": 0.45454545454545453,
+        "monitoring_part": 0.01476070234486864,
+        "remaining_part": 0.14735279524330644,
+        "brier_four_hourly": 0.2833179961111447
+      },
+      "0.1": {
+        "continuous": 0.3451136498346268,
+        "four_hourly": 0.3348624399371799,
+        "realised": 0.2727272727272727,
+        "monitoring_part": 0.010251209897446944,
+        "remaining_part": 0.06213516720990713,
+        "brier_four_hourly": 0.20462917759819954
+      },
+      "0.15": {
+        "continuous": 0.17104749428415386,
+        "four_hourly": 0.1650720444880599,
+        "realised": 0.09090909090909091,
+        "monitoring_part": 0.005975449796093967,
+        "remaining_part": 0.07416295357896899,
+        "brier_four_hourly": 0.07338767243740768
+      }
+    },
+    "gbm_30d/pred_fitted": {
+      "0.05": {
+        "continuous": 0.6265067077055357,
+        "four_hourly": 0.60721874739507,
+        "realised": 0.45454545454545453,
+        "monitoring_part": 0.0192879603104657,
+        "remaining_part": 0.15267329284961534,
+        "brier_four_hourly": 0.25823149095903075
+      },
+      "0.1": {
+        "continuous": 0.3539427529359906,
+        "four_hourly": 0.34048586775236356,
+        "realised": 0.2727272727272727,
+        "monitoring_part": 0.013456885183627114,
+        "remaining_part": 0.0677585950250908,
+        "brier_four_hourly": 0.21023084361089073
+      },
+      "0.15": {
+        "continuous": 0.18433133817682187,
+        "four_hourly": 0.17600648194330507,
+        "realised": 0.09090909090909091,
+        "monitoring_part": 0.008324856233516814,
+        "remaining_part": 0.08509739103421418,
+        "brier_four_hourly": 0.09179919197257998
+      }
+    }
+  },
+  "rows": [
+    {
+      "scheme": "daily_12m",
+      "month": "2024-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.29255,
+          "four_hourly": 0.28385,
+          "analytic": 0.29413335823094366
+        },
+        "0.1": {
+          "fine": 0.07235,
+          "four_hourly": 0.07015,
+          "analytic": 0.07304782404925536
+        },
+        "0.15": {
+          "fine": 0.0132,
+          "four_hourly": 0.01285,
+          "analytic": 0.013558869300646537
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5132,
+          "four_hourly": 0.5036,
+          "analytic": 0.5122393144982414
+        },
+        "0.1": {
+          "fine": 0.19995,
+          "four_hourly": 0.1949,
+          "analytic": 0.20095913536222354
+        },
+        "0.15": {
+          "fine": 0.0558,
+          "four_hourly": 0.05405,
+          "analytic": 0.05651608915504047
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.49925,
+          "four_hourly": 0.4909,
+          "analytic": 0.49720135105603325
+        },
+        "0.1": {
+          "fine": 0.2196,
+          "four_hourly": 0.2143,
+          "analytic": 0.21951010343127042
+        },
+        "0.15": {
+          "fine": 0.07815,
+          "four_hourly": 0.07595,
+          "analytic": 0.07947301325574208
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.52445,
+          "four_hourly": 0.5162,
+          "analytic": 0.5221456609542104
+        },
+        "0.1": {
+          "fine": 0.2389,
+          "four_hourly": 0.23405,
+          "analytic": 0.23906759219415485
+        },
+        "0.15": {
+          "fine": 0.08895,
+          "four_hourly": 0.08605,
+          "analytic": 0.08939676647775519
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.1758,
+          "four_hourly": 0.16875,
+          "analytic": 0.1798294942768438
+        },
+        "0.1": {
+          "fine": 0.0291,
+          "four_hourly": 0.02755,
+          "analytic": 0.0307456512333526
+        },
+        "0.15": {
+          "fine": 0.0035,
+          "four_hourly": 0.0032,
+          "analytic": 0.004067283091287566
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.51805,
+          "four_hourly": 0.5106,
+          "analytic": 0.5215855350451796
+        },
+        "0.1": {
+          "fine": 0.20375,
+          "four_hourly": 0.19925,
+          "analytic": 0.20664021279311762
+        },
+        "0.15": {
+          "fine": 0.05545,
+          "four_hourly": 0.05425,
+          "analytic": 0.05781664209690918
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.42535,
+          "four_hourly": 0.41565,
+          "analytic": 0.4346772110997116
+        },
+        "0.1": {
+          "fine": 0.1849,
+          "four_hourly": 0.1806,
+          "analytic": 0.187791348065108
+        },
+        "0.15": {
+          "fine": 0.07175,
+          "four_hourly": 0.0699,
+          "analytic": 0.07439603010318263
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.4961,
+          "four_hourly": 0.48455,
+          "analytic": 0.5065330319237007
+        },
+        "0.1": {
+          "fine": 0.23155,
+          "four_hourly": 0.22635,
+          "analytic": 0.23685926601218632
+        },
+        "0.15": {
+          "fine": 0.0973,
+          "four_hourly": 0.09445,
+          "analytic": 0.0986558845078701
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.32965,
+          "four_hourly": 0.3195,
+          "analytic": 0.32988845018610025
+        },
+        "0.1": {
+          "fine": 0.1261,
+          "four_hourly": 0.1227,
+          "analytic": 0.12621185706238436
+        },
+        "0.15": {
+          "fine": 0.04535,
+          "four_hourly": 0.0439,
+          "analytic": 0.046104545422884335
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.4999,
+          "four_hourly": 0.49045,
+          "analytic": 0.5030877275123187
+        },
+        "0.1": {
+          "fine": 0.2347,
+          "four_hourly": 0.22865,
+          "analytic": 0.2334311515187757
+        },
+        "0.15": {
+          "fine": 0.0945,
+          "four_hourly": 0.092,
+          "analytic": 0.09612704800767269
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.40075,
+          "four_hourly": 0.3935,
+          "analytic": 0.40390639662731953
+        },
+        "0.1": {
+          "fine": 0.13875,
+          "four_hourly": 0.1349,
+          "analytic": 0.138634083453405
+        },
+        "0.15": {
+          "fine": 0.0365,
+          "four_hourly": 0.03565,
+          "analytic": 0.037041994799835276
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.49415,
+          "four_hourly": 0.48605,
+          "analytic": 0.4996520131410265
+        },
+        "0.1": {
+          "fine": 0.20155,
+          "four_hourly": 0.1965,
+          "analytic": 0.20209598446719934
+        },
+        "0.15": {
+          "fine": 0.06015,
+          "four_hourly": 0.05835,
+          "analytic": 0.06238233015617267
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.2334,
+          "four_hourly": 0.22655,
+          "analytic": 0.23145509543900078
+        },
+        "0.1": {
+          "fine": 0.06015,
+          "four_hourly": 0.05825,
+          "analytic": 0.060142347539596575
+        },
+        "0.15": {
+          "fine": 0.01435,
+          "four_hourly": 0.0138,
+          "analytic": 0.01395497139711599
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.49825,
+          "four_hourly": 0.4907,
+          "analytic": 0.4994337073095808
+        },
+        "0.1": {
+          "fine": 0.2064,
+          "four_hourly": 0.2029,
+          "analytic": 0.20481326220373164
+        },
+        "0.15": {
+          "fine": 0.0672,
+          "four_hourly": 0.06575,
+          "analytic": 0.06638896701089592
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.3903,
+          "four_hourly": 0.37695,
+          "analytic": 0.3958488603521255
+        },
+        "0.1": {
+          "fine": 0.1623,
+          "four_hourly": 0.1576,
+          "analytic": 0.16851255323643954
+        },
+        "0.15": {
+          "fine": 0.07015,
+          "four_hourly": 0.06795,
+          "analytic": 0.07445515471779895
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5052,
+          "four_hourly": 0.4918,
+          "analytic": 0.5144610141105141
+        },
+        "0.1": {
+          "fine": 0.2382,
+          "four_hourly": 0.23115,
+          "analytic": 0.2445849182569958
+        },
+        "0.15": {
+          "fine": 0.1065,
+          "four_hourly": 0.10325,
+          "analytic": 0.11109796524685289
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.37285,
+          "four_hourly": 0.3614,
+          "analytic": 0.37765669616989106
+        },
+        "0.1": {
+          "fine": 0.14685,
+          "four_hourly": 0.14295,
+          "analytic": 0.15082249694025573
+        },
+        "0.15": {
+          "fine": 0.05705,
+          "four_hourly": 0.0555,
+          "analytic": 0.056484325255584666
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.52325,
+          "four_hourly": 0.51125,
+          "analytic": 0.5271464479968582
+        },
+        "0.1": {
+          "fine": 0.247,
+          "four_hourly": 0.2413,
+          "analytic": 0.2510876322313833
+        },
+        "0.15": {
+          "fine": 0.10345,
+          "four_hourly": 0.1008,
+          "analytic": 0.10519657498030321
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-10-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.4182,
+          "four_hourly": 0.4041,
+          "analytic": 0.42494202785660296
+        },
+        "0.1": {
+          "fine": 0.18255,
+          "four_hourly": 0.1761,
+          "analytic": 0.18607248034983093
+        },
+        "0.15": {
+          "fine": 0.08235,
+          "four_hourly": 0.07955,
+          "analytic": 0.08267956499878137
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.52335,
+          "four_hourly": 0.50905,
+          "analytic": 0.5318744296566699
+        },
+        "0.1": {
+          "fine": 0.25525,
+          "four_hourly": 0.2473,
+          "analytic": 0.26005495863977934
+        },
+        "0.15": {
+          "fine": 0.11835,
+          "four_hourly": 0.1147,
+          "analytic": 0.11998802141168963
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-11-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.385,
+          "four_hourly": 0.37165,
+          "analytic": 0.3836191273422692
+        },
+        "0.1": {
+          "fine": 0.158,
+          "four_hourly": 0.15205,
+          "analytic": 0.15968331702622574
+        },
+        "0.15": {
+          "fine": 0.0697,
+          "four_hourly": 0.0672,
+          "analytic": 0.0693308069149634
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5296,
+          "four_hourly": 0.5148,
+          "analytic": 0.5310410181966305
+        },
+        "0.1": {
+          "fine": 0.25865,
+          "four_hourly": 0.2509,
+          "analytic": 0.2579031681205023
+        },
+        "0.15": {
+          "fine": 0.1168,
+          "four_hourly": 0.11355,
+          "analytic": 0.11766694793559118
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2024-12-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5714,
+          "four_hourly": 0.55855,
+          "analytic": 0.576870445563785
+        },
+        "0.1": {
+          "fine": 0.31945,
+          "four_hourly": 0.3099,
+          "analytic": 0.31967702730901404
+        },
+        "0.15": {
+          "fine": 0.1623,
+          "four_hourly": 0.15725,
+          "analytic": 0.1608079804221636
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5575,
+          "four_hourly": 0.5438,
+          "analytic": 0.5619174447573535
+        },
+        "0.1": {
+          "fine": 0.30595,
+          "four_hourly": 0.29715,
+          "analytic": 0.30646328809587153
+        },
+        "0.15": {
+          "fine": 0.15365,
+          "four_hourly": 0.1477,
+          "analytic": 0.15224204918086615
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6222,
+          "four_hourly": 0.609,
+          "analytic": 0.6190600271761361
+        },
+        "0.1": {
+          "fine": 0.3598,
+          "four_hourly": 0.3511,
+          "analytic": 0.3580726655374936
+        },
+        "0.15": {
+          "fine": 0.18865,
+          "four_hourly": 0.1829,
+          "analytic": 0.18497036092968977
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5754,
+          "four_hourly": 0.56305,
+          "analytic": 0.5732464261218632
+        },
+        "0.1": {
+          "fine": 0.318,
+          "four_hourly": 0.30855,
+          "analytic": 0.3146409237398299
+        },
+        "0.15": {
+          "fine": 0.1571,
+          "four_hourly": 0.15235,
+          "analytic": 0.1556068671611217
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.64575,
+          "four_hourly": 0.632,
+          "analytic": 0.6492781920587973
+        },
+        "0.1": {
+          "fine": 0.38115,
+          "four_hourly": 0.3711,
+          "analytic": 0.38736990321708475
+        },
+        "0.15": {
+          "fine": 0.20485,
+          "four_hourly": 0.1985,
+          "analytic": 0.2060065090448061
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.57295,
+          "four_hourly": 0.55845,
+          "analytic": 0.5768916699915381
+        },
+        "0.1": {
+          "fine": 0.3152,
+          "four_hourly": 0.3061,
+          "analytic": 0.31686918203605163
+        },
+        "0.15": {
+          "fine": 0.1549,
+          "four_hourly": 0.1493,
+          "analytic": 0.15741811934458072
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.596,
+          "four_hourly": 0.5806,
+          "analytic": 0.6072267274011849
+        },
+        "0.1": {
+          "fine": 0.348,
+          "four_hourly": 0.33655,
+          "analytic": 0.3510886215403277
+        },
+        "0.15": {
+          "fine": 0.1787,
+          "four_hourly": 0.173,
+          "analytic": 0.18408396626291434
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.58205,
+          "four_hourly": 0.5665,
+          "analytic": 0.5928046028494824
+        },
+        "0.1": {
+          "fine": 0.33325,
+          "four_hourly": 0.32245,
+          "analytic": 0.33714556268187157
+        },
+        "0.15": {
+          "fine": 0.16875,
+          "four_hourly": 0.16395,
+          "analytic": 0.1743539931099214
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.50745,
+          "four_hourly": 0.48695,
+          "analytic": 0.5139169766540739
+        },
+        "0.1": {
+          "fine": 0.2259,
+          "four_hourly": 0.21585,
+          "analytic": 0.23077234765488697
+        },
+        "0.15": {
+          "fine": 0.08765,
+          "four_hourly": 0.08305,
+          "analytic": 0.08783031953839515
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.63735,
+          "four_hourly": 0.61925,
+          "analytic": 0.6462215432069596
+        },
+        "0.1": {
+          "fine": 0.35675,
+          "four_hourly": 0.3438,
+          "analytic": 0.3620227513254852
+        },
+        "0.15": {
+          "fine": 0.17015,
+          "four_hourly": 0.16445,
+          "analytic": 0.17164355422552213
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5784,
+          "four_hourly": 0.5601,
+          "analytic": 0.5801063054202968
+        },
+        "0.1": {
+          "fine": 0.3082,
+          "four_hourly": 0.29535,
+          "analytic": 0.3105819658399328
+        },
+        "0.15": {
+          "fine": 0.14375,
+          "four_hourly": 0.1379,
+          "analytic": 0.14725794796009906
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.64325,
+          "four_hourly": 0.62695,
+          "analytic": 0.6421986323961016
+        },
+        "0.1": {
+          "fine": 0.37485,
+          "four_hourly": 0.3625,
+          "analytic": 0.3754311751283449
+        },
+        "0.15": {
+          "fine": 0.1898,
+          "four_hourly": 0.18305,
+          "analytic": 0.19350329551802015
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.3889,
+          "four_hourly": 0.3683,
+          "analytic": 0.4003877438945621
+        },
+        "0.1": {
+          "fine": 0.1377,
+          "four_hourly": 0.1293,
+          "analytic": 0.1467705299713712
+        },
+        "0.15": {
+          "fine": 0.04355,
+          "four_hourly": 0.0404,
+          "analytic": 0.04708495530000034
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.65375,
+          "four_hourly": 0.63545,
+          "analytic": 0.6569327969822258
+        },
+        "0.1": {
+          "fine": 0.37285,
+          "four_hourly": 0.35935,
+          "analytic": 0.38031885349967276
+        },
+        "0.15": {
+          "fine": 0.1789,
+          "four_hourly": 0.1712,
+          "analytic": 0.189633711785006
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.60125,
+          "four_hourly": 0.58365,
+          "analytic": 0.6123670764861742
+        },
+        "0.1": {
+          "fine": 0.33375,
+          "four_hourly": 0.3227,
+          "analytic": 0.3440524414260452
+        },
+        "0.15": {
+          "fine": 0.16855,
+          "four_hourly": 0.16235,
+          "analytic": 0.17125998669601106
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6383,
+          "four_hourly": 0.62125,
+          "analytic": 0.6483470891250612
+        },
+        "0.1": {
+          "fine": 0.37405,
+          "four_hourly": 0.36195,
+          "analytic": 0.3831609389579341
+        },
+        "0.15": {
+          "fine": 0.197,
+          "four_hourly": 0.1901,
+          "analytic": 0.20022906342658875
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6791,
+          "four_hourly": 0.66235,
+          "analytic": 0.6866841775945601
+        },
+        "0.1": {
+          "fine": 0.4289,
+          "four_hourly": 0.41615,
+          "analytic": 0.4373632948273053
+        },
+        "0.15": {
+          "fine": 0.2414,
+          "four_hourly": 0.23405,
+          "analytic": 0.25025605058817924
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6353,
+          "four_hourly": 0.6194,
+          "analytic": 0.6438634214517049
+        },
+        "0.1": {
+          "fine": 0.3777,
+          "four_hourly": 0.365,
+          "analytic": 0.3883570142464011
+        },
+        "0.15": {
+          "fine": 0.2045,
+          "four_hourly": 0.1959,
+          "analytic": 0.21100725196620218
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.55945,
+          "four_hourly": 0.5393,
+          "analytic": 0.563960250117904
+        },
+        "0.1": {
+          "fine": 0.29325,
+          "four_hourly": 0.28125,
+          "analytic": 0.2940747529377742
+        },
+        "0.15": {
+          "fine": 0.1375,
+          "four_hourly": 0.13125,
+          "analytic": 0.13755729398814953
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6684,
+          "four_hourly": 0.6501,
+          "analytic": 0.6734924418743735
+        },
+        "0.1": {
+          "fine": 0.41355,
+          "four_hourly": 0.4012,
+          "analytic": 0.41317843589852454
+        },
+        "0.15": {
+          "fine": 0.2261,
+          "four_hourly": 0.217,
+          "analytic": 0.2261847629373357
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-12-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.60995,
+          "four_hourly": 0.5908,
+          "analytic": 0.6250252849086735
+        },
+        "0.1": {
+          "fine": 0.35645,
+          "four_hourly": 0.3432,
+          "analytic": 0.3622796071640637
+        },
+        "0.15": {
+          "fine": 0.18725,
+          "four_hourly": 0.17875,
+          "analytic": 0.18901224388064775
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6482,
+          "four_hourly": 0.6293,
+          "analytic": 0.6630445333567824
+        },
+        "0.1": {
+          "fine": 0.3996,
+          "four_hourly": 0.3863,
+          "analytic": 0.4050897550684145
+        },
+        "0.15": {
+          "fine": 0.2199,
+          "four_hourly": 0.2111,
+          "analytic": 0.2223161118300817
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6057,
+          "four_hourly": 0.5864,
+          "analytic": 0.6176114576567685
+        },
+        "0.1": {
+          "fine": 0.3441,
+          "four_hourly": 0.33025,
+          "analytic": 0.35246722995162316
+        },
+        "0.15": {
+          "fine": 0.17225,
+          "four_hourly": 0.16505,
+          "analytic": 0.18017926516987426
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.64665,
+          "four_hourly": 0.62835,
+          "analytic": 0.6575806202035206
+        },
+        "0.1": {
+          "fine": 0.38965,
+          "four_hourly": 0.377,
+          "analytic": 0.39689197814150623
+        },
+        "0.15": {
+          "fine": 0.20345,
+          "four_hourly": 0.19625,
+          "analytic": 0.2141256694938024
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-11-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5442,
+          "four_hourly": 0.5242,
+          "analytic": 0.5542380331171217
+        },
+        "0.1": {
+          "fine": 0.28065,
+          "four_hourly": 0.2676,
+          "analytic": 0.28895322119780664
+        },
+        "0.15": {
+          "fine": 0.135,
+          "four_hourly": 0.12755,
+          "analytic": 0.1366444386861554
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.66545,
+          "four_hourly": 0.64865,
+          "analytic": 0.6735181720159658
+        },
+        "0.1": {
+          "fine": 0.4094,
+          "four_hourly": 0.39565,
+          "analytic": 0.41752516890683666
+        },
+        "0.15": {
+          "fine": 0.2273,
+          "four_hourly": 0.21885,
+          "analytic": 0.23292787205718135
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.857,
+          "four_hourly": 0.8493,
+          "analytic": 0.8602970654715667
+        },
+        "0.1": {
+          "fine": 0.6908,
+          "four_hourly": 0.68135,
+          "analytic": 0.693145799571833
+        },
+        "0.15": {
+          "fine": 0.5089,
+          "four_hourly": 0.50015,
+          "analytic": 0.5121461696676706
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.61965,
+          "four_hourly": 0.60625,
+          "analytic": 0.6294161823985895
+        },
+        "0.1": {
+          "fine": 0.3902,
+          "four_hourly": 0.37965,
+          "analytic": 0.39257912485255075
+        },
+        "0.15": {
+          "fine": 0.2217,
+          "four_hourly": 0.2143,
+          "analytic": 0.22606702910518806
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.7158,
+          "four_hourly": 0.70135,
+          "analytic": 0.7232523455079569
+        },
+        "0.1": {
+          "fine": 0.4759,
+          "four_hourly": 0.46375,
+          "analytic": 0.4836850085335359
+        },
+        "0.15": {
+          "fine": 0.2852,
+          "four_hourly": 0.2753,
+          "analytic": 0.2913251876774705
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6334,
+          "four_hourly": 0.6169,
+          "analytic": 0.6423621971902156
+        },
+        "0.1": {
+          "fine": 0.38075,
+          "four_hourly": 0.36855,
+          "analytic": 0.38792414139083575
+        },
+        "0.15": {
+          "fine": 0.20505,
+          "four_hourly": 0.1966,
+          "analytic": 0.21188588275445341
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.4524,
+          "four_hourly": 0.4343,
+          "analytic": 0.458638470619978
+        },
+        "0.1": {
+          "fine": 0.20175,
+          "four_hourly": 0.19275,
+          "analytic": 0.20758397435936404
+        },
+        "0.15": {
+          "fine": 0.0845,
+          "four_hourly": 0.0803,
+          "analytic": 0.08534553397697764
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.64515,
+          "four_hourly": 0.6289,
+          "analytic": 0.6493854628671227
+        },
+        "0.1": {
+          "fine": 0.3853,
+          "four_hourly": 0.374,
+          "analytic": 0.38916130280610095
+        },
+        "0.15": {
+          "fine": 0.20315,
+          "four_hourly": 0.1963,
+          "analytic": 0.20759172195061615
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2025-10-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.59255,
+          "four_hourly": 0.57095,
+          "analytic": 0.6009574601536037
+        },
+        "0.1": {
+          "fine": 0.3238,
+          "four_hourly": 0.3111,
+          "analytic": 0.33464694224458924
+        },
+        "0.15": {
+          "fine": 0.1627,
+          "four_hourly": 0.1545,
+          "analytic": 0.16755197873637806
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.66695,
+          "four_hourly": 0.6509,
+          "analytic": 0.6729446352292808
+        },
+        "0.1": {
+          "fine": 0.40365,
+          "four_hourly": 0.39125,
+          "analytic": 0.41539040330133237
+        },
+        "0.15": {
+          "fine": 0.22455,
+          "four_hourly": 0.2165,
+          "analytic": 0.22983012675684067
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.63405,
+          "four_hourly": 0.6198,
+          "analytic": 0.6433506263460886
+        },
+        "0.1": {
+          "fine": 0.38155,
+          "four_hourly": 0.37175,
+          "analytic": 0.3874088968310334
+        },
+        "0.15": {
+          "fine": 0.20405,
+          "four_hourly": 0.19785,
+          "analytic": 0.20941709560708843
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.589,
+          "four_hourly": 0.5736,
+          "analytic": 0.5975975041635702
+        },
+        "0.1": {
+          "fine": 0.3353,
+          "four_hourly": 0.32495,
+          "analytic": 0.3407690258793332
+        },
+        "0.15": {
+          "fine": 0.1723,
+          "four_hourly": 0.1668,
+          "analytic": 0.17549937395686954
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.7633,
+          "four_hourly": 0.75225,
+          "analytic": 0.761666146259435
+        },
+        "0.1": {
+          "fine": 0.4921,
+          "four_hourly": 0.4812,
+          "analytic": 0.48880518617035307
+        },
+        "0.15": {
+          "fine": 0.25785,
+          "four_hourly": 0.24905,
+          "analytic": 0.2589264765143887
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5279,
+          "four_hourly": 0.5127,
+          "analytic": 0.5267447975677517
+        },
+        "0.1": {
+          "fine": 0.2446,
+          "four_hourly": 0.23595,
+          "analytic": 0.24659090879320267
+        },
+        "0.15": {
+          "fine": 0.09675,
+          "four_hourly": 0.0935,
+          "analytic": 0.09789252478259125
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6535,
+          "four_hourly": 0.63905,
+          "analytic": 0.6609856756089361
+        },
+        "0.1": {
+          "fine": 0.37915,
+          "four_hourly": 0.3664,
+          "analytic": 0.38496325387589825
+        },
+        "0.15": {
+          "fine": 0.19215,
+          "four_hourly": 0.1848,
+          "analytic": 0.19275870244984739
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5701,
+          "four_hourly": 0.5534,
+          "analytic": 0.5768036270698665
+        },
+        "0.1": {
+          "fine": 0.2945,
+          "four_hourly": 0.28365,
+          "analytic": 0.3001752750698572
+        },
+        "0.15": {
+          "fine": 0.1339,
+          "four_hourly": 0.12865,
+          "analytic": 0.13567908717282084
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.65815,
+          "four_hourly": 0.64315,
+          "analytic": 0.6676052105710217
+        },
+        "0.1": {
+          "fine": 0.38165,
+          "four_hourly": 0.3705,
+          "analytic": 0.3917359251275755
+        },
+        "0.15": {
+          "fine": 0.1916,
+          "four_hourly": 0.18435,
+          "analytic": 0.1972831418812333
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5675,
+          "four_hourly": 0.55005,
+          "analytic": 0.5747496001901942
+        },
+        "0.1": {
+          "fine": 0.28955,
+          "four_hourly": 0.27945,
+          "analytic": 0.29787309153590025
+        },
+        "0.15": {
+          "fine": 0.1285,
+          "four_hourly": 0.12405,
+          "analytic": 0.1339926672036138
+        }
+      }
+    },
+    {
+      "scheme": "daily_12m",
+      "month": "2026-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.73685,
+          "four_hourly": 0.7253,
+          "analytic": 0.7453385372037663
+        },
+        "0.1": {
+          "fine": 0.47085,
+          "four_hourly": 0.45855,
+          "analytic": 0.4820000463843178
+        },
+        "0.15": {
+          "fine": 0.25455,
+          "four_hourly": 0.2464,
+          "analytic": 0.26487143512160216
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.546,
+          "four_hourly": 0.52935,
+          "analytic": 0.5602997599698313
+        },
+        "0.1": {
+          "fine": 0.27335,
+          "four_hourly": 0.2633,
+          "analytic": 0.2836530453756606
+        },
+        "0.15": {
+          "fine": 0.117,
+          "four_hourly": 0.11245,
+          "analytic": 0.12417585273810705
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5235,
+          "four_hourly": 0.5102,
+          "analytic": 0.5310413653789865
+        },
+        "0.1": {
+          "fine": 0.23775,
+          "four_hourly": 0.2307,
+          "analytic": 0.23776116318822782
+        },
+        "0.15": {
+          "fine": 0.08435,
+          "four_hourly": 0.08045,
+          "analytic": 0.08515543278107107
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.57535,
+          "four_hourly": 0.5632,
+          "analytic": 0.5818107029719528
+        },
+        "0.1": {
+          "fine": 0.2825,
+          "four_hourly": 0.27575,
+          "analytic": 0.2828098620650762
+        },
+        "0.15": {
+          "fine": 0.11,
+          "four_hourly": 0.10645,
+          "analytic": 0.10969097685630724
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.9668,
+          "four_hourly": 0.9647,
+          "analytic": 0.9665867197375011
+        },
+        "0.1": {
+          "fine": 0.86195,
+          "four_hourly": 0.8576,
+          "analytic": 0.8625802121124952
+        },
+        "0.15": {
+          "fine": 0.66005,
+          "four_hourly": 0.6533,
+          "analytic": 0.6647067769417703
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.52865,
+          "four_hourly": 0.5157,
+          "analytic": 0.5358882527364907
+        },
+        "0.1": {
+          "fine": 0.2343,
+          "four_hourly": 0.2276,
+          "analytic": 0.2356717142535919
+        },
+        "0.15": {
+          "fine": 0.0783,
+          "four_hourly": 0.0758,
+          "analytic": 0.08106253392686591
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.37975,
+          "four_hourly": 0.3651,
+          "analytic": 0.38524197307368757
+        },
+        "0.1": {
+          "fine": 0.1368,
+          "four_hourly": 0.1312,
+          "analytic": 0.13788500652947977
+        },
+        "0.15": {
+          "fine": 0.0412,
+          "four_hourly": 0.03935,
+          "analytic": 0.04223812373831781
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.62015,
+          "four_hourly": 0.607,
+          "analytic": 0.6259749055681656
+        },
+        "0.1": {
+          "fine": 0.33685,
+          "four_hourly": 0.32875,
+          "analytic": 0.3410793523913781
+        },
+        "0.15": {
+          "fine": 0.1556,
+          "four_hourly": 0.1492,
+          "analytic": 0.15576240679732556
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.9216,
+          "four_hourly": 0.9169,
+          "analytic": 0.9210318870101138
+        },
+        "0.1": {
+          "fine": 0.7791,
+          "four_hourly": 0.7722,
+          "analytic": 0.7809709434240225
+        },
+        "0.15": {
+          "fine": 0.5902,
+          "four_hourly": 0.58175,
+          "analytic": 0.5914295518900653
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.61865,
+          "four_hourly": 0.60615,
+          "analytic": 0.6222662026927535
+        },
+        "0.1": {
+          "fine": 0.35155,
+          "four_hourly": 0.34035,
+          "analytic": 0.35061303587879866
+        },
+        "0.15": {
+          "fine": 0.17315,
+          "four_hourly": 0.1673,
+          "analytic": 0.17152422427957892
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.46095,
+          "four_hourly": 0.44465,
+          "analytic": 0.46380476864220577
+        },
+        "0.1": {
+          "fine": 0.2026,
+          "four_hourly": 0.19345,
+          "analytic": 0.20223062951290294
+        },
+        "0.15": {
+          "fine": 0.0774,
+          "four_hourly": 0.0741,
+          "analytic": 0.07764320089637511
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6442,
+          "four_hourly": 0.6311,
+          "analytic": 0.645185668985641
+        },
+        "0.1": {
+          "fine": 0.37275,
+          "four_hourly": 0.3627,
+          "analytic": 0.3738770229294467
+        },
+        "0.15": {
+          "fine": 0.18745,
+          "four_hourly": 0.18185,
+          "analytic": 0.18808671606318472
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6291,
+          "four_hourly": 0.614,
+          "analytic": 0.6341915276972232
+        },
+        "0.1": {
+          "fine": 0.3498,
+          "four_hourly": 0.3404,
+          "analytic": 0.3608530728390159
+        },
+        "0.15": {
+          "fine": 0.1732,
+          "four_hourly": 0.1677,
+          "analytic": 0.1769919378815653
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.62715,
+          "four_hourly": 0.61195,
+          "analytic": 0.6326456751740951
+        },
+        "0.1": {
+          "fine": 0.34795,
+          "four_hourly": 0.339,
+          "analytic": 0.3591808112489572
+        },
+        "0.15": {
+          "fine": 0.1721,
+          "four_hourly": 0.1665,
+          "analytic": 0.1757899096987141
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.43935,
+          "four_hourly": 0.4258,
+          "analytic": 0.44137131954057407
+        },
+        "0.1": {
+          "fine": 0.1773,
+          "four_hourly": 0.17005,
+          "analytic": 0.17329785508742612
+        },
+        "0.15": {
+          "fine": 0.0568,
+          "four_hourly": 0.054,
+          "analytic": 0.05642679315765897
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5908,
+          "four_hourly": 0.5776,
+          "analytic": 0.5949363871436958
+        },
+        "0.1": {
+          "fine": 0.3031,
+          "four_hourly": 0.2942,
+          "analytic": 0.3014628624470046
+        },
+        "0.15": {
+          "fine": 0.12705,
+          "four_hourly": 0.1218,
+          "analytic": 0.12480409847063156
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.99285,
+          "four_hourly": 0.9924,
+          "analytic": 0.9927866426298159
+        },
+        "0.1": {
+          "fine": 0.9672,
+          "four_hourly": 0.96565,
+          "analytic": 0.9674619297000747
+        },
+        "0.15": {
+          "fine": 0.90375,
+          "four_hourly": 0.90045,
+          "analytic": 0.9067427347507487
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.61375,
+          "four_hourly": 0.6012,
+          "analytic": 0.6195143574839044
+        },
+        "0.1": {
+          "fine": 0.36415,
+          "four_hourly": 0.35425,
+          "analytic": 0.37011026618958165
+        },
+        "0.15": {
+          "fine": 0.1969,
+          "four_hourly": 0.19095,
+          "analytic": 0.19999465136700334
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-10-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.98435,
+          "four_hourly": 0.9834,
+          "analytic": 0.986122061462053
+        },
+        "0.1": {
+          "fine": 0.9402,
+          "four_hourly": 0.93725,
+          "analytic": 0.9421620607669539
+        },
+        "0.15": {
+          "fine": 0.8442,
+          "four_hourly": 0.83945,
+          "analytic": 0.8483874354247128
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.59485,
+          "four_hourly": 0.5819,
+          "analytic": 0.5991014319672547
+        },
+        "0.1": {
+          "fine": 0.34155,
+          "four_hourly": 0.3311,
+          "analytic": 0.3464387768766488
+        },
+        "0.15": {
+          "fine": 0.178,
+          "four_hourly": 0.17255,
+          "analytic": 0.18021729882656412
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-11-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6966,
+          "four_hourly": 0.68495,
+          "analytic": 0.7073097673001629
+        },
+        "0.1": {
+          "fine": 0.4541,
+          "four_hourly": 0.44505,
+          "analytic": 0.45824125289929407
+        },
+        "0.15": {
+          "fine": 0.2556,
+          "four_hourly": 0.2486,
+          "analytic": 0.2617716659038114
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.572,
+          "four_hourly": 0.5614,
+          "analytic": 0.5853490233621772
+        },
+        "0.1": {
+          "fine": 0.32505,
+          "four_hourly": 0.3156,
+          "analytic": 0.328938681247925
+        },
+        "0.15": {
+          "fine": 0.1561,
+          "four_hourly": 0.15175,
+          "analytic": 0.16491056216800637
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.27195,
+          "four_hourly": 0.25785,
+          "analytic": 0.2827482559770541
+        },
+        "0.1": {
+          "fine": 0.07145,
+          "four_hourly": 0.06695,
+          "analytic": 0.07479648072913136
+        },
+        "0.15": {
+          "fine": 0.01555,
+          "four_hourly": 0.0142,
+          "analytic": 0.01697886977000629
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6074,
+          "four_hourly": 0.5919,
+          "analytic": 0.6174896223185417
+        },
+        "0.1": {
+          "fine": 0.3161,
+          "four_hourly": 0.30635,
+          "analytic": 0.32336838140444346
+        },
+        "0.15": {
+          "fine": 0.1347,
+          "four_hourly": 0.13005,
+          "analytic": 0.13882688143061117
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2024-12-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.57645,
+          "four_hourly": 0.5608,
+          "analytic": 0.5848688017082568
+        },
+        "0.1": {
+          "fine": 0.29445,
+          "four_hourly": 0.28585,
+          "analytic": 0.2991401617508129
+        },
+        "0.15": {
+          "fine": 0.1243,
+          "four_hourly": 0.11945,
+          "analytic": 0.12858731257715028
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.61,
+          "four_hourly": 0.5947,
+          "analytic": 0.6160993178425144
+        },
+        "0.1": {
+          "fine": 0.32755,
+          "four_hourly": 0.3173,
+          "analytic": 0.3305584268455195
+        },
+        "0.15": {
+          "fine": 0.14515,
+          "four_hourly": 0.13865,
+          "analytic": 0.14892433593423404
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.307,
+          "four_hourly": 0.29,
+          "analytic": 0.31488893603334445
+        },
+        "0.1": {
+          "fine": 0.08975,
+          "four_hourly": 0.0836,
+          "analytic": 0.0919432014351349
+        },
+        "0.15": {
+          "fine": 0.02255,
+          "four_hourly": 0.02105,
+          "analytic": 0.023229351904425988
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.632,
+          "four_hourly": 0.61725,
+          "analytic": 0.6424669429580632
+        },
+        "0.1": {
+          "fine": 0.35375,
+          "four_hourly": 0.34215,
+          "analytic": 0.3574459344028481
+        },
+        "0.15": {
+          "fine": 0.1649,
+          "four_hourly": 0.1586,
+          "analytic": 0.16726462681660603
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.2226,
+          "four_hourly": 0.20795,
+          "analytic": 0.23002686405324224
+        },
+        "0.1": {
+          "fine": 0.04975,
+          "four_hourly": 0.0458,
+          "analytic": 0.05297479214379608
+        },
+        "0.15": {
+          "fine": 0.0096,
+          "four_hourly": 0.0087,
+          "analytic": 0.01134517718015815
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.674,
+          "four_hourly": 0.65815,
+          "analytic": 0.6837163768625446
+        },
+        "0.1": {
+          "fine": 0.41235,
+          "four_hourly": 0.40045,
+          "analytic": 0.42107003262138853
+        },
+        "0.15": {
+          "fine": 0.2243,
+          "four_hourly": 0.21605,
+          "analytic": 0.22881586619906402
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.39625,
+          "four_hourly": 0.3788,
+          "analytic": 0.398987252249281
+        },
+        "0.1": {
+          "fine": 0.1479,
+          "four_hourly": 0.1401,
+          "analytic": 0.14986438309346584
+        },
+        "0.15": {
+          "fine": 0.04925,
+          "four_hourly": 0.0464,
+          "analytic": 0.04996785332572462
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6538,
+          "four_hourly": 0.63835,
+          "analytic": 0.6640318234893896
+        },
+        "0.1": {
+          "fine": 0.38955,
+          "four_hourly": 0.37835,
+          "analytic": 0.3941632035613347
+        },
+        "0.15": {
+          "fine": 0.2029,
+          "four_hourly": 0.1953,
+          "analytic": 0.2038141757760935
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.91505,
+          "four_hourly": 0.9099,
+          "analytic": 0.9181722356041341
+        },
+        "0.1": {
+          "fine": 0.79705,
+          "four_hourly": 0.78915,
+          "analytic": 0.8004896702411772
+        },
+        "0.15": {
+          "fine": 0.6411,
+          "four_hourly": 0.6327,
+          "analytic": 0.6508877655162966
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6543,
+          "four_hourly": 0.6397,
+          "analytic": 0.6648553626030251
+        },
+        "0.1": {
+          "fine": 0.42185,
+          "four_hourly": 0.41065,
+          "analytic": 0.43217630090582504
+        },
+        "0.15": {
+          "fine": 0.255,
+          "four_hourly": 0.24815,
+          "analytic": 0.25974529777862476
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.93815,
+          "four_hourly": 0.93335,
+          "analytic": 0.9401516010213301
+        },
+        "0.1": {
+          "fine": 0.8459,
+          "four_hourly": 0.83905,
+          "analytic": 0.8481942286193381
+        },
+        "0.15": {
+          "fine": 0.71565,
+          "four_hourly": 0.70785,
+          "analytic": 0.7227982999226075
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6696,
+          "four_hourly": 0.6542,
+          "analytic": 0.6747294762476762
+        },
+        "0.1": {
+          "fine": 0.4417,
+          "four_hourly": 0.429,
+          "analytic": 0.4493714938613933
+        },
+        "0.15": {
+          "fine": 0.27385,
+          "four_hourly": 0.2652,
+          "analytic": 0.2790682072105468
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-10-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.78385,
+          "four_hourly": 0.77265,
+          "analytic": 0.7922712824297713
+        },
+        "0.1": {
+          "fine": 0.5748,
+          "four_hourly": 0.56185,
+          "analytic": 0.5799621872560876
+        },
+        "0.15": {
+          "fine": 0.3788,
+          "four_hourly": 0.36915,
+          "analytic": 0.38384248063745563
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6429,
+          "four_hourly": 0.6253,
+          "analytic": 0.6518987929006212
+        },
+        "0.1": {
+          "fine": 0.39455,
+          "four_hourly": 0.38285,
+          "analytic": 0.4009353152721973
+        },
+        "0.15": {
+          "fine": 0.2257,
+          "four_hourly": 0.2176,
+          "analytic": 0.22352395351091214
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.97735,
+          "four_hourly": 0.97535,
+          "analytic": 0.9801474579699054
+        },
+        "0.1": {
+          "fine": 0.93555,
+          "four_hourly": 0.9321,
+          "analytic": 0.9381362205537516
+        },
+        "0.15": {
+          "fine": 0.8592,
+          "four_hourly": 0.85445,
+          "analytic": 0.8646639918685011
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.65445,
+          "four_hourly": 0.63905,
+          "analytic": 0.6658570042559921
+        },
+        "0.1": {
+          "fine": 0.4387,
+          "four_hourly": 0.42735,
+          "analytic": 0.4418084089532842
+        },
+        "0.15": {
+          "fine": 0.2665,
+          "four_hourly": 0.259,
+          "analytic": 0.2739657448973316
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.9843,
+          "four_hourly": 0.9826,
+          "analytic": 0.9830840862113343
+        },
+        "0.1": {
+          "fine": 0.94515,
+          "four_hourly": 0.9422,
+          "analytic": 0.9459438306940404
+        },
+        "0.15": {
+          "fine": 0.87755,
+          "four_hourly": 0.87385,
+          "analytic": 0.8790123576304858
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6597,
+          "four_hourly": 0.6444,
+          "analytic": 0.6657754959898408
+        },
+        "0.1": {
+          "fine": 0.43825,
+          "four_hourly": 0.4258,
+          "analytic": 0.4426606933194749
+        },
+        "0.15": {
+          "fine": 0.26785,
+          "four_hourly": 0.2596,
+          "analytic": 0.27541838588723855
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.26445,
+          "four_hourly": 0.24675,
+          "analytic": 0.27248816043830915
+        },
+        "0.1": {
+          "fine": 0.0712,
+          "four_hourly": 0.06595,
+          "analytic": 0.07166817897239097
+        },
+        "0.15": {
+          "fine": 0.0174,
+          "four_hourly": 0.0162,
+          "analytic": 0.017445822132809874
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.69045,
+          "four_hourly": 0.673,
+          "analytic": 0.6919137610346928
+        },
+        "0.1": {
+          "fine": 0.4318,
+          "four_hourly": 0.4183,
+          "analytic": 0.4335429084980691
+        },
+        "0.15": {
+          "fine": 0.237,
+          "four_hourly": 0.22845,
+          "analytic": 0.24197272447500606
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.9857,
+          "four_hourly": 0.9846,
+          "analytic": 0.9865036177207787
+        },
+        "0.1": {
+          "fine": 0.9537,
+          "four_hourly": 0.95105,
+          "analytic": 0.9541562049662798
+        },
+        "0.15": {
+          "fine": 0.89085,
+          "four_hourly": 0.8871,
+          "analytic": 0.8925215682010981
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6506,
+          "four_hourly": 0.63535,
+          "analytic": 0.657917154901825
+        },
+        "0.1": {
+          "fine": 0.429,
+          "four_hourly": 0.41825,
+          "analytic": 0.43293516992111913
+        },
+        "0.15": {
+          "fine": 0.26305,
+          "four_hourly": 0.25515,
+          "analytic": 0.2663107465034452
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-11-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.7611,
+          "four_hourly": 0.74675,
+          "analytic": 0.7692682827533395
+        },
+        "0.1": {
+          "fine": 0.5283,
+          "four_hourly": 0.5144,
+          "analytic": 0.5342714604874912
+        },
+        "0.15": {
+          "fine": 0.3279,
+          "four_hourly": 0.3171,
+          "analytic": 0.3289431206881577
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.64375,
+          "four_hourly": 0.62485,
+          "analytic": 0.6489744097147394
+        },
+        "0.1": {
+          "fine": 0.37715,
+          "four_hourly": 0.36445,
+          "analytic": 0.38293228494395337
+        },
+        "0.15": {
+          "fine": 0.19745,
+          "four_hourly": 0.18965,
+          "analytic": 0.2003295051972106
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.1138,
+          "four_hourly": 0.1018,
+          "analytic": 0.11674724482387133
+        },
+        "0.1": {
+          "fine": 0.01165,
+          "four_hourly": 0.01015,
+          "analytic": 0.013246363762665303
+        },
+        "0.15": {
+          "fine": 0.00115,
+          "four_hourly": 0.00105,
+          "analytic": 0.001402914380740805
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.63315,
+          "four_hourly": 0.61565,
+          "analytic": 0.6425106799058143
+        },
+        "0.1": {
+          "fine": 0.35115,
+          "four_hourly": 0.33965,
+          "analytic": 0.3569851107683282
+        },
+        "0.15": {
+          "fine": 0.16785,
+          "four_hourly": 0.1606,
+          "analytic": 0.16808197297419103
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2025-12-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6155,
+          "four_hourly": 0.59705,
+          "analytic": 0.6299798917931541
+        },
+        "0.1": {
+          "fine": 0.34405,
+          "four_hourly": 0.332,
+          "analytic": 0.3529868194524448
+        },
+        "0.15": {
+          "fine": 0.1677,
+          "four_hourly": 0.16005,
+          "analytic": 0.17191875303875837
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6292,
+          "four_hourly": 0.61075,
+          "analytic": 0.6432100431315169
+        },
+        "0.1": {
+          "fine": 0.3586,
+          "four_hourly": 0.34575,
+          "analytic": 0.3675829439871918
+        },
+        "0.15": {
+          "fine": 0.1788,
+          "four_hourly": 0.1704,
+          "analytic": 0.1825474605004923
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.11085,
+          "four_hourly": 0.09985,
+          "analytic": 0.11559709064706114
+        },
+        "0.1": {
+          "fine": 0.01305,
+          "four_hourly": 0.01155,
+          "analytic": 0.014039553210017264
+        },
+        "0.15": {
+          "fine": 0.0014,
+          "four_hourly": 0.00125,
+          "analytic": 0.0016191383603662013
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.6092,
+          "four_hourly": 0.59225,
+          "analytic": 0.6175427446385852
+        },
+        "0.1": {
+          "fine": 0.31925,
+          "four_hourly": 0.30785,
+          "analytic": 0.3255140560998969
+        },
+        "0.15": {
+          "fine": 0.1412,
+          "four_hourly": 0.13615,
+          "analytic": 0.14305486067070683
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.75775,
+          "four_hourly": 0.74685,
+          "analytic": 0.7607586191323349
+        },
+        "0.1": {
+          "fine": 0.4987,
+          "four_hourly": 0.48845,
+          "analytic": 0.5007858154295992
+        },
+        "0.15": {
+          "fine": 0.2805,
+          "four_hourly": 0.27175,
+          "analytic": 0.27783403528871287
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5615,
+          "four_hourly": 0.5486,
+          "analytic": 0.5679120950894871
+        },
+        "0.1": {
+          "fine": 0.28855,
+          "four_hourly": 0.27995,
+          "analytic": 0.2861649114778685
+        },
+        "0.15": {
+          "fine": 0.12485,
+          "four_hourly": 0.1204,
+          "analytic": 0.12233359882274941
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.67175,
+          "four_hourly": 0.6517
+        },
+        "0.1": {
+          "fine": 0.39885,
+          "four_hourly": 0.3856
+        },
+        "0.15": {
+          "fine": 0.2074,
+          "four_hourly": 0.19825
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.65085,
+          "four_hourly": 0.63085
+        },
+        "0.1": {
+          "fine": 0.37805,
+          "four_hourly": 0.36345
+        },
+        "0.15": {
+          "fine": 0.1818,
+          "four_hourly": 0.1732
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6195,
+          "four_hourly": 0.5998
+        },
+        "0.1": {
+          "fine": 0.332,
+          "four_hourly": 0.318
+        },
+        "0.15": {
+          "fine": 0.15075,
+          "four_hourly": 0.1424
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.584,
+          "four_hourly": 0.56605
+        },
+        "0.1": {
+          "fine": 0.27935,
+          "four_hourly": 0.2674
+        },
+        "0.15": {
+          "fine": 0.10475,
+          "four_hourly": 0.099
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.64015,
+          "four_hourly": 0.6206
+        },
+        "0.1": {
+          "fine": 0.36105,
+          "four_hourly": 0.34765
+        },
+        "0.15": {
+          "fine": 0.1705,
+          "four_hourly": 0.162
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.74235,
+          "four_hourly": 0.72165
+        },
+        "0.1": {
+          "fine": 0.52015,
+          "four_hourly": 0.503
+        },
+        "0.15": {
+          "fine": 0.3364,
+          "four_hourly": 0.32325
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5006,
+          "four_hourly": 0.48425
+        },
+        "0.1": {
+          "fine": 0.1797,
+          "four_hourly": 0.17115
+        },
+        "0.15": {
+          "fine": 0.04665,
+          "four_hourly": 0.04385
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.62915,
+          "four_hourly": 0.61055
+        },
+        "0.1": {
+          "fine": 0.339,
+          "four_hourly": 0.32715
+        },
+        "0.15": {
+          "fine": 0.15545,
+          "four_hourly": 0.1465
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.63625,
+          "four_hourly": 0.61625
+        },
+        "0.1": {
+          "fine": 0.34845,
+          "four_hourly": 0.3339
+        },
+        "0.15": {
+          "fine": 0.1601,
+          "four_hourly": 0.15265
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-10-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.54395,
+          "four_hourly": 0.5249
+        },
+        "0.1": {
+          "fine": 0.2241,
+          "four_hourly": 0.21445
+        },
+        "0.15": {
+          "fine": 0.0714,
+          "four_hourly": 0.0673
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-11-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5113,
+          "four_hourly": 0.4932
+        },
+        "0.1": {
+          "fine": 0.1906,
+          "four_hourly": 0.1807
+        },
+        "0.15": {
+          "fine": 0.05245,
+          "four_hourly": 0.0496
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2024-12-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.76055,
+          "four_hourly": 0.74005
+        },
+        "0.1": {
+          "fine": 0.5585,
+          "four_hourly": 0.5403
+        },
+        "0.15": {
+          "fine": 0.3852,
+          "four_hourly": 0.37
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6958,
+          "four_hourly": 0.67665
+        },
+        "0.1": {
+          "fine": 0.4442,
+          "four_hourly": 0.42805
+        },
+        "0.15": {
+          "fine": 0.25145,
+          "four_hourly": 0.2398
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6716,
+          "four_hourly": 0.6504
+        },
+        "0.1": {
+          "fine": 0.4101,
+          "four_hourly": 0.3956
+        },
+        "0.15": {
+          "fine": 0.21615,
+          "four_hourly": 0.2064
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.7575,
+          "four_hourly": 0.7344
+        },
+        "0.1": {
+          "fine": 0.5407,
+          "four_hourly": 0.523
+        },
+        "0.15": {
+          "fine": 0.3624,
+          "four_hourly": 0.3477
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.7043,
+          "four_hourly": 0.6852
+        },
+        "0.1": {
+          "fine": 0.45955,
+          "four_hourly": 0.44345
+        },
+        "0.15": {
+          "fine": 0.27335,
+          "four_hourly": 0.26165
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.70625,
+          "four_hourly": 0.6854
+        },
+        "0.1": {
+          "fine": 0.459,
+          "four_hourly": 0.442
+        },
+        "0.15": {
+          "fine": 0.26895,
+          "four_hourly": 0.25675
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.7951,
+          "four_hourly": 0.7731
+        },
+        "0.1": {
+          "fine": 0.6106,
+          "four_hourly": 0.59035
+        },
+        "0.15": {
+          "fine": 0.4486,
+          "four_hourly": 0.43275
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.64985,
+          "four_hourly": 0.6301
+        },
+        "0.1": {
+          "fine": 0.36975,
+          "four_hourly": 0.3548
+        },
+        "0.15": {
+          "fine": 0.17725,
+          "four_hourly": 0.16865
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.70535,
+          "four_hourly": 0.6866
+        },
+        "0.1": {
+          "fine": 0.45935,
+          "four_hourly": 0.44465
+        },
+        "0.15": {
+          "fine": 0.2703,
+          "four_hourly": 0.25855
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.76835,
+          "four_hourly": 0.74715
+        },
+        "0.1": {
+          "fine": 0.56675,
+          "four_hourly": 0.54895
+        },
+        "0.15": {
+          "fine": 0.3955,
+          "four_hourly": 0.3798
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-10-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5902,
+          "four_hourly": 0.56955
+        },
+        "0.1": {
+          "fine": 0.2927,
+          "four_hourly": 0.28105
+        },
+        "0.15": {
+          "fine": 0.114,
+          "four_hourly": 0.10775
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-11-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.64065,
+          "four_hourly": 0.6214
+        },
+        "0.1": {
+          "fine": 0.35495,
+          "four_hourly": 0.34
+        },
+        "0.15": {
+          "fine": 0.1684,
+          "four_hourly": 0.15995
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2025-12-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.66295,
+          "four_hourly": 0.6445
+        },
+        "0.1": {
+          "fine": 0.3909,
+          "four_hourly": 0.3748
+        },
+        "0.15": {
+          "fine": 0.1991,
+          "four_hourly": 0.18935
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-01-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5672,
+          "four_hourly": 0.5489
+        },
+        "0.1": {
+          "fine": 0.25315,
+          "four_hourly": 0.2414
+        },
+        "0.15": {
+          "fine": 0.08985,
+          "four_hourly": 0.0853
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-02-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.5875,
+          "four_hourly": 0.56955
+        },
+        "0.1": {
+          "fine": 0.2833,
+          "four_hourly": 0.27215
+        },
+        "0.15": {
+          "fine": 0.10895,
+          "four_hourly": 0.1033
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-03-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.6464,
+          "four_hourly": 0.6248
+        },
+        "0.1": {
+          "fine": 0.3657,
+          "four_hourly": 0.35035
+        },
+        "0.15": {
+          "fine": 0.177,
+          "four_hourly": 0.16935
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.4823,
+          "four_hourly": 0.46515
+        },
+        "0.1": {
+          "fine": 0.1644,
+          "four_hourly": 0.15575
+        },
+        "0.15": {
+          "fine": 0.03845,
+          "four_hourly": 0.03625
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.3883,
+          "four_hourly": 0.3726
+        },
+        "0.1": {
+          "fine": 0.0881,
+          "four_hourly": 0.083
+        },
+        "0.15": {
+          "fine": 0.01145,
+          "four_hourly": 0.01075
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.1295,
+          "four_hourly": 0.1235
+        },
+        "0.1": {
+          "fine": 0.0026,
+          "four_hourly": 0.0024
+        },
+        "0.15": {
+          "fine": 0.0,
+          "four_hourly": 0.0
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.60915,
+          "four_hourly": 0.58955
+        },
+        "0.1": {
+          "fine": 0.3192,
+          "four_hourly": 0.3067
+        },
+        "0.15": {
+          "fine": 0.1326,
+          "four_hourly": 0.12665
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.45265,
+          "four_hourly": 0.43535
+        },
+        "0.1": {
+          "fine": 0.1386,
+          "four_hourly": 0.13065
+        },
+        "0.15": {
+          "fine": 0.02875,
+          "four_hourly": 0.0267
+        }
+      }
+    },
+    {
+      "scheme": "gbm_30d",
+      "month": "2026-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.64535,
+          "four_hourly": 0.6267
+        },
+        "0.1": {
+          "fine": 0.35905,
+          "four_hourly": 0.34585
+        },
+        "0.15": {
+          "fine": 0.16995,
+          "four_hourly": 0.16235
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-06-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.99855,
+          "four_hourly": 0.99845,
+          "analytic": 0.998407578010712
+        },
+        "0.1": {
+          "fine": 0.9868,
+          "four_hourly": 0.98625,
+          "analytic": 0.9879489837001486
+        },
+        "0.15": {
+          "fine": 0.9453,
+          "four_hourly": 0.9435,
+          "analytic": 0.9482732199034799
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5451,
+          "four_hourly": 0.53105,
+          "analytic": 0.5473871527451792
+        },
+        "0.1": {
+          "fine": 0.25705,
+          "four_hourly": 0.24775,
+          "analytic": 0.2591458893712131
+        },
+        "0.15": {
+          "fine": 0.09955,
+          "four_hourly": 0.09535,
+          "analytic": 0.10136158569362164
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-04-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.625,
+          "four_hourly": 0.61245,
+          "analytic": 0.6310094797097565
+        },
+        "0.1": {
+          "fine": 0.3494,
+          "four_hourly": 0.33925,
+          "analytic": 0.3502007294465066
+        },
+        "0.15": {
+          "fine": 0.1616,
+          "four_hourly": 0.15595,
+          "analytic": 0.1650205022095993
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5559,
+          "four_hourly": 0.54115,
+          "analytic": 0.5604980805491762
+        },
+        "0.1": {
+          "fine": 0.27905,
+          "four_hourly": 0.2697,
+          "analytic": 0.28235251311712306
+        },
+        "0.15": {
+          "fine": 0.1182,
+          "four_hourly": 0.11345,
+          "analytic": 0.12169329326254086
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-05-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.60815,
+          "four_hourly": 0.5952,
+          "analytic": 0.6160341429699239
+        },
+        "0.1": {
+          "fine": 0.3214,
+          "four_hourly": 0.31185,
+          "analytic": 0.32648739868274557
+        },
+        "0.15": {
+          "fine": 0.13635,
+          "four_hourly": 0.13025,
+          "analytic": 0.14357613785464285
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5399,
+          "four_hourly": 0.5263,
+          "analytic": 0.5475145737916512
+        },
+        "0.1": {
+          "fine": 0.25775,
+          "four_hourly": 0.2498,
+          "analytic": 0.26270356679678064
+        },
+        "0.15": {
+          "fine": 0.09905,
+          "four_hourly": 0.0954,
+          "analytic": 0.1052870698860573
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-07-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.0577,
+          "four_hourly": 0.052,
+          "analytic": 0.05902001924332101
+        },
+        "0.1": {
+          "fine": 0.00385,
+          "four_hourly": 0.00365,
+          "analytic": 0.0034914457807909693
+        },
+        "0.15": {
+          "fine": 0.0002,
+          "four_hourly": 0.00015,
+          "analytic": 0.00017807635014599477
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.55185,
+          "four_hourly": 0.5388,
+          "analytic": 0.5563214450488558
+        },
+        "0.1": {
+          "fine": 0.2424,
+          "four_hourly": 0.23495,
+          "analytic": 0.2424858650147379
+        },
+        "0.15": {
+          "fine": 0.07845,
+          "four_hourly": 0.07525,
+          "analytic": 0.07897999895715846
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-08-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.94815,
+          "four_hourly": 0.9448,
+          "analytic": 0.9483451433639181
+        },
+        "0.1": {
+          "fine": 0.81065,
+          "four_hourly": 0.80555,
+          "analytic": 0.8159457657432463
+        },
+        "0.15": {
+          "fine": 0.5953,
+          "four_hourly": 0.58715,
+          "analytic": 0.6026866762797973
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.52395,
+          "four_hourly": 0.5123,
+          "analytic": 0.5345776210862503
+        },
+        "0.1": {
+          "fine": 0.23685,
+          "four_hourly": 0.22985,
+          "analytic": 0.24436121758866147
+        },
+        "0.15": {
+          "fine": 0.08895,
+          "four_hourly": 0.08525,
+          "analytic": 0.09101977935958816
+        }
+      }
+    },
+    {
+      "scheme": "4h_6m",
+      "month": "2026-09-01",
+      "pred_fitted": {
+        "0.05": {
+          "fine": 0.08295,
+          "four_hourly": 0.07685,
+          "analytic": 0.08741778083685137
+        },
+        "0.1": {
+          "fine": 0.0058,
+          "four_hourly": 0.00515,
+          "analytic": 0.0073650048730351525
+        },
+        "0.15": {
+          "fine": 0.0003,
+          "four_hourly": 0.00015,
+          "analytic": 0.0005143626827908143
+        }
+      },
+      "pred_carry_only": {
+        "0.05": {
+          "fine": 0.5407,
+          "four_hourly": 0.52715,
+          "analytic": 0.543872835217664
+        },
+        "0.1": {
+          "fine": 0.22565,
+          "four_hourly": 0.21845,
+          "analytic": 0.22830343028162314
+        },
+        "0.15": {
+          "fine": 0.06765,
+          "four_hourly": 0.06545,
+          "analytic": 0.07038386117886508
+        }
+      }
+    }
+  ]
+}
