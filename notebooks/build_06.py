@@ -2,7 +2,7 @@
 
 A first-principles tutorial on everything that was added to this repository on
 top of the base long--short paper: the evaluation map, the Aave data layer, the
-pre-registered screen, the rate-curve/utilization model, carry as an effective
+fixed-in-advance asset screen, the rate-curve/utilization model, carry as an effective
 drift, the depeg overlay, liquidation recovery, the regime-switching 6x6
 resolvent, the barbell, and sizing on the map (break-even drift and a realised backtest).
 
@@ -51,7 +51,7 @@ on top of it. This notebook walks through **each addition, one at a time**, in t
 | 1 | The **evaluation map**: separating what the model computes from what you decide | (paper §2.2) | Part IV |
 | 2 | A **protocol data layer**: real Aave v3 hourly history for 12 reserves | `aave_hourly.py` | Part V |
 | 3 | **Carry as an effective drift** --- interest folded in with no new mathematics | `carry.py` | Part VI |
-| 4 | A **pre-registered screen** and a 37-pair cross-section: carry is inert | `screen.py` | Part VII |
+| 4 | A **screening rule fixed in advance** and a 37-pair cross-section: carry is inert | `screen.py` | Part VII |
 | 5 | The **depeg overlay** --- a stress test that costs nothing | `carry.py` | Part VIII |
 | 6 | The **rate curve and utilization model** --- why the old CIR fits were wrong | `rate_curve.py` | Part IX |
 | 7 | **Liquidation recovery** $R_\tau$ --- what the borrower actually keeps | `recovery.py` | Part X |
@@ -111,7 +111,7 @@ params, market = load_calibrated_params(ROOT / "results/params_WBTC_WETH_benchma
 # --- the protocol data ----------------------------------------------------
 configs = pd.read_csv(DATA_DIR / "reserve_configs_v3_eth.csv", index_col=0)
 panel = load_panel()                 # hourly history, keyed by reserve symbol
-CFG = ScreenConfig()                 # the pre-registered window and universe size
+CFG = ScreenConfig()                 # the window and universe size, fixed in advance
 
 B = market["b"]                      # liquidation threshold of the collateral
 T = 1.0 / 12.0                       # one-month horizon, in years
@@ -243,9 +243,12 @@ $$L_0 \;=\; \frac{V_{1,0}}{V_{1,0} - bV_{1,0}/H_0}
 Sanity checks on the formula:
 
 * $H_0 \to \infty$ (huge buffer, no borrowing) gives $L_0 \to 1$: unlevered.
-* $H_0 \downarrow b$ gives $L_0 \to \infty$: you have borrowed right up to the point where the
-  haircut collateral exactly equals the debt.
-* $H_0 = b$ is not allowed, so $h_0 > \log b$ always. Since $b<1$, $\log b<0$.
+* $H_0 \downarrow b$ gives $L_0 \to \infty$: at $H_0=b$ the debt equals the *full* (un-haircut)
+  collateral, $V_{2,0}=V_{1,0}$, so equity is zero.
+* Positive equity therefore needs $H_0>b$, i.e. $h_0 > \log b$; since $b<1$, $\log b<0$. That is
+  only the condition for the formula to make sense. The *haircut* collateral equals the debt,
+  $bV_{1,0}=V_{2,0}$, at $H_0=1$, the liquidation point, where $L_0=1/(1-b)\approx4.5$; for
+  $b<H_0<1$ the position would be liquidatable at birth, so solvency needs $h_0>0$.
 
 There is a second, tighter constraint. Aave will not *let you open* a position at
 $H_0$ arbitrarily close to $b$: origination uses a stricter **loan-to-value** cap
@@ -271,7 +274,8 @@ L0 = H0 / (H0 - B)
 
 fig, ax = plt.subplots()
 ax.plot(H0, L0, lw=2, color="#2b6cb0", label=r"$L_0=H_0/(H_0-b)$")
-ax.axvline(B, color="crimson", ls="--", lw=1.2, label=fr"$H_0=b={B}$  (debt = haircut collateral)")
+ax.axvline(B, color="crimson", ls="--", lw=1.2, label=fr"$H_0=b={B}$  (debt = full collateral, zero equity)")
+ax.axvline(1.0, color="black", ls=":", lw=1.2, label=r"$H_0=1$  (debt = haircut collateral: liquidation)")
 ax.axvline(math.exp(h0_min), color="darkorange", ls="-.", lw=1.2,
            label=fr"$H_0=b/\mathrm{{LTV}}_{{\max}}={math.exp(h0_min):.3f}$  (Aave origination cap)")
 ax.axhline(1.0, color="grey", ls=":", lw=1)
@@ -469,7 +473,7 @@ therefore has **two upward exponential phases** (rates $1/\eta_{1,+}$ and $1/\et
 four poles of §II.6, and the two downward ones --- called $r_{1,-}, r_{2,-}$ in the code --- are
 exactly the ones the barrier conditions in Part III will have to handle.
 
-The **correlation is doing enormous work**. At the calibrated $\rho=0.847$, WBTC and WETH move
+The **correlation is doing enormous work**. At the calibrated $\rho=0.943$, WBTC and WETH move
 together most of the time, so the *spread* is far quieter than either leg. That is the whole
 economic point of a long--short book.
 """)
@@ -603,7 +607,7 @@ e^{kX_{2,T}}$, and by §II.5 that expectation is finite only when $k\eta_{2,+}<1
 
 $$\boxed{\;k \;<\; 1/\eta_{2,+}\;}$$
 
-At the calibrated $\eta_{2,+}=0.01126$ this permits $k$ up to $88$. Tails that heavy in the
+At the calibrated $\eta_{2,+}=0.01122$ this permits $k$ up to $89$. Tails that heavy in the
 *short* leg are what make short positions dangerous, and the model is explicit about it.
 
 ## III.4 Laplace transforms, from zero --- and why we need them
@@ -748,8 +752,8 @@ recovery term of Part X and is what Part XIII uses.
 Because, as Part XIII will show, whether to borrow at all is decided by the *drift
 difference* $\mu_1-\mu_2$, which the data estimate terribly. The map, by contrast, is an exact
 function of whatever parameters you feed it. That does **not** make the calibrated map a reliable
-forecast --- out of sample its one-month liquidation probabilities run $1.3$--$1.6$ times the
-realised frequencies (paper Appendix C) --- but it does make the map the right tool
+forecast --- out of sample its one-month liquidation probabilities run $1.1$--$1.3$ times the
+realised frequencies for the daily fit (paper Appendix C) --- but it does make the map the right tool
 for evaluating a buffer under a *stated* drift view or stress scenario. Splitting the two makes it
 possible to say honestly which half depends on what.
 """)
@@ -856,7 +860,7 @@ fig, axes = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
 axes[0].plot(win.index, win["borrower_variable_apr"], lw=0.8, color="crimson", label="borrow APR")
 axes[0].plot(win.index, win["lender_variable_apr"], lw=0.8, color="#2b6cb0", label="supply APR")
 axes[0].set_ylabel("% per year"); axes[0].legend(fontsize=8)
-axes[0].set_title("WETH reserve over the pre-registered window")
+axes[0].set_title("WETH reserve over the screening window")
 axes[1].plot(win.index, win["price_usd"] / win["price_usd"].iloc[0], lw=0.8, color="black")
 axes[1].set_ylabel("price, indexed to 1")
 plt.tight_layout(); plt.show()
@@ -873,7 +877,7 @@ md(r"""
 ---
 # Part VI. Addition #3 --- carry as an effective drift
 
-**What changed.** A new module `optimal_long_short/carry.py` and a paper appendix (Appendix D),
+**What changed.** A new module `optimal_long_short/carry.py` and a paper appendix (Appendix E),
 containing Proposition "Carry is an effective drift".
 
 ## VI.1 The gap in the base model
@@ -1020,10 +1024,10 @@ print(f"\nsize_for_target_pliq(5%):  h0* = {row['h0']:.4f}, H0* = {row['H0']:.4f
 # ================================================================ Part VII
 md(r"""
 ---
-# Part VII. Addition #4 --- the pre-registered screen, and the finding that carry is inert
+# Part VII. Addition #4 --- the screen fixed in advance, and the finding that carry is inert
 
 **What changed.** A new module `optimal_long_short/screen.py`, the output file
-`results/pair_cross_section.csv`, and paper Appendix D.2. Part VI showed carry is *free* to include.
+`results/pair_cross_section.csv`, and paper Appendix E.2. Part VI showed carry is *free* to include.
 This part asks whether it *matters*, and answers no.
 
 ## VII.1 Pre-registration: why the screen is fixed in advance
@@ -1108,7 +1112,7 @@ code(r"""
 from optimal_long_short.screen import apply_screen, pair_cross_section
 
 screen = apply_screen(panel, configs, CFG)
-print("Pre-registered screen (ranked by TVL at the window START):\n")
+print("Screen fixed in advance (ranked by TVL at the window START):\n")
 print(screen[["tvl_usd_at_start", "rank", "in_universe", "ltv", "liq_threshold",
               "admissible_collateral", "admissible_debt"]].to_string())
 print(f"\ncollateral-admissible: {int(screen['admissible_collateral'].sum())},  "
@@ -1166,7 +1170,7 @@ md(r"""
 ---
 # Part VIII. Addition #5 --- the depeg overlay
 
-**What changed.** `carry.depeg_scenario`, and paper Appendix D.4. Part VII ended with a warning:
+**What changed.** `carry.depeg_scenario`, and paper Appendix E.4. Part VII ended with a warning:
 the pairs where carry matters are stable pairs, whose apparent safety rests on a tiny
 $\sigma_Z$. This part stress-tests exactly that.
 
@@ -1531,7 +1535,7 @@ md(r"""
 # Part X. Addition #7 --- liquidation recovery $R_\tau$
 
 **What changed.** Two new modules, `optimal_long_short/recovery.py` (continuous crossing) and
-`optimal_long_short/overshoot_recovery.py` (exact jump overshoot), a new paper section (§7), and a
+`optimal_long_short/overshoot_recovery.py` (exact jump overshoot), a new paper section (§6), and a
 validation job `jobs/validate_recovery.py`. This repairs the killed-payoff convention of §III.1.
 
 ## X.1 The problem
@@ -1947,7 +1951,7 @@ difference in survival between opening normal and opening stressed reaches **ten
 points** over three months (the last cell of this Part). Calibrated to the WETH debt leg of the
 benchmark book, it does **not**: over a month the opening regime moves survival by at most
 $0.09$ pp, because stressed spells last days and a $4\%$ stressed rate barely moves the drift
-(paper Table 13; the final cell reads it). The economic reading is that the rate channel matters
+(paper Table 17; the final cell reads it). The economic reading is that the rate channel matters
 through its **tail, not its mean**: a debt leg that never approaches its kink has no rate channel
 at all. Wrapped BTC sits at $U\approx0.03$--$0.05$ against
 $U_{\mathrm{opt}}=0.45$ and spends $0.0\%$ of hours stressed --- a BTC debt leg switches the
@@ -2105,7 +2109,7 @@ print("spread between the two columns. That is the illustrative spec; the calibr
 """)
 
 code(r"""
-# --- Part XI: the same question on the CALIBRATED book (paper Table 13) ---
+# --- Part XI: the same question on the CALIBRATED book (paper Table 17) ---
 RC = json.load(open(ROOT / "results/merged/regime_calibrated.json"))  # benchmark drift
 print(f"calibrated regimes (WETH debt, U_opt={RC['U_opt']}): q1={RC['q1']:.1f}, q2={RC['q2']:.1f} /yr, "
       f"c1={RC['c1']:+.2%}, c2={RC['c2']:+.2%}, T=1/12")
@@ -2282,7 +2286,7 @@ md(r"""
 ---
 # Part XIII. Addition #10 --- sizing on the map: when does leverage pay, and did it?
 
-**What changed.** Paper §9 and `jobs/breakeven_drift.py`, `jobs/realised_backtest.py`. Parts IV
+**What changed.** Paper §8 and `jobs/breakeven_drift.py`, `jobs/realised_backtest.py`. Parts IV
 and X built the map from a buffer to the distribution of terminal wealth. This Part asks the
 question a borrower actually has: **should I borrow at all?** The answer comes in four steps:
 
@@ -2372,9 +2376,10 @@ tab.round(3)
 """)
 
 md(r"""
-The break-evens are **small**: under one percent a year at the headline calibration, a few percent
-under the full-history ones. With no view at all, the drift is just the net carry, about
-$-2.5\%$ a year for WBTC/WETH --- below every break-even, so the default is not to borrow. But a
+The break-evens are **small and slightly negative**: between $-1\%$ and $-4.5\%$ a year across
+calibrations and objectives. With no view at all, the drift is just the net carry, about
+$-2.5\%$ a year for WBTC/WETH --- within a percentage point of the break-evens, below some and above
+others, so the no-view answer is a coin flip between not borrowing and borrowing very little. A
 modest belief that WBTC will outperform WETH is enough to justify some leverage. Everything now
 hangs on one number: the spread drift $\nu$.
 
@@ -2393,12 +2398,12 @@ which shrinks as you sample faster. High-frequency data give sharp volatilities 
 Two practical consequences.
 
 * The calibration's $\mu_i$ are **not drift estimates**. The ECF is fitted to returns with their
-  moving average removed, so $\mu_i$ only normalise the fit; their difference, $-0.86$, even has the
-  opposite sign to the window's realised drift. The drift has to come from sample means:
+  moving average removed, so $\mu_i$ only normalise the fit; their difference, $+0.67$, has a bootstrap standard
+  error of $0.81$. The drift has to come from sample means:
   $\nu=\nu_{\mathrm{price}}+c$, with the carry $c=r_s-r_b$ read off the protocol.
 * Over $3.7$ years the standard error of $\nu$ is about $0.19$ a year. To tell a drift of $+0.10$
-  from a break-even of $+0.05$ at two standard errors needs a standard error of $0.025$, i.e.
-  $3.7\times(0.19/0.025)^2\approx210$ years of data.
+  from a break-even of $-0.02$ at two standard errors needs a standard error of $0.06$, i.e.
+  $3.7\times(0.21/0.062)^2\approx41$ years of data (the margin's own standard error is $0.21$).
 """)
 
 code(r"""
@@ -2442,8 +2447,16 @@ for name, c in BE["calibrations"].items():
                  "threshold nu* + T s^2/2": rule["threshold_on_posterior_mean"],
                  "Bayes-Kelly levers?": rule["levers"]})
 print(pd.DataFrame(rows).set_index("calibration").round(3).to_string())
-print("\nUnder the carry prior the posterior mean sits just below the threshold, so Bayes-Kelly")
-print("stays unlevered; under a flat prior m = nu_hat ~ 0.10 and it levers. The choice is the prior's.")
+# the same rule against the model-free break-even (Section 8.2), which has the same sign
+mf = json.load(open(ROOT / "results/nonparametric_benchmarks.json"))["kelly_breakeven"]["full_history"]["nu_star"]
+for name, c in BE["calibrations"].items():
+    m, s = c["posterior"]["mean"], c["posterior"]["sd"]
+    half_ts2 = c["bayes_kelly_closed_rule"]["threshold_on_posterior_mean"] - c["nu_star"]["kelly"]
+    p = 0.5 * math.erfc((mf - m) / (s * math.sqrt(2)))
+    print(f"{name:12s} model-free nu* {mf:+.3f}: P(lever pays) {p:.3f}, Bayes-Kelly levers? {m > mf + half_ts2}")
+print("\nThe break-evens are negative, so the carry-prior posterior mean clears the threshold and Bayes-Kelly")
+print("levers modestly, against the model's break-even and the model-free one alike. With the positive")
+print("break-even of a fit without the moment penalty it would stay unlevered: the sign decides.")
 """)
 
 md(r"""
@@ -2458,6 +2471,8 @@ hour, from January 2023 to October 2026:
 * each hour the collateral earns its supply rate and the debt accrues its borrow rate;
 * whenever the health factor is below one, a keeper repays half the debt (all of it if
   $H\le0.95$) and takes collateral worth the repayment plus the bonus --- Aave's actual rule;
+* the threshold, maximum LTV and bonus are the ones in force at each hour: Aave's governance
+  changed them several times (paper Appendix E.5), and a cut can itself trigger liquidation;
 * the benchmark holds the collateral unlevered.
 
 The quantity reported is the **excess log growth** per year of the levered book over the
@@ -2519,7 +2534,7 @@ $R_1,R_2$ (gross, interest included): a little daily-reset leverage pays iff
 $\mathbb E[R_2/R_1]<1$. The realised analogue of $\nu^\star$ is collateral variance minus covariance,
 $\widehat{\nu}^\star\approx\widehat{\mathrm{Var}}(X_1)-\widehat{\mathrm{Cov}}(X_1,X_2)$ per year.
 
-For WBTC/WETH the model says $\nu^\star=+0.048$ (full-history fit). The data say:
+For WBTC/WETH the model says $\nu^\star=-0.019$ (full-history fit). The data say:
 """)
 
 code(r"""
@@ -2540,7 +2555,7 @@ model = moments(kou_var(full["sigma1"], full["lam1"], full["p1"], full["eta1_pos
                 full["rho"] * full["sigma1"] * full["sigma2"])
 d = np.log(load_pair("WBTC", "WETH")[["S1", "S2"]].resample("1D").last()).diff().dropna()
 real = moments(d.S1.var() * 365, d.S2.var() * 365, d.cov().iloc[0, 1] * 365)
-print(pd.DataFrame({"model (independent jumps)": model, "realised, daily": real}).round(3).to_string())
+print(pd.DataFrame({"model (paper fit)": model, "realised, daily": real}).round(3).to_string())
 
 big = d[(d.abs() > 3 * d.std()).any(axis=1)]
 same = ((np.sign(big.S1) == np.sign(big.S2)) & (big.abs() > 1.5 * d.std()).all(axis=1)).mean()
@@ -2548,27 +2563,31 @@ print(f"\nlarge days (3 s.d. in either leg): {len(big)};  both legs moved > 1.5 
 """)
 
 md(r"""
-The realised break-even is **negative**, the model's positive. The reason is the boxed formula's
-second term. In the data, the big moves are **common**: on most days when one leg jumps, so does the
-other. The model's two jump processes are independent, so the only channel for co-movement is the
-Brownian correlation $\rho$. The fit cannot match the common jumps; it understates both variances
-and, by much more, the covariance. Two consequences:
+The realised break-even is **negative**, and so is the model's: the two agree. That agreement was
+built in. The estimator carries a penalty tying the model's variances and covariance to the
+sample's (paper Appendix B). Fitted to the characteristic function alone, the same model gives
+$\nu^\star=+0.049$, the wrong sign, for a reason the boxed formula's second term shows. In the data
+the big moves are **common**: on most days when one leg jumps, so does the other. The model's two
+jump processes are independent, so the only channel for co-movement is the Brownian correlation
+$\rho$, and without the penalty the fit understates both variances and, by much more, the
+covariance. Two consequences of that unpenalised fit:
 
 * the **spread variance is overstated** by about 60%, which pushes the model's liquidation
-  probabilities above realised frequencies (paper Appendix C);
+  probabilities to $1.3$--$1.6$ times the realised frequencies (paper Appendix D);
 * the **break-even turns positive**, so the model says leverage needs a positive view when, on this
   history, it paid at any non-negative drift.
 
-The fix is a **common jump component**: a third Poisson process that moves both legs at once. With
-double-exponential marks the spread's jumps stay in the mixed-exponential class of Part III, at the
-cost of more phases and a larger barrier system. It is the most consequential extension of the
-model.
+Paper Appendix D separates the causes. A **common jump component** (a third Poisson process
+moving both legs; the spread's jumps stay mixed-exponential, so the barrier system only grows)
+changes little on its own. The moment penalty is what moves the break-even to about $-0.02$, close
+to the realised value, and removes most of the out-of-sample bias; with it, $\rho$ rises to $0.94$
+to carry the covariance.
 
 ## XIII.7 The conclusion, stated plainly
 
 > The map is exact and fast *given its inputs*. The input that decides whether to borrow --- the
-> relative drift --- cannot be estimated; ex post, leverage rarely paid; and the model's
-> independent jumps bias both its break-even and its liquidation probabilities.
+> relative drift --- cannot be estimated; ex post, leverage rarely paid; and a calibration that
+> misses the legs' second moments biases both its break-even and its liquidation probabilities.
 
 So the paper **does not report an optimal buffer**. It reports what the map is good for:
 evaluating a buffer under a stated view or a stress scenario. This is the payoff of Addition #1:
@@ -2612,17 +2631,18 @@ mechanical --- everything doubled and the boundary conditions still counted corr
 4. The reported utilization series is **biased**, overstating stress by $2.4\times$ for USDC
    (Part IX).
 5. The killed-payoff convention **overstates risk substantially**: recovery cuts the variance
-   of terminal wealth by more than half near the barrier; exact overshoot takes back only a
-   few percent of that at the fitted jump sizes (Part X).
+   of terminal wealth by almost half near the barrier; exact overshoot takes back under one
+   percent of the recovery at the fitted jump sizes (Part X).
 6. What matters about the rate is its **tail, not its mean** --- and calibrated, even the tail is
    small at a monthly horizon: the opening regime moves survival by at most $0.09$ pp (Part XI).
-7. Whether to borrow turns on a **break-even drift** of a few percent a year, and the drift
+7. Whether to borrow turns on a **break-even drift** of minus a few percent a year, and the drift
    cannot be estimated well enough to say whether it is exceeded: the posterior gives leverage
-   about an even chance (Part XIII).
+   a $54$--$73\%$ chance of paying (Part XIII).
 8. **Ex post, leverage rarely paid**: replayed under Aave's rules, $1.25\times$ beat the unlevered
    book in 4 of 37 pairs, never significantly (Part XIII).
-9. The model's **independent jumps** understate the legs' covariance, overstate spread variance and
-   flip the sign of the WBTC/WETH break-even; common jumps are the fix (Part XIII).
+9. A fit to the characteristic function alone **misses the legs' second moments**: it understates
+   their covariance, overstates spread variance and flips the sign of the WBTC/WETH break-even.
+   The estimator's second-moment penalty fixes this (Part XIII, paper Appendix D).
 
 ## XIV.3 Source map --- where to look for each thing
 
@@ -2630,21 +2650,22 @@ mechanical --- everything doubled and the boundary conditions still counted corr
 |---|---|---|---|
 | Model parameters, compensator | `model_params.py` | --- | §3 |
 | Roots, resolvent, moments | `root_finder.py`, `laplace_resolvent.py`, `moments.py` | `tests/test_core_resolvent.py` | §4--5, App. A |
-| Laplace inversion | `inversion.py` | `mc_convergence.py` | §5, §6.1 |
+| Laplace inversion | `inversion.py` | `mc_convergence.py` | §5, §7.1 |
 | Evaluation map | `risk_report.py` | `h0_liquidation_report.py` | §2.2 |
 | Aave data | `aave_hourly.py` | `fetch_universe.py`, `build_merged_4h.py` | App. B--C |
-| Calibration, benchmark drift | `calibration/` (penalised ECF) | `calibrate_btc_eth.py --merged`, `build_benchmark_params.py`, `bootstrap_se.py` | §6, App. B |
-| Screen, cross-section | `screen.py` | --- | App. D.2 |
-| Rate curve, utilization, Jacobi | `rate_curve.py` | --- | App. D.3 |
-| Carry, depeg, target-$p_{\rm liq}$ | `carry.py` | `carry_frontier.py` | App. D.1, D.4 |
-| Recovery (continuous / exact) | `recovery.py`, `overshoot_recovery.py` | `validate_recovery.py`, `overshoot_table.py` | §7 |
-| Regime switching | `regime_switching.py` | `validate_regime_switching.py`, `regime_calibration.py` | App. D.3, D.5 |
+| Calibration, benchmark drift | `calibration/` (penalised ECF) | `calibrate_btc_eth.py --merged`, `build_benchmark_params.py`, `bootstrap_se.py` | §3.2, App. B |
+| Screen, cross-section | `screen.py` | --- | App. E.2 |
+| Rate curve, utilization, Jacobi | `rate_curve.py` | --- | App. E.3 |
+| Carry, depeg, target-$p_{\rm liq}$ | `carry.py` | `carry_frontier.py` | App. E.1, E.4 |
+| Recovery (continuous / exact) | `recovery.py`, `overshoot_recovery.py` | `validate_recovery.py`, `overshoot_table.py` | §6 |
+| Regime switching | `regime_switching.py` | `validate_regime_switching.py`, `regime_calibration.py` | App. E.3, E.6 |
 | Barbell | `barbell.py` | --- | --- |
-| Expected log wealth, overshoot law | `kelly.py` | `kelly_sizing.py` | §7.4--7.5 |
+| Expected log wealth, overshoot law | `kelly.py` | `kelly_sizing.py` | §6.4--6.5 |
 | Decision rules, fractional Kelly | `moments.py` | `decision_rules.py` | §8.1 |
-| Break-even drift, posteriors, Bayes--Kelly | `drift.py`, `kelly.py` | `breakeven_drift.py` | §8.2--8.3 |
+| Break-even drift, posteriors, Bayes--Kelly | `drift.py`, `kelly.py` | `breakeven_drift.py` | §8.2, 8.4 |
+| Rebalanced books (periodic, continuous) | `rebalancing.py` | `rebalancing_policies.py` | §8.3 |
 | Full history, out-of-sample backtest | `full_history.py` | `horizon_analysis.py`, `rolling_backtest.py`, `backtest_bias.py` | App. C |
-| Realised 37-pair backtest | --- | `realised_backtest.py`, `fig_realised_backtest.py` | §8.4 |
+| Realised 37-pair backtest | --- | `realised_backtest.py`, `fig_realised_backtest.py` | §8.5 |
 
 Data lives in `data/AAVE/` (twelve `hourly_*.parquet` files, `reserve_configs_v3_eth.csv`, and
 the headline panel `merged_wbtc_weth_4h.parquet`) and `data/AAVE_full/` (the full 2023--2026
@@ -2712,8 +2733,8 @@ history); outputs in `results/` (`params_WBTC_WETH_headline.json`, `pair_cross_s
 
 ## XIV.5 What is still open
 
-* **Common jumps.** The two legs jump independently in the model, but not in the data (Part
-  XIII.6). A common Poisson component is the most consequential extension.
+* **Common jumps in recovery.** Paper Appendix D adds common jumps for survival, killed moments
+  and the break-even; exact recovery and the overshoot law under common jumps remain to be done.
 * The liquidation bonus is exogenous; in the overshoot regime, market impact would make it
   endogenous.
 * The regime is **exogenous**: utilization drives the carry but nothing drives utilization.

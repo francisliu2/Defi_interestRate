@@ -45,7 +45,7 @@ functions of the single initial buffer $h_0$.
 **What this notebook adds beyond the base resolvent.** In order of how much new machinery they
 need:
 
-1. a **protocol data layer** with a pre-registered asset screen and a 37-pair cross-section;
+1. a **protocol data layer** with an asset screen fixed before any results were computed and a 37-pair cross-section;
 2. a **utilization / rate-curve model** replacing the pathological CIR fits;
 3. **liquidation recovery** $R_\tau$, from a first-passage transform of the same barrier system,
    including the **exact jump-overshoot** correction, the **overshoot law** and the exact
@@ -55,7 +55,8 @@ need:
 
 and the sizing results of paper §8: a closed-form **break-even drift** above which leverage pays,
 a sample drift too noisy to say whether it is exceeded, and a **model-free realised backtest** of
-all 37 pairs showing that leverage rarely paid and that the model's independent jumps bias it.
+all 37 pairs showing that leverage rarely paid and that the calibrated model's break-even has the
+wrong sign until the fit matches the legs' second moments.
 """)
 
 # ---------------------------------------------------------------- component map
@@ -68,7 +69,7 @@ Layers run bottom-up; each depends only on those above it.
 | Layer | Module | Purpose | Key objects |
 |---|---|---|---|
 | **Data** | `optimal_long_short/aave_hourly.py` | Aave v3 subgraph fetcher; hourly reserve history and published rate-curve parameters | `fetch_hourly`, `fetch_reserve_configs`, `RateCurve` |
-| **Screen** | `optimal_long_short/screen.py` | Pre-registered liquidity/admissibility screen; all admissible ordered pairs | `apply_screen`, `pair_cross_section` |
+| **Screen** | `optimal_long_short/screen.py` | Liquidity/admissibility screen fixed in advance; all admissible ordered pairs | `apply_screen`, `pair_cross_section` |
 | **Rates** | `optimal_long_short/rate_curve.py` | Invert $r_b(U)$ for utilization; Jacobi diffusion on $[0,1]$; regime occupancy | `implied_utilization`, `fit_jacobi`, `regime_summary` |
 | **Model** | `optimal_long_short/model_params.py`, `kou_model.py` | Bivariate Kou parameters and $k$-tilted dynamics of $Z$ | `KouParams`, `KouZTiltedDynamics` |
 | **Core** | `optimal_long_short/root_finder.py`, `laplace_resolvent.py`, `moments.py` | Degree-6 characteristic roots; $3\times3$ barrier system; killed moments | `CharacteristicRootFinder`, `GeneralSolution`, `ConditionalMoments` |
@@ -291,7 +292,7 @@ pd.DataFrame(rows).set_index("symbol").round(4)
 # ---------------------------------------------------------------- screen
 md(r"""
 ---
-## 3. Pre-registered screen and the pair cross-section
+## 3. A screen fixed in advance, and the pair cross-section
 
 To keep the empirical section free of selection bias the screen is **fixed before any model
 output is examined** and selects on liquidity and protocol admissibility only:
@@ -479,7 +480,7 @@ live on disjoint events, $\mathbb E[W_T^2]=\mathbb E[\Pi_T^2]+\mathbb E[R_\tau^2
 > $R_\tau=A\,e^{X_{1,\tau}}-B\,e^{X_{2,\tau}}$ with $A=H_0/(H_0-b)$, $B=(1+\lambda)b/(H_0-b)$,
 > whose moments are joint hitting moments $\mathbb E[e^{a_1X_{1,\tau}+a_2X_{2,\tau}}\mathbf 1]$
 > obtained by the same transform (FP) under a *bivariate* tilt — still a $3\times3$ system.
-> This is implemented (paper §7.3) and is what the sizing analysis of Section 8 uses.
+> This is implemented (paper §6.3) and is what the sizing analysis of Section 8 uses.
 
 Sources: `optimal_long_short/recovery.py` (continuous crossing), `overshoot_recovery.py` (exact),
 validated by `jobs/validate_recovery.py` and `tests/test_overshoot_and_bayes.py`.
@@ -515,10 +516,10 @@ W.round(5)
 
 md(r"""
 Recovery is quantitatively large: at $H_0=1.16$ it raises the mean of terminal wealth from
-$0.927$ (killed) to $0.980$ (exact) and cuts the variance from $0.127$ to $0.054$, by removing the
+$0.969$ (killed) to $0.987$ (exact) and cuts the variance from $0.057$ to $0.032$, by removing the
 total-loss atom the killed-payoff convention places at zero. The overshoot correction to recovery
-itself is small at the fitted sub-percent jumps (about $-3\%$ at $H_0=1.16$); paper Table 5 shows
-it growing to bad debt once jumps are scaled up with their variance. Recovery matters for the
+itself is small at the fitted jumps of about one percent or less (about $-0.5\%$ at $H_0=1.16$);
+paper Table 3 shows it growing to $-25\%$ once the jumps are scaled up twentyfold. Recovery matters for the
 levered buffers; the break-even drift of Section 8 is set at zero debt, where liquidation vanishes.
 """)
 
@@ -647,13 +648,13 @@ print(f"calibrated from WETH utilization at U_opt={RC['U_opt']}: stressed {RC['f
       f"mean spell {RC['mean_dur_hours']:.0f} h")
 print(f"q1={RC['q1']:.1f}, q2={RC['q2']:.1f} /yr;  c1={RC['c1']:+.2%}, c2={RC['c2']:+.2%};  "
       f"stationary mean carry {RC['mean_carry']:+.2%}\n")
-print("Survival at T = 1/12 on the benchmark WBTC/WETH dynamics (paper Table 13):")
+print("Survival at T = 1/12 on the benchmark WBTC/WETH dynamics (paper Table 17):")
 pd.DataFrame(RC["rows"]).set_index("h0").round(4)
 """)
 
 md(r"""
 **Calibrated, the regime channel is inert at a monthly horizon.** The deterministic mean carry
-lowers survival by about $0.8$ pp near the barrier; the *opening regime* adds at most $0.12$ pp and
+lowers survival by about $0.6$ pp near the barrier; the *opening regime* adds at most $0.1$ pp and
 the convexity correction under $0.05$ pp. Stressed spells of a few days wash out over a month,
 and a $4\%$ stressed borrow rate barely moves the health-factor drift.
 """)
@@ -736,7 +737,7 @@ md(r"""
 ---
 ## 8. Sizing on the map
 
-This section follows paper §7.4–§7.5 and §8. The evaluation map is exact given its inputs; the
+This section follows paper §6.4–§6.5 and §8. The evaluation map is exact given its inputs; the
 sizing question is what those inputs, and the realised data, can support. Four steps: the
 overshoot law and bad debt; the expected log of wealth (Kelly); the closed-form **break-even
 drift** above which leverage pays; and a **model-free realised backtest** of whether it did.
@@ -777,7 +778,7 @@ $e^{X_{2,\tau}}(e^{-u}-c)/(H_0-b)$, $c=b(1+\ell)$, on liquidation. With
 $\log(e^h-b)=h-\sum_{n\ge1}(b^n/n)e^{-nh}$ for $h\ge0$, $\mathbb E[\log W_T]$ is a convergent
 series of killed joint moments $S(-n,n)$ plus a one-dimensional integral against the overshoot law
 (paper eq. 40). Strict Kelly is $-\infty$ whenever bad debt has positive probability, so bad-debt
-paths are floored at $10^{-4}$ (paper §7.5). As $h_0\to\infty$ the value must tend to
+paths are floored at $10^{-4}$ (paper §6.5). As $h_0\to\infty$ the value must tend to
 $\mathbb E[X_{1,T}]$.
 """)
 
@@ -841,7 +842,7 @@ md(r"""
 ### 8.4 What the data say about the drift
 
 The ECF $\mu_i$ of the calibration are **normalizers fitted to de-meaned returns**, not drift
-estimates (their difference, $-0.86$, even has the wrong sign); this notebook's benchmark therefore
+estimates (their difference, $+0.67$, has a bootstrap standard error of $0.81$); this notebook's benchmark therefore
 already uses the window's sample drift (Section 4). The drift has to come from sample
 means: $\nu=\nu_{\mathrm{price}}+c$, with the net carry $c=r_s-r_b$ observed on-chain. The bootstrap
 below shows how loosely the ECF pins the normalizers; the sample drift itself has a Newey--West
@@ -877,22 +878,25 @@ pd.DataFrame(rows).set_index("calibration").round(3).T
 """)
 
 md(r"""
-The sample drift ($\approx+0.10$ in both windows) lies above every headline break-even and most
-full-history ones, so at the point estimate moderate leverage is optimal. But its standard error is
-several times the gap: separating $+0.10$ from the full-history Kelly break-even $+0.05$ at two
-standard errors needs a standard error of $0.025$, about two centuries of data. The posterior
-probability that leverage pays is about one half under a carry-anchored prior
-$\nu\sim\mathcal N(c,0.20^2)$ and about $0.6$ under a flat one. Bayes--Kelly has an exact rule at the
-margin, lever iff $m>\nu^\star_{\mathrm{Kelly}}+\tfrac12Ts^2$; the variance term is about $0.001$, so
-the unlevered choice under the carry prior reflects the prior's **shrinkage toward zero relative
-drift**, not estimation risk. Under the flat prior it levers.
+The sample drift ($\approx+0.10$ in both windows) lies above every break-even (they are all
+slightly negative), so at the point estimate moderate leverage is optimal. But its standard error is
+larger than the gap: the full-history margin $\hat\nu-\hat\nu^\star$ is $+0.12$ with a standard error
+of $0.21$, and detecting it at two standard errors needs a standard error of $0.06$, about four
+decades of data. The posterior probability that leverage pays is $54$--$60\%$ (headline) and
+$64$--$73\%$ (full history) under a carry-anchored prior $\nu\sim\mathcal N(c,0.20^2)$, a little
+higher under a flat one. Bayes--Kelly has an exact rule at the margin, lever iff
+$m>\nu^\star_{\mathrm{Kelly}}+\tfrac12Ts^2$; the variance term is about $0.001$, and because the
+break-even is negative the posterior mean clears it even after the prior's shrinkage toward zero
+relative drift, so Bayes--Kelly levers modestly (to $1.3$--$1.4$). The conclusion is weak evidence,
+not a recommendation: the sign of the break-even itself has changed from year to year.
 
 ### 8.5 Did leverage pay? A realised backtest
 
 `jobs/realised_backtest.py` replays all 37 cross-section pairs hour by hour on the full Aave v3
 history (`data/AAVE_full`, January 2023 to October 2026): oracle-implied prices, the collateral's
 supply rate, the debt's borrow rate, and Aave's liquidation rules (50% of the debt repaid, 100% at
-$HF\le0.95$, the reserve's bonus). Books are reset to $L_0$ every 1–365 days or held; the benchmark
+$HF\le0.95$, the reserve's bonus), with the threshold, maximum LTV and bonus in force at each
+hour from the on-chain configuration history. Books are reset to $L_0$ every 1–365 days or held; the benchmark
 holds the collateral unlevered. No model is involved.
 """)
 
@@ -932,9 +936,11 @@ $2\times$ no cross-asset pair-year in 2025 was positive. The window is one cycle
 the 2025 peaks, then $-53\%$ (BTC) and $-68\%$ (ETH) to mid-2026 --- so this describes a history,
 not a law.
 
-**The realised break-even exposes the model.** For WBTC/WETH the realised
-$\hat\nu^\star=\mathrm{Var}(X_1)-\mathrm{Cov}(X_1,X_2)$ is negative, against the model's $+0.048$.
-The model's jumps are independent, so it cannot reproduce the legs' common jumps:
+**The realised break-even checks the model.** For WBTC/WETH the realised
+$\hat\nu^\star=\mathrm{Var}(X_1)-\mathrm{Cov}(X_1,X_2)$ is $-0.023$, against the model's $-0.019$.
+The agreement comes from the estimator's second-moment penalty: fitted to the characteristic
+function alone, the same model gives $+0.049$. The legs do jump together, which independent jumps
+cannot reproduce, but it is the penalty, not common jumps, that fixes the second moments:
 """)
 
 code(r"""
@@ -959,10 +965,10 @@ pd.DataFrame({"model (full-history daily fit)": model_moments(HZ), "realised (da
 """)
 
 md(r"""
-With only Brownian correlation to carry co-movement, the fit understates both legs' variances and,
-by much more, their covariance, so the spread variance is overstated by about 60% and the
-break-even turns positive. The same overstatement pushes the model's liquidation probabilities
-above realised frequencies out of sample:
+With the penalty the model's variances and covariance match the realised ones. Without it (paper
+Appendix D) the fit understates both legs' variances and, by much more, their covariance, so the
+spread variance is overstated by about 60%, the break-even turns positive and the liquidation
+probabilities are too high out of sample. With it, a modest upward bias remains:
 """)
 
 code(r"""
@@ -975,7 +981,7 @@ for key, v in RO.items():
                      "realised": v[h]["realised_freq"], "Brier": v[h]["brier"],
                      "Brier base rate": v[h]["brier_climatology"],
                      "bias 95% CI (block bootstrap)": "[{:+.3f}, {:+.3f}]".format(*BI[key][h]["block_bootstrap_ci95"])})
-print("33 out-of-sample months, WBTC/WETH (paper Table 11)")
+print("33 out-of-sample months, WBTC/WETH (paper Table 12)")
 pd.DataFrame(rows).set_index(["predictor", "h0"]).round(3)
 """)
 
@@ -983,9 +989,9 @@ md(r"""
 **What survives.** The evaluation map is exact and fast given its inputs, so it is the right tool
 for evaluating a buffer under a stated drift view or stress scenario. It is not a tool for
 calibrating one: the drift that decides whether to lever cannot be estimated, leverage rarely paid
-ex post, and the model's independent-jump restriction biases its break-evens and liquidation
-probabilities. A common jump component is the most consequential extension (paper §8.4); a
-decision-theoretic treatment of sizing is outlined in paper §8.5.
+ex post, and a calibration that misses the legs' second moments biases its break-evens and
+liquidation probabilities, which is why the estimator carries a second-moment penalty (paper
+Appendix D). A decision-theoretic treatment of sizing is outlined in paper §8.6.
 """)
 
 
@@ -1053,7 +1059,7 @@ reserve configuration `Cd2gEDVeqnjBn1hSeqFMitw8Q1iiyV9FYUZkLNRcL87g` (official A
 * `decision_rules.json` — liquidation-budget selections (Table 6)
 * `merged/` — Sections 6–7 outputs at the benchmark (`jobs/run_merged_benchmark.sh`)
 * `breakeven_drift.json` — break-even drifts, sample drifts, posteriors, Bayes--Kelly rule (Table 7, Figure 2)
-* `realised_backtest.json`, `realised_backtest_pairs.csv` — the 37-pair realised backtest (Table 8, Figure 3)
+* `realised_backtest.json`, `realised_backtest_pairs.csv` — the 37-pair realised backtest (Table 8, Figure 4)
 * `horizon_analysis.json`, `rolling_backtest.json`, `rolling_backtest_bias.json` — full-history
   calibrations and the out-of-sample liquidation backtest (Tables 11--12)
 * `regime_calibrated.json`, `model_comparison.json` — regime table and Appendix B.2 (the
@@ -1071,17 +1077,20 @@ repository's recovery, sizing and empirical work.
 |---|---|
 | 2 | Position, health factor, feasible set; the evaluation map, eq. (7) |
 | 3–5 | Kou dynamics and tilting, moment reduction, $3\times3$ resolvent |
-| 6 | Benchmark (drift kept outside the fit, Table 2); validation vs Monte Carlo (Tables 3–4); sensitivity (Figure 1) |
-| 7 | **Liquidation recovery**: 7.3 exact jump overshoot (Table 5), 7.4 overshoot law and bad debt, 7.5 expected log wealth |
+| 3.2 | Benchmark (drift kept outside the fit, Table 1) |
+| 6 | **Liquidation recovery**: 6.3 exact jump overshoot (Table 3), 6.4 overshoot law and bad debt, 6.5 expected log wealth |
 | 8.1 | Decision rules on the map, incl. liquidation budget and fractional Kelly (Table 6) |
-| 8.2–8.3 | **Break-even drift** (Table 7, Figure 2), sample drifts, posteriors, Bayes--Kelly |
-| 8.4 | **Realised 37-pair backtest** and the independent-jump finding (Table 8, Figure 3) |
-| 8.5 | Decision-theoretic extension |
+| 8.2, 8.4 | **Break-even drift** (Table 7, Figure 2), sample drifts, posteriors, Bayes--Kelly |
+| 8.3 | Rebalanced books: same break-even under periodic and continuous rebalancing (Figure 3) |
+| 7 | Validation vs Monte Carlo (Tables 4–5); sensitivity (Figure 1) |
+| 8.5 | **Realised 37-pair backtest**, pooled test, and the realised break-even against the model's (Table 8, Figure 4) |
+| 8.6 | Decision-theoretic extension |
 | App. A | Killing at the barrier, downward-phase conditions, coincident rates ($2\times2$) |
-| App. B | Penalised ECF estimator; bootstrap (Table 9) |
-| App. C | Full history and out-of-sample liquidation backtest (Tables 10–11) |
-| App. D | Carry as a drift (Prop. D.1), cross-section (Table 12), regime switching (Table 13, Prop. D.2), depeg |
-| App. E | Proofs |
+| App. B | Penalised ECF estimator; bootstrap (Table 9); penalty sensitivity and crash windows (Table 10) |
+| App. C | Full history, Chainlink validation, out-of-sample liquidation backtest (Tables 11–12) |
+| App. D | Common jumps and moment-matched calibration (Tables 13–15) |
+| App. E | Carry as a drift (Prop. E.1), cross-section (Table 16), regime switching (Table 17, Prop. E.2), depeg, threshold changes (Table 18) |
+| App. F | Proofs |
 
 ### Related notebooks
 
@@ -1094,8 +1103,8 @@ repository's recovery, sizing and empirical work.
 * Figures for the cross-section and the regime results are not yet generated;
   `fig_carry_frontier.pdf` is unreferenced, and `fig_carry_depeg.pdf` is used only by the slides.
 * The benchmark spec now lives at `strategies/BENCHMARK_BRIEF.md`, with the strategy notebooks.
-* Common jumps: the model's independent jumps understate the legs' covariance (Section 8.5);
-  a common Poisson component is the most consequential model extension.
+* Common jumps are in paper Appendix D for survival, killed moments and the break-even, but not
+  yet for exact recovery and the overshoot law.
 * Regime is exogenous; endogenising utilization is left open.
 * A market-impact channel that makes the liquidation bonus endogenous in the overshoot regime.
 """)

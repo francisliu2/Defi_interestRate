@@ -29,19 +29,40 @@ The merged paper's calibration is `results/params_WBTC_WETH_headline.json` (pena
 shape parameters, sample drifts including Aave rates).
 
 ```bash
-uv run bash jobs/run_merged_benchmark.sh      # Sections 6-7, Table 13; outputs in results/merged/ (~50 min)
+uv run bash jobs/run_merged_benchmark.sh      # Sections 6-7, Table 17; outputs in results/merged/ (~50 min)
 uv run python jobs/decision_rules.py          # Table 6
 uv run python jobs/breakeven_drift.py         # Table 7, Figure 2, posteriors
-uv run python jobs/realised_backtest.py       # Table 8 (needs data/AAVE_full)
-uv run python jobs/fig_realised_backtest.py   # Figure 3
+uv run python jobs/fetch_reserve_config_history.py   # on-chain LT/LTV/bonus history -> results/reserve_config_history.csv
+uv run python jobs/realised_backtest.py       # Table 8, historical reserve parameters (needs data/AAVE_full)
+uv run python jobs/threshold_sensitivity.py   # Appendix E.5, Table 18 (governance changes of the threshold)
+uv run python jobs/rebalancing_policies.py   # Section 8.3, Figure 3 (rebalanced books)
+uv run python jobs/fig_realised_backtest.py   # Figure 4
 uv run python jobs/horizon_analysis.py        # Appendix C (full history)
-uv run python jobs/rolling_backtest.py && uv run python jobs/backtest_bias.py   # Table 11
+uv run python jobs/rolling_backtest.py && uv run python jobs/backtest_bias.py   # Table 12
 uv run python jobs/bootstrap_se.py            # Table 9
 ```
 
 `data/AAVE_full/` (full Aave v3 history, not committed) is fetched with
 `uv run python jobs/fetch_universe.py --start 2023-01-27 --out-dir data/AAVE_full`
 (needs a The Graph API key). Notebooks 05-06 follow the merged paper.
+
+### Data provenance
+
+| Folder | Content | Source | Pulled |
+|---|---|---|---|
+| `data/AAVE/` | hourly reserve snapshots, 12 reserves, 2025-01-01 to 2026-08-20; `merged_wbtc_weth_4h.parquet` (840 four-hour WBTC/WETH returns, 2026-03-17 to 2026-08-04) | Messari-schema Aave v3 Ethereum subgraph `JCNWRypm7FYwV8fx5HhzZPSFaMxgkPuw4TnR3Gpi81zk`, entity `marketHourlySnapshots`, via `optimal_long_short/aave_hourly.py`; panel built by `jobs/build_merged_4h.py` | 2026-08-04 (panel), 2026-08-20 (snapshots) |
+| `data/AAVE_full/` | the same 12 reserves, 2023-01-27 to 2026-10-13, with `n_snapshots` (0 = hour forward-filled, no market activity) | same subgraph, `jobs/fetch_universe.py --start 2023-01-27 --out-dir data/AAVE_full` | 2026-10-13 |
+| `data/*/reserve_configs_v3_eth.csv` | current LTV, liquidation threshold, bonus, rate-curve parameters | official Aave v3 subgraph `Cd2gEDVeqnjBn1hSeqFMitw8Q1iiyV9FYUZkLNRcL87g` | with the snapshots |
+| `results/reserve_config_history.csv` | every `CollateralConfigurationChanged` event (LTV, threshold, bonus) since deployment | on-chain logs of the PoolConfigurator resolved from PoolAddressesProvider `0x2f39d218133afab8f2b819b1066c7e434ad94e9e`, public archive RPC | 2026-10-19 |
+
+Prices are oracle-implied: `TVL_USD / (token_balance / 10**decimals)` per reserve and hour, i.e.
+the protocol's own USD valuation of the reserve. Hours without a snapshot carry the last real
+price (`optimal_long_short/full_history.py` marks them stale). The subgraph needs a The Graph API
+key in `.env` (`GRAPH_API_KEY`); the raw data are not committed (about 40 MB).
+
+The environment is pinned by `uv.lock` and `.python-version` (Python 3.12):
+`uv sync --locked`, then `bash jobs/reproduce_merged_paper.sh` regenerates every table and figure
+and compiles the paper and slides. `results/README.md` maps each table and figure to its file.
 
 The project has two main parts:
 
