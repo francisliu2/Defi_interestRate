@@ -18,7 +18,7 @@ from optimal_long_short.overshoot_recovery import (
     exact_wealth_moments,
 )
 
-# WBTC/WETH benchmark calibration (results/params_WBTC_WETH_headline.json).
+# Fixed test fixture: an earlier WBTC/WETH fit (ECF without the second-moment penalty).
 PARAMS = KouParams(
     mu1=0.30248996722292226, sigma1=0.26420423265737336, lam1=358.2931592376608,
     p1=0.7697042317968746, eta1_pos=0.004131388862606639, eta1_neg=0.003673309370070836,

@@ -18,6 +18,7 @@ from optimal_long_short.model.kou_model import BivariateKouModel
 from .transforms import (
     ParameterBounds,
     _DEFAULT_BOUNDS,
+    params_to_theta,
     shape_unc_to_params,
     unc_to_nat,
     unc_to_params,
@@ -129,6 +130,39 @@ def objective_shape_unc(
     return val / w_sum if w_sum > 0 else 1e100
 
 
+def sample_second_moments(r1: np.ndarray, r2: np.ndarray, dt: float) -> dict[str, float]:
+    """Annualised sample variances and covariance of the two return series (population moments)."""
+    r1 = np.asarray(r1, float)
+    r2 = np.asarray(r2, float)
+    return {"var1": float(np.var(r1) / dt), "var2": float(np.var(r2) / dt),
+            "cov": float(np.mean((r1 - r1.mean()) * (r2 - r2.mean())) / dt)}
+
+
+def model_second_moments(theta: np.ndarray) -> dict[str, float]:
+    """Annualised variances and covariance implied by natural parameters (independent Kou jumps)."""
+    _, s1, l1, p1, ep1, en1, _, s2, l2, p2, ep2, en2, rho = theta
+    v1 = s1 ** 2 + l1 * 2.0 * (p1 * ep1 ** 2 + (1.0 - p1) * en1 ** 2)
+    v2 = s2 ** 2 + l2 * 2.0 * (p2 * ep2 ** 2 + (1.0 - p2) * en2 ** 2)
+    return {"var1": float(v1), "var2": float(v2), "cov": float(rho * s1 * s2)}
+
+
+def moment_penalty(theta: np.ndarray, target: dict[str, float] | None, weight: float) -> float:
+    """``weight * sum_v ((v_model - v_sample) / v_sample)^2`` over var1, var2 and cov.
+
+    The denominators are floored at a thousandth of the geometric mean variance so that a
+    near-zero sample covariance cannot dominate the objective.
+    """
+    if target is None or weight <= 0.0:
+        return 0.0
+    m = model_second_moments(theta)
+    floor = 1e-3 * np.sqrt(max(target["var1"] * target["var2"], 1e-300))
+    val = 0.0
+    for k in ("var1", "var2", "cov"):
+        den = max(abs(target[k]), floor)
+        val += ((m[k] - target[k]) / den) ** 2
+    return float(weight * val)
+
+
 def objective_unc_pot_anchored(
     tau: np.ndarray,
     phi_hat: np.ndarray,
@@ -144,9 +178,12 @@ def objective_unc_pot_anchored(
     log_en2_anch: float,
     eta_anchor_weight: float,
     bounds: ParameterBounds = _DEFAULT_BOUNDS,
+    moment_target: dict[str, float] | None = None,
+    moment_weight: float = 0.0,
 ) -> float:
     """
-    ECF objective with soft log-scale penalties on lambda and eta from POT.
+    ECF objective with soft log-scale penalties on lambda and eta from POT, and an optional
+    relative penalty tying the model's annualised variances and covariance to the sample's.
 
     Anchors lambda and the jump-size means near their POT estimates in
     log-scale, blocking the high-lambda / small-eta identification degeneracy
@@ -159,10 +196,12 @@ def objective_unc_pot_anchored(
                                   + (log en1 - log_en1_anch)^2
                                   + (log ep2 - log_ep2_anch)^2
                                   + (log en2 - log_en2_anch)^2]
+            + moment_weight * sum_v ((v_model - v_sample) / v_sample)^2,  v in {var1, var2, cov}
     """
     ecf = objective_unc(tau, phi_hat, dt, freqs, weights, bounds)
     try:
         theta = unc_to_nat(tau, bounds)
+        mom_pen = moment_penalty(theta, moment_target, moment_weight)
         log_lam1 = np.log(max(theta[2],  1e-12))
         log_lam2 = np.log(max(theta[8],  1e-12))
         log_ep1  = np.log(max(theta[4],  1e-12))
@@ -178,7 +217,7 @@ def objective_unc_pot_anchored(
         (log_ep1 - log_ep1_anch) ** 2 + (log_en1 - log_en1_anch) ** 2
         + (log_ep2 - log_ep2_anch) ** 2 + (log_en2 - log_en2_anch) ** 2
     )
-    val = ecf + float(lam_pen) + float(eta_pen)
+    val = ecf + float(lam_pen) + float(eta_pen) + mom_pen
     return val if np.isfinite(val) else 1e100
 
 
@@ -197,11 +236,14 @@ def objective_shape_unc_pot_anchored(
     log_en2_anch: float,
     eta_anchor_weight: float,
     bounds: ParameterBounds = _DEFAULT_BOUNDS,
+    moment_target: dict[str, float] | None = None,
+    moment_weight: float = 0.0,
 ) -> float:
-    """Shape-only ECF objective with the same POT soft anchors."""
+    """Shape-only ECF objective with the same POT soft anchors and moment penalty."""
     ecf = objective_shape_unc(tau_shape, phi_hat, dt, freqs, weights, bounds)
     try:
         params = shape_unc_to_params(tau_shape, bounds)
+        mom_pen = moment_penalty(params_to_theta(params), moment_target, moment_weight)
         log_lam1 = np.log(max(params.lam1, 1e-12))
         log_lam2 = np.log(max(params.lam2, 1e-12))
         log_ep1 = np.log(max(params.eta1_pos, 1e-12))
@@ -219,7 +261,7 @@ def objective_shape_unc_pot_anchored(
         + (log_ep2 - log_ep2_anch) ** 2
         + (log_en2 - log_en2_anch) ** 2
     )
-    value = ecf + float(lam_pen) + float(eta_pen)
+    value = ecf + float(lam_pen) + float(eta_pen) + mom_pen
     return value if np.isfinite(value) else 1e100
 
 
