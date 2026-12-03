@@ -134,17 +134,17 @@
 
 \begin{document}
 
-\title{Evaluating Leveraged DeFi Long--Short Positions under Jump Risk}
+\title{Evaluating Leveraged DeFi Long-Short Positions under Jump Risk}
 % Author order set 3 Dec 2026 (Liu's reply): Liu first; Ginavar second and corresponding
 % author (Liu's request; Theo's supervisors agreed 24 Nov 2026); Pele; Haerdle last.
-% PENDING (Liu): confirm the city of LGT Bank (Schweiz) AG; e-mails and ORCIDs of Liu, Pele, Haerdle.
+% TODO (Theo, with Liu): confirm the city of LGT Bank (Schweiz) AG (Zurich per Theo, 3 Dec); e-mails and ORCIDs of Liu, Pele, Haerdle.
 % PENDING (Theo): Haerdle's affiliation(s) exactly as he wants them printed (not filled in here).
 % PENDING (Theo): exact legal name of Cardo AI.
 % PENDING (Theo/Pele): whether the ASE cotutelle contract (Art. 4(2), ASE-only affiliation)
 % allows the dual ASE + Cardo AI affiliation; drop $^{c}$ if not.
 \author{Francis Liu$^{a}$ \qquad Andrei-Theodor Ginavar$^{b,c,*}$\\[2pt]
 Daniel Traian Pele$^{b}$ \qquad Wolfgang Karl H\"ardle\\[4pt]
-{\fontsize{9}{11}\selectfont $^{a}$LGT Bank (Schweiz) AG, Basel, Switzerland\\
+{\fontsize{9}{11}\selectfont $^{a}$LGT Bank (Schweiz) AG, Zurich, Switzerland\\
 $^{b}$Department of Statistics and Econometrics,
 Bucharest University of Economic Studies, Bucharest, Romania\\
 $^{c}$Cardo AI, Milan, Italy\\[2pt]
@@ -154,9 +154,9 @@ $^{*}$Corresponding author: Andrei-Theodor Ginavar,
 \maketitle
 
 \begin{abstract}
-We develop a semi-analytic evaluation map for leveraged long--short positions on DeFi lending
+We develop a semi-analytic evaluation map for leveraged long-short positions on DeFi lending
 protocols, which are liquidated when a health factor falls below one. Under bivariate Kou
-jump--diffusion, a change of numeraire reduces every admissible killed payoff moment to a
+jump-diffusion, a change of numeraire reduces every admissible killed payoff moment to a
 one-dimensional killed expectation of the log price ratio, whose Laplace transform solves a
 $3\times3$ system; bivariate tilts of the same system give the joint law of both legs at
 liquidation, hence exact recovery under jump overshoot and a closed-form probability of bad debt.
@@ -166,13 +166,13 @@ liquidation leaves unchanged at the margin, that before costs is the same for st
 rebalanced books, and that can be estimated without a model. For WBTC/WETH on Aave v3 it is a few
 percent per year and changes sign from year to year, against a drift standard error of about
 $0.2$, so the data cannot tell an investor whether to lever; a replay of $37$ Aave v3 pairs over
-2023--2026 agrees. A characteristic-function fit that does not also match the legs' second moments
+2023-2026 agrees. A characteristic-function fit that does not also match the legs' second moments
 overstates liquidation probabilities out of sample and gives the break-even the wrong sign; the
 estimator used here penalises that misfit.
 \end{abstract}
 
 \begin{keywords}
-DeFi lending; leveraged long--short; Kou double-exponential jump diffusion; first-passage problem; bad debt; Kelly criterion
+DeFi lending; leveraged long-short; Kou double-exponential jump diffusion; first-passage problem; bad debt; Kelly criterion
 \end{keywords}
 
 \begin{classcode}
@@ -183,7 +183,7 @@ G11; G12; G23; C63; C65
 \section{Introduction}
 % ============================================================
 
-Crypto-asset lending protocols such as Aave and Compound enable a leveraged long--short strategy: an
+Crypto-asset lending protocols such as Aave and Compound enable a leveraged long-short strategy: an
 investor deposits one crypto asset as collateral, borrows a second, and sells it short. The position
 is liquidated when its \emph{health factor}, a borrowing-power-adjusted ratio of collateral to
 liability, falls below one. Its initial health buffer controls both leverage and the distance to
@@ -193,7 +193,7 @@ biased near the boundary and costly inside a sizing search. What is missing is a
 \emph{evaluation map} from the initial buffer to survival, payoff moments and recovery, which any
 sizing rule needs and which is independent of the rule.
 
-We construct this map under the Kou double-exponential jump--diffusion \citep{Kou2002}. A unit-equity
+We construct this map under the Kou double-exponential jump-diffusion \citep{Kou2002}. A unit-equity
 normalisation collapses the two holdings to a single initial log health factor $h_0$, so liquidation
 depends only on the log price ratio $Z=X_1-X_2$; an exponential change of measure absorbs the
 short-leg price, so every admissible payoff moment is a one-dimensional killed expectation of $Z$,
@@ -201,11 +201,11 @@ whose Laplace transform solves a $3\times3$ system at every moment order, invert
 \citep{Talbot1979}. \citet{Qin2021}, \citet{Perez2021} and \citet{HeimbachHuang2024} document DeFi liquidations
 empirically, \citet{Gudgeon2020} the protocols' interest-rate models, and \citet{LeharParlour2022} and
 \citet{Chiu2023} the fragility they create, without addressing ex-ante sizing; \citet{JacobsLevyStarer1999} and
-\citet{DangForsyth2016} study long--short and dynamic mean--variance problems, of which ours is a
+\citet{DangForsyth2016} study long-short and dynamic mean-variance problems, of which ours is a
 static, barrier-killed analogue.
 
 The paper makes three contributions.
-\emph{(i)} An evaluation map for a barrier-killed long--short \emph{ratio}, with exact recovery and
+\emph{(i)} An evaluation map for a barrier-killed long-short \emph{ratio}, with exact recovery and
 bad debt. The $3\times3$ barrier system, its phase-cancellation conditions and Talbot inversion are
 standard first-passage machinery \citep{KouWang2003,Sepp2004,Cai2009,CaiKou2011,AsmussenAvramPistorius2004};
 what is new is the numeraire tilt that turns every admissible moment of the ratio payoff into a
@@ -214,22 +214,22 @@ liquidation. The spread is itself a mixed-exponential L\'evy process, so its ove
 atom plus one exponential phase per downward rate, as in \citet{Cai2009}; what the joint law adds is
 the recovery under jump overshoot, the probability of bad debt under the protocol's recovery rule and
 the expected log wealth, in closed form or one inversion away
-(Sections~\ref{sec:setup}--\ref{sec:recovery}, Appendix~\ref{app:downward-phases}). The map is
+(Sections~\ref{sec:setup}-\ref{sec:recovery}, Appendix~\ref{app:downward-phases}). The map is
 validated against an accuracy-matched, bridge-corrected simulator (Section~\ref{sec:numerical}) and
 extends to common jumps (Appendix~\ref{sec:common}).
 \emph{(ii)} A reduction of sizing to one quantity. Under any of the usual objectives the optimal
 leverage is decided by a closed-form \emph{break-even drift}, the continuous-time Kelly condition for
 adding a short leg extended by a jump term, which liquidation leaves unchanged at the margin and
 which, in its Kelly form and before trading costs, is the same for static, periodically reset and
-continuously rebalanced books. That form can be estimated without a model: for WBTC/WETH it is $-0.023$ per year over 2023--2026
+continuously rebalanced books. That form can be estimated without a model: for WBTC/WETH it is $-0.023$ per year over 2023-2026
 (95\% interval $-0.041$ to $-0.006$) but $+0.037$ in 2023 and $-0.085$ in 2025, against a drift
 standard error of $0.19$ (Section~\ref{sec:sizing}).
 \emph{(iii)} Evidence from realised data. Replayed under Aave v3's liquidation rules and historical
 reserve parameters, leverage rarely paid in $37$ pairs (Section~\ref{sec:realised}). Out of sample
-the calibrated map's liquidation probabilities are $1.1$--$1.3$ times the realised frequencies and
+the calibrated map's liquidation probabilities are $1.1$-$1.3$ times the realised frequencies and
 have little skill over a constant base rate, about as good as a block bootstrap of past paths. An
 ECF fit without a second-moment penalty does much worse: it understates the legs' covariance by
-half, overpredicts liquidations by $1.3$--$1.6$ and gives the break-even the wrong sign
+half, overpredicts liquidations by $1.3$-$1.6$ and gives the break-even the wrong sign
 (Appendices~\ref{sec:full-history} and~\ref{sec:common}). The map's value is structural:
 recovery, bad debt and killed moments at any buffer, which the data alone do not give.
 Interest-rate carry enters as a drift shift and, with a Markov-modulated rate regime, through a
@@ -237,15 +237,15 @@ $6\times6$ resolvent; both are small at a monthly horizon and are treated in
 Appendix~\ref{app:carry}.
 
 The framework abstracts from liquidation execution, dynamic collateral management, oracle delays
-and protocol features such as E-mode, caps and isolation mode. Sections~\ref{sec:setup}--\ref{sec:resolvent}
+and protocol features such as E-mode, caps and isolation mode. Sections~\ref{sec:setup}-\ref{sec:resolvent}
 build the map, Section~\ref{sec:recovery} adds recovery and log wealth, Section~\ref{sec:numerical}
 validates both, Section~\ref{sec:sizing} applies the map to sizing and Section~\ref{sec:conclusion} concludes.
 
 % ============================================================
-\section{Leveraged Long--Short Position and Health-Factor Barrier}\label{sec:setup}
+\section{Leveraged Long-Short Position and Health-Factor Barrier}\label{sec:setup}
 % ============================================================
 
-We consider a leveraged long--short portfolio in which an investor holds asset $S_1$
+We consider a leveraged long-short portfolio in which an investor holds asset $S_1$
 and owes asset $S_2$, with net initial equity normalized to one unit of account. The
 position is liquidated if collateral becomes too small relative to the liability. This
 section defines the barrier, the killed-payoff object studied in the paper, and the mapping
@@ -330,7 +330,7 @@ boundary. Section~\ref{sec:recovery} adds the recovery value of liquidated paths
 
 \begin{remark}[Liquidation convention]\label{rem:liquidation}
 On Aave v3 a keeper may repay up to $50\%$ of the debt ($100\%$ below a secondary threshold) and
-claims a liquidation bonus of $5$--$15\%$ of seized collateral; Compound is similar
+claims a liquidation bonus of $5$-$15\%$ of seized collateral; Compound is similar
 \citep{Qin2021,HeimbachHuang2024}. Partial repayment, keeper timing, market liquidity and execution
 prices all affect the value retained by the borrower. We treat the barrier as absorbing and set
 $\Pi_T:=0$ on $\{\tau\le T\}$ to define the killed-payoff benchmark; a partial liquidation typically
@@ -344,7 +344,7 @@ and Section~\ref{sec:recovery} computes the recovery $R_\tau$ exactly, including
 On the same $10^5$ simulated paths at the four budget buffers of Table~\ref{tab:rules} (liquidation
 probabilities $1\%$ to $20\%$), Aave's rule ($50\%$ repaid, $100\%$ once $H\le0.95$, the rest running to
 $T$) gives $\E[W_T]$ higher than the full close-out by $0.0005$, $0.0030$, $0.0063$ and $0.0129$
-(standard errors $\le0.0001$) and a $1$--$7\%$ lower standard deviation; the simulated close-out matches
+(standard errors $\le0.0001$) and a $1$-$7\%$ lower standard deviation; the simulated close-out matches
 the exact value of Section~\ref{sec:recovery} to $8\times10^{-4}$. The absorbing convention is slightly
 conservative, by about $0.06$ times the liquidation probability.
 \end{remark}
@@ -458,10 +458,10 @@ M_1(T,h_0),\ldots,M_K(T,h_0),
 \right),
 \end{equation}
 where $M_k(T,h_0)=\E[\Pi_T^k]$ and $K$ is any fixed admissible integer
-order. Sections~\ref{sec:moments}--\ref{sec:resolvent} construct this map, and
+order. Sections~\ref{sec:moments}-\ref{sec:resolvent} construct this map, and
 Section~\ref{sec:recovery} extends it with the moments of $W_T$, the overshoot law and
 $\E[\log W_T]$. A decision maker subsequently applies a liquidation limit or a criterion to it
-(Section~\ref{sec:sizing}). For mean--variance we use \emph{unconditional} terminal wealth,
+(Section~\ref{sec:sizing}). For mean-variance we use \emph{unconditional} terminal wealth,
 \begin{equation}\label{eq:Phi}
 \Phi(h_0):=\E[W_T]-\tfrac{\alpha}{2}\operatorname{Var}(W_T),\qquad \alpha\ge0 .
 \end{equation}
@@ -556,8 +556,8 @@ penalised ECF matching (Appendix~\ref{sec:calibration}) to $840$ four-hour WBTC 
 (asset~2) log-returns on Aave v3 Ethereum, after subtracting an exponentially weighted mean. The
 estimator matches the characteristic function on a frequency grid and, through a third penalty,
 the legs' annualised variances and covariance; the fit reproduces them to the third decimal. The
-jumps it finds are many and small ($350$--$450$ per year, mean size $0.4$--$1.1\%$) and carry
-$7$--$13\%$ of each leg's variance but, because the diffusive parts are highly correlated, $58\%$
+jumps it finds are many and small ($350$-$450$ per year, mean size $0.4$-$1.1\%$) and carry
+$7$-$13\%$ of each leg's variance but, because the diffusive parts are highly correlated, $58\%$
 of the spread's. This
 headline window, a recent $140$-day sample (2026-03-17 to 2026-08-04), reflects current reserve
 conditions but is short and unusually calm for the spread (Appendix~\ref{sec:full-history}); every
@@ -611,7 +611,7 @@ balance); initial prices are the last sample (2026-08-04 16:00 UTC). The gap bet
 the model log drift is the mean jump term $\lambda_i\bar J_i$, with
 $\bar J_i=p_i\eta_{i,+}-(1-p_i)\eta_{i,-}$ ($-0.98$ per year for WBTC, $-2.54$ for WETH).
 The ECF drift normalizers, not used here, are reported in Table~\ref{tab:bootstrap}. Scripts
-\texttt{calibrate\_btc\_eth.py --merged} and \texttt{build\_benchmark\_params.py}.}
+\texttt{calibrate\_btc\_eth.py -{}-merged} and \texttt{build\_benchmark\_params.py}.}
 \label{tab:num-params}
 \end{table}
 
@@ -725,7 +725,7 @@ killed expectation for the log-ratio $Z=X_1-X_2$ under the $k$-tilted measure $\
 remains a L\'{e}vy process under $\P^{(k)}$, no information about the joint dynamics is lost: the
 tilted characteristic exponent encodes the full marginal law of $Z$. The $k$-th moment then factorises
 as the known scalar $e^{T\Psi(0,-ik)}=\E_\P[e^{kX_{2,T}}]$ times the barrier-killed expectation
-$m_k(T;h_0)$ under $\P^{(k)}$, which is computed via the Laplace--resolvent of
+$m_k(T;h_0)$ under $\P^{(k)}$, which is computed via the Laplace-resolvent of
 Section~\ref{sec:resolvent}.
 
 Define
@@ -755,7 +755,7 @@ Then
 \[
 \E_{\P}[\Pi_T^k]=\frac{e^{T\Psi(0,-ik)}}{(e^{h_0}-b)^k}\,m_k(T;h_0),
 \]
-where $m_k(T;h_0)$ is computed via the Laplace--resolvent method of
+where $m_k(T;h_0)$ is computed via the Laplace-resolvent method of
 Section~\ref{sec:resolvent}. Consequently, the method computes $\E[\Pi_T^k]$ for every
 integer
 \[
@@ -807,7 +807,7 @@ The $k=1$ case gives $e^{\mu_1 T}$ by the drift normalisation \eqref{eq:muX-drif
 \end{remark}
 
 The remainder of the analysis is devoted to computing $m_k(T;h_0)$ for every admissible integer $k\ge 1$
-and $p_{\mathrm{surv}}(h_0)$ via the Laplace--resolvent construction.
+and $p_{\mathrm{surv}}(h_0)$ via the Laplace-resolvent construction.
 
 % ============================================================
 \section{Laplace Transforms of the Killed Moments}\label{sec:resolvent}
@@ -1049,7 +1049,7 @@ the expected log of terminal wealth.
 
 \subsection{Recovery at the barrier}
 A liquidator repays debt and seizes collateral worth $(1+\ell)$ times the repayment, $\ell$ being the
-liquidation bonus (Aave v3 Ethereum: $0.05$ for WETH, $0.045$ for major stablecoins, $0.05$--$0.075$
+liquidation bonus (Aave v3 Ethereum: $0.05$ for WETH, $0.045$ for major stablecoins, $0.05$-$0.075$
 for wrapped BTC). Full repayment leaves $R_\tau=V_{1,\tau}-(1+\ell)V_{2,\tau}$. On a continuous
 crossing $V_{2,\tau}=b\,V_{1,\tau}$, so
 \begin{equation}\label{eq:recovery}
@@ -1123,12 +1123,12 @@ $\mathrm{Hit}(0,0)$ reproduces $1-p_{\mathrm{surv}}$ to $3\times10^{-11}$; again
 leg values at the crossing step, all five moments agree up to a discretisation bias that shrinks with
 the step count.
 
-At the headline calibration's jump sizes ($\eta\approx0.4$--$1.1\%$) the correction is small: at $H_0=1.16$ mean
+At the headline calibration's jump sizes ($\eta\approx0.4$-$1.1\%$) the correction is small: at $H_0=1.16$ mean
 recovery falls from $0.0187$ to $0.0186$ ($-0.5\%$) and wealth variance rises by $0.3\%$.
 To see when overshoot bites, Table~\ref{tab:overshoot} scales the jumps two ways. Design~A scales
-the mean jump size by $s$ at fixed intensity, which multiplies jump variance by $s^2$ --- a far more
+the mean jump size by $s$ at fixed intensity, which multiplies jump variance by $s^2$ - a far more
 volatile market. The correction reaches $-13\%$ at $s=10$ and $-25\%$ at $s=20$. Design~B
-also divides intensity by $s^2$, holding jump variance fixed --- genuinely rarer, larger jumps. The
+also divides intensity by $s^2$, holding jump variance fixed - genuinely rarer, larger jumps. The
 correction is just as large ($-11\%$ at $s=10$, $-26\%$ at $s=20$). The driver is
 jump size rather than jump variance: at fixed variance the correction grows as fast,
 while the headline jumps carry $58\%$ of the spread variance yet give only $-0.5\%$
@@ -1270,19 +1270,19 @@ $1.00$ & $2.72$ & $1.0000$ & $1.0000$ & $0.9775$ & $0.0108$ & $0.3074$ & $0.1712
 $1.50$ & $4.48$ & $1.0000$ & $1.0000$ & $0.9759$ & $0.0107$ & $0.3100$ & $0.1723$  & $0.9759$ & $0.0107$ \\
 $2.00$ & $7.39$ & $1.0000$ & $1.0000$ & $0.9752$ & $0.0108$ & $0.3132$ & $0.1754$  & $0.9752$ & $0.0108$ \\
 \midrule
-$\infty$ & $\infty$ & $1.0000$ & --- & $0.9742$ & $0.0110$ & $0.3196$ & $0.1824$ & $0.9742$ & $0.0110$ \\
+$\infty$ & $\infty$ & $1.0000$ & - & $0.9742$ & $0.0110$ & $0.3196$ & $0.1824$ & $0.9742$ & $0.0110$ \\
 \bottomrule
 \end{tabular}
-\caption{Laplace--resolvent survival, survival-conditional statistics of the killed payoff, and the
+\caption{Laplace-resolvent survival, survival-conditional statistics of the killed payoff, and the
 unconditional mean and variance of terminal wealth with exact recovery (Section~\ref{sec:recovery}),
-the quantities the objective \eqref{eq:Phi} uses, for the benchmark WBTC/WETH book. MC uses $10^5$ Euler--Poisson paths with $252$ steps over the month (seed 42). The
+the quantities the objective \eqref{eq:Phi} uses, for the benchmark WBTC/WETH book. MC uses $10^5$ Euler-Poisson paths with $252$ steps over the month (seed 42). The
 bottom row is the analytical no-shorting limit; Laplace at $h_0=20$ matches it to relative error
 below $4\times10^{-6}$. Scripts \texttt{numerical\_comparison.py}, \texttt{merged\_table\_extras.py}.}
 \label{tab:results}
 \end{table}
 
 The conditional moments agree with MC to within $0.003$ (mean), $0.0001$ (variance), $0.017$
-(skewness) and $0.04$ (excess kurtosis) at every tabulated buffer. The Laplace method took $0.3$--$0.7$\,s per buffer for all five inversions against $125$--$183$\,s for MC, on one core of
+(skewness) and $0.04$ (excess kurtosis) at every tabulated buffer. The Laplace method took $0.3$-$0.7$\,s per buffer for all five inversions against $125$-$183$\,s for MC, on one core of
 an Apple M2 (Python 3.12, NumPy). Both are plain NumPy and timings are machine-dependent, so only the order of magnitude is
 meaningful. The only systematic
 discrepancy is in survival: MC exceeds Laplace by about one point near $h_0^{\min}$ and by nothing
@@ -1290,7 +1290,7 @@ for $h_0\ge0.5$. Section~\ref{sec:mc-benchmark} shows this is MC
 discretisation, not analytic error.
 
 \subsection{An accuracy-matched Monte Carlo benchmark}\label{sec:mc-benchmark}
-The Euler--Poisson scheme checks the barrier only at step ends, so it misses intra-step crossings and
+The Euler-Poisson scheme checks the barrier only at step ends, so it misses intra-step crossings and
 \emph{overstates} survival. An accuracy-matched simulator draws the diffusion on a grid and adds the
 Brownian-bridge probability of an intra-step crossing analytically \citep{Glasserman2004}, with jumps
 applied and checked at step ends. At $h_0=0.07$ (Table~\ref{tab:mcconv}) the bridge-corrected
@@ -1335,14 +1335,14 @@ $0.90$ at three months. Doubling the \emph{diffusion volatilities} lowers surviv
 doubling the \emph{jump intensities} to $0.96$: jumps carry $58\%$ of the spread variance at the
 benchmark, but doubling $\sigma$ quadruples the diffusive variance while doubling $\lambda$ only
 doubles the jump variance. Every change that lowers survival raises the conditional mean at low
-$H_0$ through survivor selection. Survival does not depend on $b$ at fixed $H_0$ --- only the payoff kernel
-does --- so row~(e) plots leverage $L_0=H_0/(H_0-b)$, which reaches ${\approx}6.3\times$ at
+$H_0$ through survivor selection. Survival does not depend on $b$ at fixed $H_0$ - only the payoff kernel
+does - so row~(e) plots leverage $L_0=H_0/(H_0-b)$, which reaches ${\approx}6.3\times$ at
 $H_0^{\min}$ for $b=0.90$.
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=0.95\linewidth]{fig_sensitivity_merged.pdf}
-\caption{Left: survival probability (rows~a--d) and initial leverage $L_0$ (row~e, log scale) versus
+\caption{Left: survival probability (rows~a-d) and initial leverage $L_0$ (row~e, log scale) versus
 $H_0$. Right: conditional mean $\E[\Pi_T\mid\tau>T]$. Each row varies one parameter, others at
 Table~\ref{tab:num-params}; the heavier solid line is the benchmark. $H_0\in[1.068,2.000]$, 40
 points per curve. Script \texttt{sensitivity\_analysis.py}.}
@@ -1366,10 +1366,10 @@ not exceed $\bar p$,
 \max_{h_0\in\mathcal H}\ L_0(h_0)\quad\text{subject to}\quad p_{\mathrm{liq}}(T,h_0)\le\bar p ;
 \end{equation}
 it needs only the survival probability and is the rule a risk desk would apply.
-\emph{Mean--variance on terminal wealth}, \eqref{eq:Phi} with exact recovery, and \emph{Kelly},
+\emph{Mean-variance on terminal wealth}, \eqref{eq:Phi} with exact recovery, and \emph{Kelly},
 $\max_{h_0}\E[\log W_T]$ (Section~\ref{sec:log-wealth}), trade expected wealth against risk.
-A fourth, popular rule --- mean--variance on survival-conditional moments with a liquidation
-penalty --- is not recommended: conditioning keeps only the paths that survived, so the
+A fourth, popular rule - mean-variance on survival-conditional moments with a liquidation
+penalty - is not recommended: conditioning keeps only the paths that survived, so the
 conditional mean rises as the buffer thins and the rule rewards leverage for a survivorship
 artefact (Table~\ref{tab:results}).
 
@@ -1385,20 +1385,20 @@ Liquidation budget \eqref{eq:rule-constrained} & $\bar p=0.01$ & $1.198$ & $2.86
  & $\bar p=0.10$ & $1.120$ & $3.30$ & $0.100$ \\
  & $\bar p=0.20$ & $1.091$ & $3.51$ & $0.200$ \\
 \midrule
-Mean--variance on $W_T$ & $\alpha=0.5$ & $1.278$ & $2.57$ & $0.0006$ \\
+Mean-variance on $W_T$ & $\alpha=0.5$ & $1.278$ & $2.57$ & $0.0006$ \\
  & $\alpha=1$ & $1.278$ & $2.57$ & $0.0006$ \\
  & $\alpha=2$ & $1.638$ & $1.91$ & $<10^{-4}$ \\
 Kelly, $\E[\log W_T]$ & full & $1.278$ & $2.57$ & $0.0006$ \\
  & half & $1.775$ & $1.78$ & $<10^{-4}$ \\
  & quarter & $2.770$ & $1.39$ & $<10^{-4}$ \\
 \midrule
-Any of the last six but $\alpha=2$, no relative-drift view & --- & $\infty$ & $1$ & $0$ \\
-Mean--variance, $\alpha=2$, no relative-drift view & --- & $10.7$ & $1.08$ & $0$ \\
+Any of the last six but $\alpha=2$, no relative-drift view & - & $\infty$ & $1$ & $0$ \\
+Mean-variance, $\alpha=2$, no relative-drift view & - & $10.7$ & $1.08$ & $0$ \\
 \bottomrule
 \end{tabular}
 \caption{Selections on the benchmark map (sample drift $\nu=\mu_1-\mu_2=+0.103$ per year,
 $T=1/12$). The budget rows maximise $L_0$ subject to $p_{\mathrm{liq}}\le\bar p$. The
-mean--variance and Kelly rows search $30$ debt levels over the full buffer range plus the
+mean-variance and Kelly rows search $30$ debt levels over the full buffer range plus the
 unlevered position, with exact recovery; fractional Kelly holds the stated fraction of the Kelly
 debt. Here $\alpha$ is absolute risk aversion per unit of initial equity, wealth being measured per
 unit of initial equity in \eqref{eq:Phi}. The last row sets the relative price drift to zero, so that
@@ -1411,7 +1411,7 @@ The selections differ widely across rules (Table~\ref{tab:rules}), as an objecti
 should allow. Two features matter for what follows. First, the budget rule is robust to the drift,
 because over a month the liquidation probability is driven mainly by volatility and jumps: with a
 $5\%$ budget it selects $L_0$ between $2.87$ and $3.37$ for any drift from $-0.5$ to $+0.6$ per year.
-The mean--variance and Kelly selections are driven by the drift: at the sample drift they lever
+The mean-variance and Kelly selections are driven by the drift: at the sample drift they lever
 moderately, and without a relative-drift view all but the most risk-averse select the unlevered
 position ($\alpha=2$ borrows $0.08$ per unit of equity, as a variance hedge). Second, the search must include the unlevered position. A grid capped at a finite buffer,
 such as $H_0\le2$ ($L_0=1.64$), reports its cap whenever the true optimum is unlevered, which
@@ -1431,10 +1431,10 @@ liquidation probability vanishes, so $W_T=(1+x)e^{X_{1,T}}-x\,e^{X_{2,T}}$ to fi
 \qquad
 \left.\frac{\diff\,\E[\log W_T]}{\diff x}\right|_{x=0}=1-\E\,e^{X_{2,T}-X_{1,T}},
 \end{equation}
-for mean--variance \eqref{eq:Phi} and for Kelly. All terms are joint exponential moments
+for mean-variance \eqref{eq:Phi} and for Kelly. All terms are joint exponential moments
 $e^{T\Psi_{\mathrm M}(a_1,a_2)}$. The \emph{break-even drift view} $\nu^\star$ is the spread drift
 $\nu=\mu_1-\mu_2$ (price growth plus net carry) at which the derivative vanishes, holding the level
-$\mu_2$ at its sample value. Without liquidation both objectives are concave in $x$ (mean--variance
+$\mu_2$ at its sample value. Without liquidation both objectives are concave in $x$ (mean-variance
 is a concave quadratic, $\log$ a concave function of an affine one), so the sign of the derivative at
 $x=0$ decides between the unlevered position and some leverage. Liquidation breaks this argument, so
 we check it numerically: a search over $30$ debt levels spanning the full buffer range, from
@@ -1466,7 +1466,7 @@ $-0.041$ to $-0.006$) and $-0.035$ over the headline window, against the model's
 $-0.019$; the agreement is largely by construction, since the estimator matches the variance and
 covariance that make up the diffusion part (Appendix~\ref{sec:common}, where the fit without that
 penalty gives $+0.008$ to $+0.049$). Its sign depends on the period: $+0.037$, $+0.003$, $-0.085$
-and $-0.048$ for 2023 to 2026 (standard errors $0.011$--$0.016$; script
+and $-0.048$ for 2023 to 2026 (standard errors $0.011$-$0.016$; script
 \texttt{nonparametric\_benchmarks.py}). With no relative-drift view, $\nu$ equals the net carry
 ($\approx-2.5\%$): above the break-evens for $\alpha\le1$ and Kelly only by a few tenths of a
 percent, and below those for $\alpha=2$, so the unlevered position is optimal for the former and a
@@ -1486,7 +1486,7 @@ Full history, daily ($3.7$ y) & $0.364$ & $-0.011$ & $-0.022$ & $-0.019$ & $-0.0
 \bottomrule
 \end{tabular}
 \caption{Break-even spread-drift views $\nu^\star$ (per year, price growth plus net carry): the
-unlevered position is optimal below $\nu^\star$ and some leverage above it, for mean--variance on
+unlevered position is optimal below $\nu^\star$ and some leverage above it, for mean-variance on
 terminal wealth with exact recovery and for Kelly, from \eqref{eq:breakeven}, with $\mu_2$ at the
 sample level of the matching window (the full-history one for the 2024 calibration). ``Model
 $\bar\sigma_Z$'' is the calibrated total (diffusion plus jump) spread volatility. Script
@@ -1497,7 +1497,7 @@ $\bar\sigma_Z$'' is the calibrated total (diffusion plus jump) spread volatility
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.95\linewidth]{fig_buffer_drift.pdf}
-\caption{Optimal initial leverage $L_0^\star$ against a drift view $\nu=\mu_1-\mu_2$, mean--variance
+\caption{Optimal initial leverage $L_0^\star$ against a drift view $\nu=\mu_1-\mu_2$, mean-variance
 on terminal wealth ($\alpha=0.5,1,2$) and Kelly, exact recovery, over the full buffer range. Left:
 headline calibration; right: full-history daily calibration. The optimum is unlevered ($L_0^\star=1$)
 below the break-even view and rises quickly above it. The vertical line marks the sample drift of
@@ -1528,14 +1528,14 @@ The Kelly break-even is therefore the same for static, periodically reset and co
 rebalanced books; rebalancing changes how much leverage pays above it, not whether it does
 (Figure~\ref{fig:rebalancing}). At the full-history calibration and sample drift ($\nu=+0.10$),
 daily and $30$-day resets track continuous rebalancing to $0.003$ per year up to $L=2$ (optimum
-$1.8$--$1.9$), yearly resets optimise at $1.5$, and above $L=2.5$ a monthly-reset book is liquidated
+$1.8$-$1.9$), yearly resets optimise at $1.5$, and above $L=2.5$ a monthly-reset book is liquidated
 while a continuously rebalanced one deleverages. Hourly Monte Carlo reproduces $g(L)-g(1)$ to $2\times10^{-4}$, and at the window's own drift the model's excess growth
 for WBTC/WETH lies within one (large) standard error of the realised one at every reset and leverage of
-Section~\ref{sec:realised}, a consistency check rather than a test. Common jumps and mean--variance
+Section~\ref{sec:realised}, a consistency check rather than a test. Common jumps and mean-variance
 preferences leave the break-even in place; trading costs move it. With common jumps, $g$ gains
 $\lambda_c\bigl(\E\log f_c-L\chi_{c,1}+(L-1)\chi_{c,2}\bigr)$ (defined as for the legs' own jumps)
 and $g'(1)$ is $\nu$ minus
-\eqref{eq:kelly-breakeven-common}. For mean--variance at one month, $\E W_T$ and $\E W_T^2$ of the
+\eqref{eq:kelly-breakeven-common}. For mean-variance at one month, $\E W_T$ and $\E W_T^2$ of the
 rebalanced book are exponential in $T$, and its break-evens agree with the static ones
 (Tables~\ref{tab:thresholds} and~\ref{tab:common-decisions}) to first order in $T$ and within $0.0007$
 in every calibration. With $R_i$ the legs' gross returns over $\Delta$, a cost $\kappa$ on each reset's
@@ -1561,26 +1561,26 @@ on-chain, about $-2.5\%$ per year for WBTC/WETH. The relative price growth $\nu_
 the expected outperformance of WBTC over WETH, and it is estimated poorly at any sampling
 frequency, because the standard error of a drift depends only on calendar length
 \citep{Merton1980}, so, as in Section~\ref{sec:benchmark}, we use sample means. The headline window gives
-$\nu=+0.10$ (price $+0.13$, carry $-0.025$) with a Newey--West standard error of $0.34$; the full
-$3.7$-year daily history gives $\nu=+0.10$ (price $+0.13$, carry $-0.03$) with a Newey--West and
+$\nu=+0.10$ (price $+0.13$, carry $-0.025$) with a Newey-West standard error of $0.34$; the full
+$3.7$-year daily history gives $\nu=+0.10$ (price $+0.13$, carry $-0.03$) with a Newey-West and
 block-bootstrap standard error of $0.19$; and the yearly estimates of $\nu_{\mathrm{price}}$ range
-from $-0.16$ to $+0.34$ with standard errors of $0.3$--$0.5$. Both point estimates lie above every
-break-even of Table~\ref{tab:thresholds}, and at them the optimal leverage is moderate ($1.9$--$2.6$
-under the headline calibration, $1.4$--$2.2$ under the full-history ones). But the standard errors
+from $-0.16$ to $+0.34$ with standard errors of $0.3$-$0.5$. Both point estimates lie above every
+break-even of Table~\ref{tab:thresholds}, and at them the optimal leverage is moderate ($1.9$-$2.6$
+under the headline calibration, $1.4$-$2.2$ under the full-history ones). But the standard errors
 are several times the gap between estimate and break-even: the full-history margin
-$\hat\nu-\hat\nu^\star$ is $+0.12$ with a Newey--West standard error of $0.21$, and since the
+$\hat\nu-\hat\nu^\star$ is $+0.12$ with a Newey-West standard error of $0.21$, and since the
 standard error scales with $1/\sqrt{\text{years}}$, detecting it at two standard errors takes
 $(0.207/0.062)^2\times3.7\approx41$ years of data. Held the other way round (WETH collateral, WBTC debt) the book has $\nu=-0.11$, so a
 relative-drift view chooses the orientation as well as the buffer.
 
 A carry-anchored Bayesian layer turns this into a probability. With prior $\nu\sim\mathcal N(c,0.20^2)$
 (no predictable relative drift) updated by the sample estimate, the posterior probability that leverage
-pays, $\P(\nu>\nu^\star)$, is $54$--$60\%$ under the headline calibration and $64$--$73\%$ under
-the full-history ones ($63$--$78\%$ under a flat prior). Maximising the posterior expectation of
-$\E[\log W_T]$ (Bayes--Kelly) levers if and only if the posterior mean exceeds
+pays, $\P(\nu>\nu^\star)$, is $54$-$60\%$ under the headline calibration and $64$-$73\%$ under
+the full-history ones ($63$-$78\%$ under a flat prior). Maximising the posterior expectation of
+$\E[\log W_T]$ (Bayes-Kelly) levers if and only if the posterior mean exceeds
 $\nu^\star_{\mathrm{Kelly}}+\tfrac12Ts^2$, with $s$ the posterior standard deviation; the prior pulls the
 mean to $+0.008$ (headline) and $+0.039$ (full history), above the thresholds of $-0.017$ to $-0.018$,
-so Bayes--Kelly levers, to $1.3$--$1.4$. Had the break-even the sign of the fit without the moment
+so Bayes-Kelly levers, to $1.3$-$1.4$. Had the break-even the sign of the fit without the moment
 penalty (Appendix~\ref{sec:common}), it would not: the decision turns on the sign of a quantity the
 data pin down least well over time.
 
@@ -1593,7 +1593,7 @@ force at each hour (Appendix~\ref{sec:threshold}). At each roll date the book is
 whenever the health factor is below one at an hourly mark a keeper repays half the debt (all of it
 below $0.95$) and seizes collateral worth the repayment plus the bonus, as on Aave v3. The benchmark
 holds the collateral unlevered. Rolled books are averaged over four roll phases, buy-and-hold books
-over four start dates $120$ days apart; standard errors are Newey--West on daily excess log returns
+over four start dates $120$ days apart; standard errors are Newey-West on daily excess log returns
 ($60$-day lag).
 
 \begin{table}[ht]
@@ -1626,8 +1626,8 @@ Script \texttt{fig\_realised\_backtest.py}.}
 \end{figure}
 
 Leverage rarely paid (Table~\ref{tab:realised}, Figure~\ref{fig:realised-backtest}). At $L_0=1.25$
-it beat the unlevered book in $4$ of $37$ pairs --- all long BTC, in a window in which BTC rose
-$3.6$-fold and doubled against ETH --- and in none significantly; of $1{,}332$ pair, leverage and
+it beat the unlevered book in $4$ of $37$ pairs - all long BTC, in a window in which BTC rose
+$3.6$-fold and doubled against ETH - and in none significantly; of $1{,}332$ pair, leverage and
 horizon combinations, one has $t>2$ and $315$ have $t<-2$. Losses grow quickly with leverage, through
 volatility drag and, for books left a week or more, liquidations. Costs of $10$\,bp per reset, today's
 reserve parameters, or the paper's full-liquidation convention move the medians by at most $0.04$
@@ -1639,8 +1639,8 @@ trailing-year spread return beat the unlevered book in $3$ pairs. The window is 
 dominant cross-asset trend, so these numbers describe this history, not a law.
 
 The pair-by-pair $t$-statistics overstate the evidence, because the pairs share legs. A pooled test
-averages the daily excess log return across the pairs live each day, with a $60$-day Newey--West
-(Driscoll--Kraay) standard error and a $30$-day block bootstrap. The average loss is significant from $L_0=2$ at every horizon ($t$ from
+averages the daily excess log return across the pairs live each day, with a $60$-day Newey-West
+(Driscoll-Kraay) standard error and a $30$-day block bootstrap. The average loss is significant from $L_0=2$ at every horizon ($t$ from
 $-2.2$ to $-3.1$; bootstrap $-2.3$ to $-3.2$), borderline at $1.5$ ($-1.3$ to $-1.9$) and not
 significant at $1.25$ (excess $-0.03$ to $-0.04$ per year, $t$ from $-0.9$ to $-1.6$). The ranking is
 not an artefact of log growth: by the certainty equivalent $12(\bar R-\tfrac\alpha2\widehat{\mathrm{Var}}R)$
@@ -1671,7 +1671,7 @@ trigger above the barrier, a two-barrier problem whose liquidations need a jump 
 \section{Conclusion}\label{sec:conclusion}
 % ============================================================
 
-We derive a semi-analytic evaluation map for leveraged DeFi long--short positions under
+We derive a semi-analytic evaluation map for leveraged DeFi long-short positions under
 liquidation and jump risk. One parameter, the initial log health factor, describes the holdings; a
 change of measure reduces each payoff moment to a killed expectation of the log price ratio, solved
 under Kou dynamics by a $3\times3$ barrier system; bivariate tilts of the same system give the exact
@@ -1679,13 +1679,13 @@ recovery under jump overshoot, the probability of bad debt and the expected log 
 
 Applied to sizing, every usual objective hinges on one break-even drift, which liquidation leaves
 unchanged at the margin and which, before trading costs, is the same for static and rebalanced books. Its Kelly form can be
-estimated without a model: for WBTC/WETH it is $-2.3\%$ per year over 2023--2026 but has changed sign
+estimated without a model: for WBTC/WETH it is $-2.3\%$ per year over 2023-2026 but has changed sign
 from year to year, against a drift standard error several times the gap, so the data cannot tell an
 investor whether to lever. Ex post, leverage rarely paid: replayed under Aave's rules, it beat the
 unlevered position in $4$ of $37$ pairs at $1.25\times$, never significantly, and pooled losses are
 significant from $2\times$. Out of sample the map's liquidation probabilities are modestly high and
 forecast about as well as a block bootstrap; a fit that does not also match the legs' second moments
-overstates them by $1.3$--$1.6$ and gets the break-even's sign wrong.
+overstates them by $1.3$-$1.6$ and gets the break-even's sign wrong.
 
 The principal output is therefore not a leverage number but the map itself, which evaluates a buffer
 under a stated drift view or stress scenario and gives the recovery, overshoot and bad debt that the
@@ -1820,7 +1820,7 @@ every optimizer call (for univariate DEJD likelihood estimation see \citealt{Ram
 two soft anchors, with $\kappa_\lambda=0.05$ and $\kappa_\eta=0.02$, tie the intensities to a
 two-moment (variance and fourth-cumulant) estimate $\bar\lambda_i$ and the jump sizes to
 peak-over-threshold mean excesses $\bar\eta_{i,\pm}$; they stop the optimiser sliding along the
-$\lambda$--$\eta$ ridge discussed in Appendix~\ref{sec:ecf-ident} toward very many, very small
+$\lambda$-$\eta$ ridge discussed in Appendix~\ref{sec:ecf-ident} toward very many, very small
 jumps. The third penalty, with $\kappa_m=1$, ties the model's annualised variances and covariance
 $v_\theta\in\{\mathrm{Var}X_1,\mathrm{Var}X_2,\mathrm{Cov}\}$ to their sample values $\hat v$: the ECF distance over a bounded grid fits the body of
 the joint law and can leave the second moments, which drive the spread variance and the break-even
@@ -1890,7 +1890,7 @@ and Kou to the ECF of the spread $Z$ on a common grid, Kou has the smallest in-s
 ($1.7\times10^{-6}$ against $1.3\times10^{-5}$ and $3.4\times10^{-4}$), is preferred under a
 BIC-style penalty, and matches the empirical $1\%/99\%$ one-step quantiles ($-1.59\%/{+}1.43\%$
 against $-1.52\%/{+}1.42\%$). But it reproduces the excess kurtosis of about $3$ with \emph{many
-small} jumps ($350$--$450$ per year of $0.4$--$1.1\%$ in the bivariate fit), not rare large moves;
+small} jumps ($350$-$450$ per year of $0.4$-$1.1\%$ in the bivariate fit), not rare large moves;
 flash crashes enter through Section~\ref{sec:overshoot} and the crash windows below. Out of sample (fit on the first $60\%$, score on the last $40\%$),
 Kou's edge over Merton all but vanishes ($1.13$ against $1.14\times10^{-3}$; GBM
 $1.60\times10^{-3}$).
@@ -1930,7 +1930,7 @@ Headline 2026 & paper & $358/447$ & $0.267$ ($0.274$) & $1.146$ & $1.163$ & $0.0
 March 2020 & paper & $215/148$ & $0.717$ ($0.527$) & $1.461$ & $1.500$ & $0.216$ & $-9.1\%$ & $3\times10^{-4}$ \\
  & anchors $\times0$ & $341/1531$ & $0.826$ & $1.570$ & $1.596$ & $0.398$ & $-6.6\%$ & $9\times10^{-6}$ \\
  & $\kappa_m\times0$ & $244/171$ & $1.685$ & $2.546$ & $2.594$ & $1.425$ & $-29.5\%$ & $3\times10^{-2}$ \\
-May--June 2022 & paper & $611/558$ & $0.426$ ($0.416$) & $1.258$ & $1.273$ & $0.084$ & $-1.9\%$ & $5\times10^{-9}$ \\
+May-June 2022 & paper & $611/558$ & $0.426$ ($0.416$) & $1.258$ & $1.273$ & $0.084$ & $-1.9\%$ & $5\times10^{-9}$ \\
  & anchors $\times0$ & $411/309$ & $0.943$ & $1.663$ & $1.705$ & $0.281$ & $-14.0\%$ & $2\times10^{-3}$ \\
  & $\kappa_m\times0$ & $639/559$ & $0.550$ & $1.364$ & $1.365$ & $0.116$ & $-6.4\%$ & $2\times10^{-6}$ \\
 November 2022 & paper & $258/282$ & $0.397$ ($0.332$) & $1.227$ & $1.252$ & $0.030$ & $-1.4\%$ & $1\times10^{-6}$ \\
@@ -1940,8 +1940,8 @@ November 2022 & paper & $258/282$ & $0.397$ ($0.332$) & $1.227$ & $1.252$ & $0.0
 \end{tabular}
 \caption{Penalty sensitivity and crash windows. ``Paper'': $(\kappa_\lambda,\kappa_\eta,\kappa_m)=(0.05,0.02,1)$;
 the other rows scale one penalty and keep the rest. GBM$^{\dagger}$: driftless, with the model's
-total spread variance. Crash windows: four-hourly BTC/ETH (Coinbase) over February--April 2020,
-mid-April to mid-July 2022 and October--December 2022, zero drift; the headline rows use the
+total spread variance. Crash windows: four-hourly BTC/ETH (Coinbase) over February-April 2020,
+mid-April to mid-July 2022 and October-December 2022, zero drift; the headline rows use the
 benchmark drifts; ``sample'' is the raw spread volatility. A GBM matched to the sample spread
 variance selects $H_0=1.168$, $1.347$, $1.265$ and $1.206$ at the $5\%$ budget. Scripts
 \texttt{fetch\_cex\_stress.py}, \texttt{kappa\_stress.py}.}
@@ -1968,7 +1968,7 @@ one month's outcome in $33$ at $h_0=0.05$ and $0.10$, narrowing the over-predict
 Table~\ref{tab:barrier} (script \texttt{chainlink\_validation.py}). The headline model's total spread volatility ($0.267$)
 is close to the four-hourly sample value ($0.274$) and exceeds the daily realised value over its
 window ($0.238$), through noise or short-horizon mean reversion. Variance ratios
-\citep{LoMacKinlay1988} relative to four-hourly returns are $0.86$--$0.92$ from one day to one month
+\citep{LoMacKinlay1988} relative to four-hourly returns are $0.86$-$0.92$ from one day to one month
 over the full sample but vary by period ($0.33$ at one month in 2023, $1.56$ in 2025).
 
 \paragraph{Full-history calibrations.} Table~\ref{tab:fullhist} compares the headline fit with the
@@ -2009,18 +2009,18 @@ law on a half-hour grid shows that monitoring accounts for $0.004$ to $0.020$ of
 against over-predictions of $0.02$ to $0.24$; it is under a fifth of the gap everywhere except for
 the daily fitted-drift predictor at $h_0=0.10$, whose gap of $0.016$ it halves.
 The map's probabilities are on average
-\emph{higher} than the realised frequency: by a factor of $1.1$--$1.3$ for the daily predictors
-($1.6$--$1.7$ at $h_0=0.15$) and $1.3$--$3.7$ for the four-hourly ones. With independent months the
+\emph{higher} than the realised frequency: by a factor of $1.1$-$1.3$ for the daily predictors
+($1.6$-$1.7$ at $h_0=0.15$) and $1.3$-$3.7$ for the four-hourly ones. With independent months the
 over-prediction is $0.2$ to $1.5$ standard errors for the daily predictors and up to $4.2$ for the
 four-hourly fitted-drift one; a moving-block bootstrap over months gives $95\%$ intervals that
 exclude zero for that predictor at every buffer, for the four-hourly carry-only predictor and GBM
 at $h_0=0.05$, and for none of the daily ones. The mean reversion
 of 2024 contributes (one-month variance ratio $0.49$; 2025 trended instead, $1.56$); and
 Appendix~\ref{sec:common} shows that without the second-moment penalty the bias is far larger
-($1.3$--$1.6$ at the two smaller buffers), because the fit then overstates the spread variance by
+($1.3$-$1.6$ at the two smaller buffers), because the fit then overstates the spread variance by
 about $60\%$ over the full history (Section~\ref{sec:realised}, Table~\ref{tab:common-oos}).
 Daily calibration does better than four-hourly. Only at $h_0=0.15$ do the carry-only predictors beat
-the constant base rate in Brier score, and narrowly ($0.074$--$0.081$ against $0.083$); at the smaller
+the constant base rate in Brier score, and narrowly ($0.074$-$0.081$ against $0.083$); at the smaller
 buffers none does, so beyond its residual bias the map has little month-to-month skill: a driftless
 GBM with trailing volatility does about as well as Kou, and the fitted drift worsens the Brier score
 of every Kou forecast. Murphy's decomposition of the Brier score (five forecast bins; script
@@ -2068,7 +2068,7 @@ every calibration without the penalty, adds common jumps, and refits with and wi
 everything else. At each of its jumps, with probability $p_c$ both legs jump up,
 $(Y_1,Y_2)=(E_1,E_2)$ with $E_i$ exponential of mean $\eta^c_{i,+}$, and otherwise both jump down,
 $(Y_1,Y_2)=(-E'_1,-E'_2)$ with means $\eta^c_{i,-}$; all sizes are independent. Each leg is still a
-jump--diffusion with double-exponential jumps, now from two Poisson sources, and the joint Laplace
+jump-diffusion with double-exponential jumps, now from two Poisson sources, and the joint Laplace
 exponent of Section~\ref{sec:model} gains the term $\lambda_c\bigl(M_c(a_1,a_2)-1\bigr)$ with
 \[
 M_c(a_1,a_2)=\frac{p_c}{(1-a_1\eta^c_{1,+})(1-a_2\eta^c_{2,+})}
@@ -2114,19 +2114,19 @@ it, as the paper's estimator does.
  & ($\times10^{-3}$) & \multicolumn{3}{c}{per year} & & \\
 \midrule
 \multicolumn{7}{l}{\emph{Headline, 4h}} \\
-\quad Sample & --- & $0.139$ & $0.158$ & $0.069$ & $-0.022$ & --- \\
+\quad Sample & - & $0.139$ & $0.158$ & $0.069$ & $-0.022$ & - \\
 \quad Paper (moment-matched) & $8.49$ & $0.139$ & $0.157$ & $0.071$ & $-0.018$ & $0.143$ \\
 \quad ECF only, independent & $2.02$ & $0.081$ & $0.073$ & $0.112$ & $+0.008$ & $0.246$ \\
 \quad ECF only, common jumps & $1.93$ & $0.097$ & $0.087$ & $0.109$ & $+0.010$ & $0.238$ \\
 \quad Paper with common jumps & $6.68$ & $0.139$ & $0.156$ & $0.076$ & $-0.016$ & $0.149$ \\
 \multicolumn{7}{l}{\emph{Full history, daily}} \\
-\quad Sample & --- & $0.194$ & $0.216$ & $0.128$ & $-0.023$ & --- \\
+\quad Sample & - & $0.194$ & $0.216$ & $0.128$ & $-0.023$ & - \\
 \quad Paper (moment-matched) & $8.12$ & $0.194$ & $0.214$ & $0.133$ & $-0.019$ & $0.259$ \\
 \quad ECF only, independent & $2.78$ & $0.154$ & $0.106$ & $0.228$ & $+0.049$ & $0.359$ \\
 \quad ECF only, common jumps & $2.69$ & $0.167$ & $0.131$ & $0.213$ & $+0.036$ & $0.344$ \\
 \quad Paper with common jumps & $5.87$ & $0.195$ & $0.213$ & $0.137$ & $-0.018$ & $0.254$ \\
 \multicolumn{7}{l}{\emph{2024 onward, 4h}} \\
-\quad Sample & --- & $0.200$ & $0.222$ & $0.153$ & $-0.025$ & --- \\
+\quad Sample & - & $0.200$ & $0.222$ & $0.153$ & $-0.025$ & - \\
 \quad Paper (moment-matched) & $11.37$ & $0.200$ & $0.218$ & $0.164$ & $-0.018$ & $0.328$ \\
 \quad ECF only, independent & $1.89$ & $0.128$ & $0.083$ & $0.235$ & $+0.046$ & $0.410$ \\
 \quad ECF only, common jumps & $1.88$ & $0.134$ & $0.089$ & $0.228$ & $+0.045$ & $0.404$ \\
@@ -2146,21 +2146,21 @@ the shape parameters differ across rows. Scripts \texttt{common\_jumps\_calibrat
 \paragraph{Results.} Table~\ref{tab:common} separates the two effects.
 \emph{(i)} Without the moment penalty the ECF fit misses the second moments. It understates both
 legs' variances and, by much more, their covariance ($0.073$ against $0.158$ in the headline window,
-$0.106$ against $0.216$ over the full history), so it overstates the spread variance by $60$--$80\%$
+$0.106$ against $0.216$ over the full history), so it overstates the spread variance by $60$-$80\%$
 and turns the Kelly break-even, collateral variance minus covariance plus jump terms, positive
 ($+0.008$ to $+0.049$) where the realised one is $-0.022$ to $-0.025$. The estimator matches the
 characteristic function over the grid of Appendix~\ref{sec:calibration} and is anchored on the
 tails; it fits the body of the joint law and not its second moments.
 \emph{(ii)} Common jumps alone do not repair this: fitted without the penalty they lower the ECF
-distance by $0.5$--$5\%$, raise the covariance only slightly and leave the break-even positive
+distance by $0.5$-$5\%$, raise the covariance only slightly and leave the break-even positive
 ($+0.036$ instead of $+0.049$ over the full history). The misfit is a property of the estimator, not
 of the independent-jump restriction.
 \emph{(iii)} With the penalty the break-even is $-0.016$ to $-0.019$ in every calibration, with or
 without common jumps. That agreement is largely by construction: the penalty matches the variance and
-covariance, so the remaining gap of $0.003$--$0.008$ is mostly the jump terms. What common jumps buy
+covariance, so the remaining gap of $0.003$-$0.008$ is mostly the jump terms. What common jumps buy
 is consistency between the matched moments and the shape of the law: they lower the ECF distance of
-the moment-matched fit by $20$--$37\%$, at the cost of six parameters, with most jump activity
-becoming common ($\lambda_c=75$--$255$ per year, mean common sizes $1.0$--$3.1\%$). We treat them as
+the moment-matched fit by $20$-$37\%$, at the cost of six parameters, with most jump activity
+becoming common ($\lambda_c=75$-$255$ per year, mean common sizes $1.0$-$3.1\%$). We treat them as
 a robustness check. The test that is not by construction is the out-of-sample one below.
 
 \begin{table}[ht]
@@ -2257,9 +2257,9 @@ $h_t=h_0+Z_t+ct$ with net carry $c:=r_s-r_b$. The carry-adjusted log-prices $X_{
 processes with the same diffusion and jump law and drifts $\mu_i+r_i$.
 
 \begin{proposition}[Carry is an effective drift]\label{prop:carry}
-The carry-adjusted book coincides with the book of Sections~\ref{sec:setup}--\ref{sec:resolvent}
+The carry-adjusted book coincides with the book of Sections~\ref{sec:setup}-\ref{sec:resolvent}
 under $(\mu_1,\mu_2)\mapsto(\mu_1+r_s,\mu_2+r_b)$; survival and every admissible killed moment are given
-by the formulas of Sections~\ref{sec:moments}--\ref{sec:resolvent} at the shifted drifts.
+by the formulas of Sections~\ref{sec:moments}-\ref{sec:resolvent} at the shifted drifts.
 \end{proposition}
 
 \subsection{The cross-section: when deterministic carry matters}\label{sec:carry-crosssection}
@@ -2281,7 +2281,7 @@ Collateral & Debt & $\bar\sigma_Z$ & $r_s-r_b$ & $\mathrm{CB}$ & debt $U>U_{\mat
 \midrule
 USDT & USDC  & $0.0039$ & $-1.42\%$ & $-1.043$ & $10.4\%$ \\
 USDC & USDT  & $0.0039$ & $-0.43\%$ & $-0.318$ & $8.5\%$ \\
-USDT & USDe  & ${<}10^{-4}$ & $-0.51\%$ & --- & $5.2\%$ \\
+USDT & USDe  & ${<}10^{-4}$ & $-0.51\%$ & - & $5.2\%$ \\
 wstETH & WETH & $0.078$ & $-2.51\%$ & $-0.093$ & $13.6\%$ \\
 weETH & WETH  & $0.176$ & $-2.51\%$ & $-0.041$ & $13.6\%$ \\
 WBTC & cbBTC  & $0.073$ & $-0.30\%$ & $-0.012$ & $0.0\%$ \\
@@ -2299,7 +2299,7 @@ exceeds its kink. Script \texttt{horizon\_analysis.py}.}
 \end{table}
 
 For every cross-asset pair deterministic carry is negligible, $|\mathrm{CB}|\le0.035$
-(Table~\ref{tab:carry-xs}). Same-underlying pairs ($\bar\sigma_Z$ of $0.07$--$0.18$) reach
+(Table~\ref{tab:carry-xs}). Same-underlying pairs ($\bar\sigma_Z$ of $0.07$-$0.18$) reach
 $\mathrm{CB}=-0.09$; their risk lies mainly in depegs. Stablecoin pairs ($\bar\sigma_Z<0.004$) reach
 $\mathrm{CB}=-1.04$, but their barrier sits tens of standard deviations away. A leveraged long-crypto book generally pays
 carry ($-1.8\%$ to $-4.5\%$); only wrapped-BTC debt, at near-floor utilization, gives positive carry to
@@ -2307,7 +2307,7 @@ WETH collateral ($+1.5\%$).
 
 \subsection{Regime-switching carry and the \texorpdfstring{$6\times6$}{6x6} resolvent}\label{sec:carry-regime}
 Aave's variable borrow rate is a published piecewise-linear function of utilization $U$ with a kink at
-$U_{\mathrm{opt}}$, where the slope jumps from $0.03$--$0.06$ to $0.6$--$3$; the borrower is short a
+$U_{\mathrm{opt}}$, where the slope jumps from $0.03$-$0.06$ to $0.6$-$3$; the borrower is short a
 call on utilization. The observed rate identifies utilization through the invertible curve. We let net carry switch between a normal and a stressed state following a
 two-state Markov chain, calibrated by thresholding utilization at $U_{\mathrm{opt}}$. Only the drift
 switches, so this is Proposition~\ref{prop:carry} state by state, and the barrier system grows to
@@ -2342,7 +2342,7 @@ leverage that low $\bar\sigma_Z$ affords is what makes these books depeg-fragile
 
 \subsection{Governance changes of the liquidation threshold}\label{sec:threshold}
 The threshold $b$ is a governance parameter. The on-chain \texttt{CollateralConfigurationChanged}
-events of the Aave v3 Ethereum PoolConfigurator show that over 2023--2026 the thresholds of the seven
+events of the Aave v3 Ethereum PoolConfigurator show that over 2023-2026 the thresholds of the seven
 collateral reserves changed up to four times each, by half a point to five points (WBTC
 $0.75\to0.78$). A change $b\to b'$ rescales the health factor
 by $b'/b$, so it is the overlay above with $\log(1-d)$ replaced by $\log(b'/b)$.
