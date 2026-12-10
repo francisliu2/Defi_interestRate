@@ -55,7 +55,7 @@
 
 % elsarticle's \appendix sets \thesection to "Appendix A"; keep the heading, number refs as "A"
 \makeatletter
-\newcommand{\appendices}{\appendix\gdef\thesection{\@Alph\c@section}%
+\newcommand{\appendices}{\appendix\gdef\thesection{\@Alph\c@section}\gdef\thetable{\arabic{table}}\gdef\thefigure{\arabic{figure}}%
   \let\A@seccnt\@seccntformat
   \renewcommand{\@seccntformat}[1]{\ifnum\pdfstrcmp{##1}{section}=0 \appendixname~\fi\A@seccnt{##1}}}
 \makeatother
