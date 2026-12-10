@@ -107,7 +107,7 @@ keeps its closed form; solving $\Psi_{\mathrm M}(-1,1)=0$ as in \eqref{eq:kelly-
 +\lambda_c\bigl[M_c(1,0)-M_c(0,1)+M_c(-1,1)-1\bigr].
 \end{equation}
 The implementation reproduces the $3\times3$ results to $10^{-11}$ at $\lambda_c=0$ and, with
-$\lambda_c=12$ added to the benchmark, a bridge-corrected simulation within one standard error
+$\lambda_c=12$ added to the recent-window benchmark, a bridge-corrected simulation within one standard error
 ($p_{\mathrm{liq}}=0.4409$ against $0.4422\pm0.0016$ at $h_0=0.07$); one evaluation takes $0.03$\,s.
 
 \paragraph{Calibration.} We refit the three calibrations of Table~\ref{tab:fullhist} with the
@@ -123,12 +123,12 @@ it, as the paper's estimator does.
  & ECF distance & $\mathrm{Var}\,X_1$ & $\mathrm{Cov}$ & $\mathrm{Var}\,Z$ & $\nu^\star_{\mathrm{Kelly}}$ & $p_{\mathrm{liq}}$, $h_0=0.10$ \\
  & ($\times10^{-3}$) & \multicolumn{3}{c}{per year} & & \\
 \midrule
-\multicolumn{7}{l}{\emph{Headline, 4h}} \\
-\quad Sample & - & $0.139$ & $0.158$ & $0.069$ & $-0.022$ & - \\
-\quad Paper (moment-matched) & $8.49$ & $0.139$ & $0.157$ & $0.071$ & $-0.018$ & $0.143$ \\
-\quad ECF only, independent & $2.02$ & $0.081$ & $0.073$ & $0.112$ & $+0.008$ & $0.246$ \\
-\quad ECF only, common jumps & $1.93$ & $0.097$ & $0.087$ & $0.109$ & $+0.010$ & $0.238$ \\
-\quad Paper with common jumps & $6.68$ & $0.139$ & $0.156$ & $0.076$ & $-0.016$ & $0.149$ \\
+\multicolumn{7}{l}{\emph{Full history, 4h (headline)}} \\
+\quad Sample & - & $0.193$ & $0.199$ & $0.141$ & $-0.006$ & - \\
+\quad Paper (moment-matched) & $13.04$ & $0.194$ & $0.195$ & $0.152$ & $-0.0005$ & $0.316$ \\
+\quad ECF only, independent & $1.96$ & $0.138$ & $0.066$ & $0.247$ & $+0.073$ & $0.425$ \\
+\quad ECF only, common jumps & $1.98$ & $0.142$ & $0.099$ & $0.186$ & $+0.043$ & $0.361$ \\
+\quad Paper with common jumps & $7.96$ & $0.195$ & $0.195$ & $0.153$ & $+0.0002$ & $0.305$ \\
 \multicolumn{7}{l}{\emph{Full history, daily}} \\
 \quad Sample & - & $0.194$ & $0.216$ & $0.128$ & $-0.023$ & - \\
 \quad Paper (moment-matched) & $8.12$ & $0.194$ & $0.214$ & $0.133$ & $-0.019$ & $0.259$ \\
@@ -141,6 +141,12 @@ it, as the paper's estimator does.
 \quad ECF only, independent & $1.89$ & $0.128$ & $0.083$ & $0.235$ & $+0.046$ & $0.410$ \\
 \quad ECF only, common jumps & $1.88$ & $0.134$ & $0.089$ & $0.228$ & $+0.045$ & $0.404$ \\
 \quad Paper with common jumps & $7.19$ & $0.201$ & $0.218$ & $0.165$ & $-0.017$ & $0.319$ \\
+\multicolumn{7}{l}{\emph{Recent window, 4h, 2026-03 to 08}} \\
+\quad Sample & - & $0.139$ & $0.158$ & $0.069$ & $-0.022$ & - \\
+\quad Paper (moment-matched) & $8.49$ & $0.139$ & $0.157$ & $0.071$ & $-0.018$ & $0.143$ \\
+\quad ECF only, independent & $2.02$ & $0.081$ & $0.073$ & $0.112$ & $+0.008$ & $0.246$ \\
+\quad ECF only, common jumps & $1.93$ & $0.097$ & $0.087$ & $0.109$ & $+0.010$ & $0.238$ \\
+\quad Paper with common jumps & $6.68$ & $0.139$ & $0.156$ & $0.076$ & $-0.016$ & $0.149$ \\
 \bottomrule
 \end{tabular}
 \caption{The moment penalty and common jumps, WBTC/WETH. ``ECF distance'' is the weighted
@@ -155,22 +161,25 @@ the shape parameters differ across rows. Scripts \texttt{common\_jumps\_calibrat
 
 \paragraph{Results.} Table~\ref{tab:common} separates the two effects.
 \emph{(i)} Without the moment penalty the ECF fit misses the second moments. It understates both
-legs' variances and, by much more, their covariance ($0.073$ against $0.158$ in the headline window,
-$0.106$ against $0.216$ over the full history), so it overstates the spread variance by $60$-$80\%$
-and turns the Kelly break-even, collateral variance minus covariance plus jump terms, positive
-($+0.008$ to $+0.049$) where the realised one is $-0.022$ to $-0.025$. The estimator matches the
+legs' variances and, by much more, their covariance ($0.066$ against $0.199$ in the four-hourly full
+history, $0.106$ against $0.216$ in the daily one, $0.073$ against $0.158$ in the recent window), so it
+overstates the spread variance by $55$-$80\%$ and turns the Kelly break-even, collateral variance minus
+covariance plus jump terms, positive ($+0.008$ to $+0.073$) where the realised one is $-0.006$ to
+$-0.025$. The estimator matches the
 characteristic function over the grid of Appendix~\ref{sec:calibration} and is anchored on the
 tails; it fits the body of the joint law and not its second moments.
-\emph{(ii)} Common jumps alone do not repair this: fitted without the penalty they lower the ECF
-distance by $0.5$-$5\%$, raise the covariance only slightly and leave the break-even positive
-($+0.036$ instead of $+0.049$ over the full history). The misfit is a property of the estimator, not
+\emph{(ii)} Common jumps alone do not repair this: fitted without the penalty they change the ECF
+distance by $-5\%$ to $+1\%$, raise the covariance only partly and leave the break-even positive
+($+0.036$ instead of $+0.049$ in the daily full history, $+0.043$ instead of $+0.073$ in the
+four-hourly one). The misfit is a property of the estimator, not
 of the independent-jump restriction.
-\emph{(iii)} With the penalty the break-even is $-0.016$ to $-0.019$ in every calibration, with or
-without common jumps. That agreement is largely by construction: the penalty matches the variance and
+\emph{(iii)} With the penalty the break-even is $-0.016$ to $-0.019$ in the daily, 2024 and
+recent-window calibrations, with or without common jumps, and within $0.001$ of zero in the
+four-hourly full history ($-0.0005$, and $+0.0002$ with common jumps: the only change of sign). That agreement is largely by construction: the penalty matches the variance and
 covariance, so the remaining gap of $0.003$-$0.008$ is mostly the jump terms. What common jumps buy
 is consistency between the matched moments and the shape of the law: they lower the ECF distance of
-the moment-matched fit by $20$-$37\%$, at the cost of six parameters, with most jump activity
-becoming common ($\lambda_c=75$-$255$ per year, mean common sizes $1.0$-$3.1\%$). We treat them as
+the moment-matched fit by $20$-$39\%$, at the cost of six parameters, with most jump activity
+becoming common ($\lambda_c=75$-$294$ per year, mean common sizes $1.0$-$3.1\%$). We treat them as
 a robustness check. The test that is not by construction is the out-of-sample one below.
 
 \begin{table}[ht]
@@ -179,17 +188,25 @@ a robustness check. The test that is not by construction is the out-of-sample on
 \toprule
 Calibration & Fit & model $\bar\sigma_Z$ & $\alpha=0.5$ & $\alpha=1$ & Kelly & $\alpha=2$ \\
 \midrule
-Headline, 4h & ECF only & $0.335$ & $+0.004$ & $+0.008$ & $+0.008$ & $+0.016$ \\
- & Paper & $0.267$ & $-0.009$ & $-0.018$ & $-0.018$ & $-0.037$ \\
- & MM, common & $0.276$ & $-0.008$ & $-0.017$ & $-0.016$ & $-0.033$ \\
+Full history, 4h & ECF only & $0.496$ & $+0.0387$ & $+0.0780$ & $+0.0726$ & $+0.1585$ \\
+ & Paper & $0.390$ & $-0.0007$ & $-0.0014$ & $-0.0005$ & $-0.0029$ \\
+ & MM, common & $0.391$ & $-0.0001$ & $-0.0003$ & $+0.0002$ & $-0.0005$ \\
 Full history, daily & ECF only & $0.478$ & $+0.027$ & $+0.054$ & $+0.049$ & $+0.110$ \\
  & Paper & $0.364$ & $-0.011$ & $-0.022$ & $-0.019$ & $-0.045$ \\
  & MM, common & $0.370$ & $-0.009$ & $-0.019$ & $-0.018$ & $-0.038$ \\
 2024 onward, 4h & ECF only & $0.485$ & $+0.024$ & $+0.049$ & $+0.046$ & $+0.099$ \\
  & Paper & $0.405$ & $-0.010$ & $-0.019$ & $-0.018$ & $-0.039$ \\
  & MM, common & $0.406$ & $-0.009$ & $-0.018$ & $-0.017$ & $-0.036$ \\
+Recent window, 4h & ECF only & $0.335$ & $+0.004$ & $+0.008$ & $+0.008$ & $+0.016$ \\
+ & Paper & $0.267$ & $-0.009$ & $-0.018$ & $-0.018$ & $-0.037$ \\
+ & MM, common & $0.276$ & $-0.008$ & $-0.017$ & $-0.016$ & $-0.033$ \\
 \midrule
-\multicolumn{7}{l}{Liquidation-budget buffers $H_0$ ($L_0$), headline window, sample drift} \\
+\multicolumn{7}{l}{Liquidation-budget buffers $H_0$ ($L_0$), full history (4h), sample drift} \\
+ & & $\bar p=0.01$ & $\bar p=0.05$ & $\bar p=0.10$ & $\bar p=0.20$ & \\
+ & ECF only & $1.418$ ($2.22$) & $1.299$ ($2.50$) & $1.242$ ($2.69$) & $1.181$ ($2.94$) & \\
+ & Paper & $1.341$ ($2.39$) & $1.240$ ($2.70$) & $1.193$ ($2.89$) & $1.142$ ($3.16$) & \\
+ & MM, common & $1.318$ ($2.45$) & $1.226$ ($2.75$) & $1.183$ ($2.93$) & $1.136$ ($3.19$) & \\
+\multicolumn{7}{l}{Liquidation-budget buffers $H_0$ ($L_0$), recent window, sample drift} \\
  & & $\bar p=0.01$ & $\bar p=0.05$ & $\bar p=0.10$ & $\bar p=0.20$ & \\
  & ECF only & $1.281$ ($2.56$) & $1.199$ ($2.86$) & $1.160$ ($3.05$) & $1.118$ ($3.31$) & \\
  & Paper & $1.198$ ($2.86$) & $1.146$ ($3.13$) & $1.120$ ($3.30$) & $1.091$ ($3.51$) & \\
@@ -205,10 +222,10 @@ of Table~\ref{tab:rules}. Script \texttt{common\_jumps\_tables.py}.}
 
 \paragraph{Decisions.} Table~\ref{tab:common-decisions} shows how the sizing results of
 Section~\ref{sec:sizing} would move without the penalty. Every break-even would turn positive, by
-$1.3$ to $15\%$ per year, so that no objective would lever without a relative-drift view, and the
+$0.4$ to $16\%$ per year, so that no objective would lever without a relative-drift view, and the
 liquidation-budget rule would allow less leverage, because the spread variance is overstated: at a
-$5\%$ budget, $L_0=2.86$ instead of $3.13$. Common jumps move the paper's numbers by at most $0.004$
-in the break-evens and $0.02$ in the budget leverage.
+$5\%$ budget, $L_0=2.50$ instead of $2.70$ (recent window: $2.86$ instead of $3.13$). Common jumps
+move the paper's numbers by at most $0.007$ in the break-evens and $0.06$ in the budget leverage.
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4.5pt}
@@ -323,10 +340,10 @@ two-state Markov chain, calibrated by thresholding utilization at $U_{\mathrm{op
 switches, so this is Proposition~\ref{prop:carry} state by state, and the barrier system grows to
 $6\times6$ (Appendix~\ref{app:regime}).
 
-For WETH debt the stressed fraction is $19.9\%$ ($q_1=16.3$, $q_2=65.5$ per year; $c_1=-2.1\%$,
-$c_2=-4.0\%$). Mean carry
-($c=-2.5\%$) lowers survival by $0.58$ points near the barrier (Table~\ref{tab:regime}); the opening
-regime adds at most $0.09$ point. Stressed spells of a few days wash out over a month, so the regime channel is
+Over the full history, for WETH debt the stressed fraction is $8.7\%$ ($q_1=42.2$, $q_2=444.5$ per
+year; $c_1=-2.7\%$, $c_2=-3.6\%$). Mean carry ($c=-2.8\%$) lowers survival by $0.57$ points near the
+barrier (Table~\ref{tab:regime}); the opening regime adds at most $0.01$ point (on the recent window,
+with a $19.9\%$ stressed fraction, $0.09$ point). Stressed spells of about a day wash out over a month, so the regime channel is
 inert at a monthly horizon.
 
 \begin{table}[ht]
@@ -335,8 +352,8 @@ inert at a monthly horizon.
 \toprule
 $h_0$ & price-only & det.\ mean carry & open normal & open stressed \\
 \midrule
-$0.10$ & $0.8625$ & $0.8567$ & $0.8568$ & $0.8560$ \\
-$0.25$ & $0.9996$ & $0.9996$ & $0.9996$ & $0.9996$ \\
+$0.10$ & $0.6896$ & $0.6839$ & $0.6839$ & $0.6838$ \\
+$0.25$ & $0.9757$ & $0.9747$ & $0.9747$ & $0.9747$ \\
 \bottomrule
 \end{tabular}
 \caption{Survival at the calibrated regime parameters, benchmark dynamics with price-only drifts,
@@ -365,10 +382,10 @@ by $b'/b$, so it is the overlay above with $\log(1-d)$ replaced by $\log(b'/b)$.
 \cmidrule(lr){3-7}
 $H_0$ & $L_0$ & $0.73$ & $0.75$ & $0.78$ & $0.80$ & $0.83$ \\
 \midrule
-$1.069$ & $3.70$ & $1.000$ & $0.669$ & $0.321$ & $0.178$ & $0.064$ \\
-$1.100$ & $3.44$ & $0.647$ & $0.396$ & $0.162$ & $0.080$ & $0.024$ \\
-$1.160$ & $3.05$ & $0.224$ & $0.112$ & $0.033$ & $0.013$ & $0.003$ \\
-$1.200$ & $2.86$ & $0.092$ & $0.040$ & $0.009$ & $0.003$ & $0.001$ \\
+$1.069$ & $3.70$ & $1.000$ & $0.735$ & $0.482$ & $0.353$ & $0.212$ \\
+$1.100$ & $3.44$ & $0.720$ & $0.541$ & $0.336$ & $0.238$ & $0.136$ \\
+$1.160$ & $3.05$ & $0.398$ & $0.279$ & $0.157$ & $0.104$ & $0.054$ \\
+$1.200$ & $2.86$ & $0.254$ & $0.170$ & $0.090$ & $0.057$ & $0.028$ \\
 \bottomrule
 \end{tabular}
 \caption{One-month liquidation probability of a book opened at $b=0.78$ when the threshold changes to
@@ -377,8 +394,8 @@ $b'$ at the start of the month (benchmark parameters). Scripts \texttt{threshold
 \label{tab:threshold}
 \end{table}
 
-At $H_0=1.16$ a three-point cut more than triples the one-month liquidation probability, from
-$0.033$ to $0.112$ (Table~\ref{tab:threshold}). The realised backtest of Section~\ref{sec:realised} includes the changes
+At $H_0=1.16$ a three-point cut nearly doubles the one-month liquidation probability, from
+$0.157$ to $0.279$ (Table~\ref{tab:threshold}). The realised backtest of Section~\ref{sec:realised} includes the changes
 that occurred; a random threshold is left for future work.
 
 \subsection{The \texorpdfstring{$6\times6$}{6x6} regime resolvent}\label{app:regime}

@@ -1,0 +1,5 @@
+Semi-analytic evaluation map for leveraged DeFi long-short positions under Kou jumps
+A change of numeraire reduces killed payoff moments to one 3x3 Laplace system
+Exact recovery under jump overshoot and a closed-form probability of bad debt
+Matches bridge-corrected Monte Carlo at 100 to 1000 times less run time
+Sizing reduces to a break-even drift that WBTC/WETH data cannot sign reliably
