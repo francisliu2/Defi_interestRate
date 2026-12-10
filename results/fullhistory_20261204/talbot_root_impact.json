@@ -1,0 +1,160 @@
+{
+ "recent_window|k=0|h0=0.07": {
+  "talbot": 0.7039862061479181,
+  "talbot_nodes": 32,
+  "talbot_fail": 1,
+  "talbot_fail_Re_q": [
+   -4746.292274453174
+  ],
+  "zeroed": 0.7039862061479181,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 1.0240505320463448e-175
+ },
+ "recent_window|k=0|h0=0.25": {
+  "talbot": 0.9995663066926032,
+  "talbot_nodes": 32,
+  "talbot_fail": 1,
+  "talbot_fail_Re_q": [
+   -4746.292274453174
+  ],
+  "zeroed": 0.9995663066926032,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 1.6502710836000374e-174
+ },
+ "recent_window|k=1|h0=0.07": {
+  "talbot": 0.7562206163033105,
+  "talbot_nodes": 32,
+  "talbot_fail": 1,
+  "talbot_fail_Re_q": [
+   -4746.292274453174
+  ],
+  "zeroed": 0.7562206163033105,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 2.636898908691746e-176
+ },
+ "recent_window|k=1|h0=0.25": {
+  "talbot": 0.9868329738803706,
+  "talbot_nodes": 32,
+  "talbot_fail": 1,
+  "talbot_fail_Re_q": [
+   -4746.292274453174
+  ],
+  "zeroed": 0.9868329738803706,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 5.837935735843458e-175
+ },
+ "recent_window|k=2|h0=0.07": {
+  "talbot": 0.833099431062483,
+  "talbot_nodes": 32,
+  "talbot_fail": 2,
+  "talbot_fail_Re_q": [
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 0.833099431062483,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 2.1460149184091512e-87
+ },
+ "recent_window|k=2|h0=0.25": {
+  "talbot": 0.9943154300537277,
+  "talbot_nodes": 32,
+  "talbot_fail": 2,
+  "talbot_fail_Re_q": [
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 0.9943154300537277,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 6.612738594758903e-87
+ },
+ "full_history|k=0|h0=0.07": {
+  "talbot": 0.5390010107279826,
+  "talbot_nodes": 32,
+  "talbot_fail": 5,
+  "talbot_fail_Re_q": [
+   -761.7248369970728,
+   -1019.3535195309523,
+   -1441.6168727453803,
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 0.5390010107279826,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 3.1073213739752763e-31
+ },
+ "full_history|k=0|h0=0.25": {
+  "talbot": 0.9747201332943214,
+  "talbot_nodes": 32,
+  "talbot_fail": 5,
+  "talbot_fail_Re_q": [
+   -761.7248369970728,
+   -1019.3535195309523,
+   -1441.6168727453803,
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 0.9747201332943214,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 3.1324964754627573e-31
+ },
+ "full_history|k=1|h0=0.07": {
+  "talbot": 0.6821145558354416,
+  "talbot_nodes": 32,
+  "talbot_fail": 5,
+  "talbot_fail_Re_q": [
+   -761.7248369970728,
+   -1019.3535195309523,
+   -1441.6168727453803,
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 0.6821145558354416,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 9.213414405655996e-32
+ },
+ "full_history|k=1|h0=0.25": {
+  "talbot": 1.0424199723082763,
+  "talbot_nodes": 32,
+  "talbot_fail": 5,
+  "talbot_fail_Re_q": [
+   -761.7248369970728,
+   -1019.3535195309523,
+   -1441.6168727453803,
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 1.0424199723082763,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 1.5981467613164358e-31
+ },
+ "full_history|k=2|h0=0.07": {
+  "talbot": 0.8955493077853611,
+  "talbot_nodes": 32,
+  "talbot_fail": 5,
+  "talbot_fail_Re_q": [
+   -761.7248369970728,
+   -1019.3535195309523,
+   -1441.6168727453803,
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 0.8955493077853611,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 2.6953603976528e-32
+ },
+ "full_history|k=2|h0=0.25": {
+  "talbot": 1.1594034706918634,
+  "talbot_nodes": 32,
+  "talbot_fail": 5,
+  "talbot_fail_Re_q": [
+   -761.7248369970728,
+   -1019.3535195309523,
+   -1441.6168727453803,
+   -2274.314805441271,
+   -4746.292274453174
+  ],
+  "zeroed": 1.1594034706918634,
+  "abs_diff": 0.0,
+  "max_abs_weighted_term_at_failing_nodes": 8.050726059579737e-32
+ }
+}
