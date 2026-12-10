@@ -49,10 +49,13 @@
 \newcommand{\hf}{H}
 \newcommand{\diff}{\mathrm{d}}
 \usepackage{appendixnumberbeamer}
+\newcommand{\FH}{../results/fullhistory_20261204/figures/}
+\ifdefined\shownotes\setbeameroption{show notes on second screen=right}\fi
 
 % CFE-CMStatistics 2026 talk cut (session CO044, Mon 14 Dec 2026, ~20 min + discussion).
-% 16 main frames + backup. Cut from optimal_long_short_merged_slides.tex (left unchanged).
-% Every number below is taken from that deck or from optimal_long_short_merged.tex.
+% 17 main frames + backup. Refreshed 11 Dec 2026 to the full-history headline: every number is taken from
+% A3_ecosta_main.tex (commit 36865f0) and results/fullhistory_20261204/. Speaker notes: one \note per
+% frame; notes PDF: pdflatex -jobname=cfe2026_talk_notes '\def\shownotes{}\input{cfe2026_talk_slides}'.
 
 \title[Leveraged DeFi long--short positions]{Evaluating Leveraged DeFi Long--Short Positions under Jump Risk}
 \author[Liu, Ginavar, Pele, H\"ardle]{Francis Liu$^{a}$\qquad \underline{Andrei-Theodor Ginavar}$^{b,c,*}$\qquad Daniel Traian Pele$^{b}$\qquad Wolfgang Karl H\"ardle}
@@ -103,14 +106,17 @@
       \text{lever}\iff \nu=\mu_1-\mu_2>\nu^\star,\qquad
       \nu^\star_{\mathrm{Kelly}}=\sigma_1^2-\rho\sigma_1\sigma_2+\lambda_1\big[M_1(1)+M_1(-1)-2\big]
     \]
-    \item For WBTC/WETH, $\nu^\star$ is a few \%/yr, \alert{changes sign from year to year}, against a drift
-      s.e.\ of about $0.2$
-    \item[$\Rightarrow$] \alert{The data cannot tell an investor whether to lever}
-    \item Ex post: a replay of $37$ Aave pairs, 2023--2026: $1.25\times$ beat unlevered in $4$ of $37$,
-      never significantly
+    \item WBTC/WETH, full Aave v3 history 2023--26: $\nu^\star\approx0$ in the fitted model ($-0.05\%$/yr),
+      $-2.3\%$/yr model-free, \alert{sign changes from year to year}; drift s.e.\ $\approx0.2$
+    \item[$\Rightarrow$] \alert{The data cannot tell an investor whether to lever}, and the full history makes
+      this \emph{stronger}: the threshold itself is now indistinguishable from zero
+    \item Ex post: a replay of $37$ Aave pairs: $1.25\times$ beat unlevered in $4$ of $37$, never significantly
     \item What the data cannot give, the model can: a semi-analytic map (one $3\times3$ system) for survival,
       moments, exact recovery under overshoot, and bad debt, two to three orders of magnitude faster than Monte Carlo
   \end{enumerate}
+  \note{Say the punchline first: everything reduces to one threshold drift, and the data cannot tell us which
+  side of it we are on. With the full 2023--2026 history the model's threshold is essentially zero, so the
+  message is stronger than before. Then promise the map: what the model gives that the data cannot.}
 \end{frame}
 
 % ============================================================ 3
@@ -128,15 +134,382 @@
   \begin{itemize}
     \item $h_0=0.148$, leverage $L_0=1.16/0.38=3.05\times$ (borrow $2.05$ per unit of equity)
     \item Liquidated if WBTC falls about $13.8\%$ against WETH
-    \item One-month $\liq=0.033$ under the fitted Kou model
+    \item One-month $\liq=0.157$ under the full-history Kou fit
   \end{itemize}
   \vspace{0.4em}
   \textbf{Trap:} the survival-conditional mean $\E[\Pi_T\mid\tau>T]$ \alert{rises} as the buffer thins:
   survivor selection rewards leverage. Use unconditional quantities with recovery.
+  \note{One number describes the book: the starting health factor. Liquidation happens when WBTC loses
+  about 14\% against WETH, not when either coin falls in dollars. Warn about the trap: averaging only over
+  survivors makes leverage look good.}
 \end{frame}
 
 % ============================================================ 4
-\begin{frame}{Where This Sits}
+\begin{frame}{Price Model: Bivariate Kou}
+  \small
+  \[
+    S_{i,t}=S_{i,0}e^{X_{i,t}},\qquad
+    dX_{i,t}=\mu_i^X\,dt+\sigma_i\,dB_{i,t}+d\Big(\sum_{n=1}^{N_{i,t}}J_i^{(n)}\Big),\qquad
+    d\langle B_1,B_2\rangle_t=\rho\,dt
+  \]
+  Double-exponential jumps (Kou~\cite{Kou2002}), intensity $\lambda_i$:
+  \[
+    f_i(j)=\frac{p_i}{\eta_{i,+}}e^{-j/\eta_{i,+}}\one_{\{j>0\}}
+    +\frac{1-p_i}{\eta_{i,-}}e^{j/\eta_{i,-}}\one_{\{j<0\}}
+  \]
+  \begin{itemize}
+    \item Fit: ECF $+$ second-moment penalty on $7{,}980$ four-hour WBTC/WETH returns (Aave v3, 2023-01 to 2026-10)
+    \item Many small jumps: $\approx280$--$410$/yr of $0.7$--$1.1\%$, $73\%$ of the spread variance
+    \item Jump \emph{direction} not identified: the fit puts $p_1,p_2$ on their bounds (WBTC only down, WETH only up)
+    \item \alert{Drift is not fitted}: its precision depends only on calendar length. Any stated view can be
+      substituted; the map is exact given its inputs
+  \end{itemize}
+  \note{Each coin is a random walk with jumps up or down, each jump size exponential. We fit the shape on
+  3.7 years of four-hour data, but say honestly that the data cannot tell up-jumps from down-jumps. The drift
+  is an input, not an estimate.}
+\end{frame}
+
+% ============================================================ 5
+\begin{frame}{From Two Assets to One Barrier}
+  \small
+  Factorise with $H_T=e^{h_0+Z_T}$:
+  \[
+    \Pi_T^k=\Big(\frac{n_2}{b}\Big)^kS_{2,0}^k\;\underbrace{e^{kX_{2,T}}}_{\text{WETH factor}}\;
+    \underbrace{(e^{h_0+Z_T}-b)^k\,\one_{\{\tau>T\}}}_{\text{killed ratio}}
+  \]
+  Absorb the WETH factor by an exponential tilt
+  $\left.\frac{d\Pbb^{(k)}}{d\Pbb}\right|_{\mathcal F_T}=\frac{e^{kX_{2,T}}}{\E[e^{kX_{2,T}}]}$:
+  \[
+    \E[\Pi_T^k]=\Big(\frac{n_2}{b}\Big)^kS_{2,0}^k\,\E[e^{kX_{2,T}}]\;
+    \E^{(k)}\!\left[(e^{h_0+Z_T}-b)^k\one_{\{\tau>T\}}\right]
+  \]
+  Under $\Pbb^{(k)}$, $Z$ is still L\'evy with exponent
+  \[
+    \psi_Z^{(k)}(s)=\mu_Z^{(k)}s+\tfrac12\sigma_Z^2s^2+\lambda_1\big(M_1(s)-1\big)+\lambda_2\big(M_2(k-s)-M_2(k)\big)
+  \]
+  \alert{A bivariate moment becomes a 1-D killed expectation of the log price ratio}
+  \note{The trick: measure everything in units of WETH. Then only the ratio of the two prices matters, and a
+  two-dimensional problem becomes one-dimensional. The tilt is just a reweighting of probabilities.}
+\end{frame}
+
+% ============================================================ 6
+\begin{frame}{Laplace Transform: a $3\times3$ System}
+  \small
+  $U(t,z)=\E^{(k)}_z[g_k(Z_t)\one_{\{\tau>t\}}]$ solves $\partial_tU=\mathcal L^{(k)}U$, $U=0$ below $-h_0$.
+  Laplace in time:
+  \[
+    (q-\mathcal L^{(k)})\,\widehat U(q,z)=g_k(z;h_0),\qquad z>-h_0
+  \]
+  \begin{itemize}
+    \item Exponentials are eigenfunctions: $\mathcal L^{(k)}e^{\gamma z}=\psi^{(k)}_Z(\gamma)e^{\gamma z}$
+    \item $\psi^{(k)}_Z(\gamma)=q$ has three roots that decay towards the barrier
+    \item Three conditions: killing at the barrier $+$ one row per downward jump phase
+      (WBTC down-jumps, WETH up-jumps)
+  \end{itemize}
+  \[
+    \underbrace{\mathbf M_{\mathrm{bar}}^{(k)}(q)}_{3\times3}\,\mathbf B^{(k)}=-\mathbf b^{(k)}
+    \quad\xrightarrow{\ \text{Talbot}\ }\quad \E[\Pi_T^k],\ \surv
+  \]
+  \vspace{-0.2em}
+  Sanity check (no jumps, no drift): reflection principle $\liq=2\big(1-\Phi(h_0/\sigma\sqrt T)\big)$
+  \hfill details: backup~\ref{bk:resolvent}, \ref{bk:talbot}
+  \note{Transform time away; then the problem is a small linear system, three equations, at each point of
+  the inversion contour. Talbot's method turns it back into a one-month answer. If asked about root
+  failures on the contour: backup slide; they sit where the weight is below e to the minus 63.}
+\end{frame}
+
+% ============================================================ 7
+\begin{frame}{Recovery, Overshoot and Bad Debt}
+  \small
+  Liquidator repays debt, seizes collateral worth $(1+\ell)\times$ repayment:
+  $R_\tau = V_{2,\tau}\big(e^{h_\tau}/b-(1+\ell)\big)$, $h_\tau\le0$
+  \begin{itemize}
+    \item A jump can \alert{overshoot} the barrier: creeping atom $+$ two exponential phases
+    \item Bivariate tilts of the \emph{same} system give the joint law of both legs at liquidation
+    \item Closed-form bad-debt probability at $H_0=1.16$: $10^{-9}$ (headline), $4\times10^{-5}$ (daily fit)
+  \end{itemize}
+  \vspace{-0.3em}
+  \begin{center}
+    \includegraphics[width=0.80\linewidth]{\FH fig_slide_recovery.pdf}
+  \end{center}
+  \vspace{-0.5em}
+  {\footnotesize At $H_0=1.16$: $\E[W_T]$ $0.953\to1.039$ with recovery; overshoot correction $-4\%$;
+  below $-100\%$ only for $20\times$ jumps (bad debt) \hfill backup~\ref{bk:overshoot}, \ref{bk:s20}}
+  \note{When you are liquidated you do not lose everything: you keep what is left after the liquidator's
+  bonus. A jump can push you past the line, which costs a little more; here about 4\%. Only if jumps were
+  twenty times larger would the average leftover turn negative, which is bad debt.}
+\end{frame}
+
+% ============================================================ 8
+\begin{frame}{Validation Against Monte Carlo}
+  \scriptsize
+  \begin{columns}[T]
+    \begin{column}{0.50\linewidth}
+      \begin{tabular}{cccc}
+      \toprule
+      $h_0$ & $H_0$ & $\surv^{\mathrm{Lap}}$ & $\surv^{\mathrm{MC}}$ \\
+      \midrule
+      $0.07$ & $1.07$ & $0.5390$ & $0.5515$ \\
+      $0.10$ & $1.11$ & $0.6840$ & $0.6936$ \\
+      $0.25$ & $1.28$ & $0.9747$ & $0.9756$ \\
+      $0.50$ & $1.65$ & $1.0000$ & $1.0000$ \\
+      \bottomrule
+      \end{tabular}
+      \vspace{0.6em}
+
+      \textbf{Survival at $h_0=0.07$} (Laplace $0.5390$)
+      \vspace{0.2em}
+
+      \begin{tabular}{rcc}
+      \toprule
+      steps & bridge MC & naive bias \\
+      \midrule
+      $125$ & $0.5511$ & $+0.0216$ \\
+      $1{,}000$ & $0.5390$ & $+0.0076$ \\
+      $4{,}000$ & $0.5394$ & $+0.0040$ \\
+      exact$^\ast$ & $0.5385$ & --- \\
+      \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \small
+      \begin{itemize}
+        \item The gap near the barrier is \alert{Monte Carlo's bias}: grid checks miss crossings between steps
+        \item Bridge-corrected MC within $1$ s.e.\ from $1{,}000$ steps
+        \item Laplace $13$\,ms vs $\approx23$\,s: three orders of magnitude, no noise
+        \item Kelly $\E\log W_T$ agrees with bridge MC within $1.1$ s.e.
+      \end{itemize}
+      {\scriptsize $^\ast$grid-free, $2\times10^6$ paths, s.e.\ $0.00035$}
+    \end{column}
+  \end{columns}
+  \note{The formula and the simulation agree once the simulation is done carefully. A naive simulation
+  checks the barrier only at grid points and so misses liquidations; that is why it shows higher survival.
+  The formula is about a thousand times faster and has no noise.}
+\end{frame}
+
+% ============================================================ 9
+\begin{frame}{Decision Rules on the Map}
+  \small
+  Selected leverage as the drift view $\nu$ varies (everything else at the benchmark)
+  \begin{center}
+    \includegraphics[width=0.90\linewidth]{\FH fig_slide_rules.pdf}
+  \end{center}
+  \vspace{-0.4em}
+  \begin{itemize}
+    \item Liquidation budget ($\liq\le5\%$, $L_0=2.70$): nearly flat in $\nu$ ($2.52$--$2.85$ for $\nu\in[-0.5,0.6]$)
+    \item Mean--variance and Kelly: \alert{unlevered below the break-even} ($\approx0$), then step up with the view;
+      with no view (carry $-2.7\%$) every one stays unlevered
+  \end{itemize}
+  \note{Different investors use the same map differently. A risk desk with a liquidation budget barely cares
+  about the drift. An investor who maximises growth, or mean minus variance, cares only about the drift: below
+  the threshold, do not borrow at all.}
+\end{frame}
+
+% ============================================================ 10
+\begin{frame}{The Break-Even Drift}
+  \small
+  First unit of debt $x\to0$: $W_T=(1+x)e^{X_{1,T}}-xe^{X_{2,T}}$
+  \[
+    \frac{\diff\,\E\log W_T}{\diff x}\Big|_{0}=1-\E e^{X_{2,T}-X_{1,T}}
+    \ \Rightarrow\
+    \nu^\star_{\mathrm{Kelly}}=\underbrace{\sigma_1^2-\rho\sigma_1\sigma_2}_{\text{diffusion}<0}
+    +\underbrace{\lambda_1\big[M_1(1)+M_1(-1)-2\big]}_{\text{WBTC jumps}>0}
+  \]
+  \vspace{-0.4em}
+  \begin{columns}[T]
+    \begin{column}{0.46\linewidth}
+      \scriptsize
+      \begin{tabular}{lcc}
+      \toprule
+      Calibration & $\alpha=1$ & Kelly \\
+      \midrule
+      \textbf{Full history, 4h} & $-0.0014$ & $-0.0005$ \\
+      Full history, daily & $-0.022$ & $-0.019$ \\
+      2024--, 4h & $-0.019$ & $-0.018$ \\
+      Recent window (140 d) & $-0.018$ & $-0.018$ \\
+      \bottomrule
+      \end{tabular}
+      \vspace{0.3em}
+
+      \begin{itemize}
+        \item Headline: jumps $+0.042$ cancel diffusion $-0.042$
+        \item \alert{Model-free} (daily): $-2.3\%$/yr (95\% CI $-4.1$ to $-0.6$)
+        \item By year: $+3.7$, $+0.3$, $-8.5$, $-4.8\%$: \alert{the sign changes}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.52\linewidth}
+      \includegraphics[width=\linewidth]{\FH fig_buffer_drift.pdf}
+    \end{column}
+  \end{columns}
+  \note{The threshold has a closed form: a diffusion part, negative because WBTC is the calmer coin, plus a
+  jump part. In the full-history fit the two cancel almost exactly, so the threshold is about zero. The
+  model-free estimate is minus 2.3\% a year, but its sign flips from year to year.}
+\end{frame}
+
+% ============================================================ 11
+\begin{frame}{Rebalanced Books: Same Break-Even}
+  \small
+  Reset to $h_0$ every $\Delta$, or hold constant leverage $L$:
+  \[
+    g'(1)=\nu-\nu^\star_{\mathrm{Kelly}}\qquad\text{(It\^o; WETH jumps cancel)}
+  \]
+  \vspace{-0.6em}
+  \begin{center}
+    \includegraphics[width=0.64\linewidth]{\FH fig_rebalancing.pdf}
+  \end{center}
+  \vspace{-0.6em}
+  \begin{itemize}
+    \item Rebalancing changes \alert{how much} leverage pays above $\nu^\star$, not \alert{whether}
+    \item Before costs; $10$\,bp costs add $0.1$--$0.5\%$/yr
+  \end{itemize}
+  \note{Rebalancing does not rescue the decision. Whether you hold a static book, reset it monthly or
+  rebalance continuously, the switch from no leverage to some leverage happens at the same threshold.}
+\end{frame}
+
+% ============================================================ 12
+\begin{frame}{Can the Data Tell?}
+  \small
+  \[
+    \operatorname{sd}(\widehat\mu)=\frac{\sigma}{\sqrt{\mathcal T}}\qquad\text{(calendar length only, not sampling frequency)}
+  \]
+  \begin{itemize}
+    \item Sample spread drift $\hat\nu=+0.10$; s.e.\ $0.19$ over $3.7$ years
+    \item Margin over the model-free break-even $+0.12$, s.e.\ $0.21$ $\Rightarrow$ $\approx40$ years of data to detect
+    \item Posterior $\Pbb(\nu>\nu^\star)=0.62$ (headline; $0.54$--$0.73$ across fits): \alert{little better than a coin}
+    \item Bayes--Kelly levers only to $1.2$--$1.4\times$
+  \end{itemize}
+  \vspace{0.6em}
+  \begin{center}
+    \alert{\large Optimal leverage hinges on an input the data cannot pin down}
+  \end{center}
+  \note{The uncertainty about the drift shrinks only with more years, not with more frequent data. With 3.7
+  years the error is about twice the effect; we would need about forty years to be sure. So the honest answer
+  is a coin flip, and a careful investor barely levers.}
+\end{frame}
+
+% ============================================================ 13
+\begin{frame}{What the Full History Changed}
+  \small
+  Headline calibration moved from the recent 140-day window (2026-03 to 08, calm) to 2023-01 -- 2026-10
+  \vspace{0.3em}
+  \begin{center}
+  \begin{tabular}{lcc}
+  \toprule
+   & recent window & \textbf{full history} \\
+  \midrule
+  Kelly break-even $\nu^\star$ (per year) & $-0.018$ & $\mathbf{-0.0005\approx0}$ \\
+  One-month $\liq$ at $H_0=1.16$ & $0.033$ & $0.157$ \\
+  Jump share of spread variance & $58\%$ & $73\%$ \\
+  Kelly leverage $L_0$ at the sample drift & $2.57$ & $1.69$ \\
+  $5\%$-budget leverage $L_0$ & $3.13$ & $2.70$ \\
+  Up-jump probabilities $p_1/p_2$ & $0.12/0.01$ & $0.001/0.999$ (bounds) \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Same sign, same message, \alert{weaker case for leverage}; the jump direction is \alert{not identified}
+      (a refit including the crash flips $p_2$ to $0.001$)
+  \end{itemize}
+  \note{We changed the calibration sample to the whole history because a calm 140-day window understates
+  risk. Liquidation risk at the example buffer is five times higher, the threshold drops to about zero, and
+  growth-optimal leverage falls. The jump direction is not something the data can tell us.}
+\end{frame}
+
+% ============================================================ 14
+\begin{frame}{Did Leverage Pay? Realised Replay of 37 Pairs}
+  \small
+  Hourly replay, Aave v3, 2023-01 to 2026-10: protocol liquidation rules, historical reserve parameters, \emph{no model}
+  \begin{center}
+    \includegraphics[width=0.74\linewidth]{fig_realised_backtest.pdf}
+  \end{center}
+  \vspace{-0.5em}
+  \begin{itemize}
+    \item $1.25\times$ beat unlevered in \alert{4 of 37} pairs, none significantly; pooled loss significant from $2\times$
+    \item One cycle only: absence of evidence for leverage, not evidence that it never pays
+    \hfill table: backup~\ref{bk:replay}
+  \end{itemize}
+  \note{Forget the model: replay every pair under Aave's own rules. A little leverage beat no leverage in only
+  4 of 37 pairs, and never significantly. This is one market cycle, so it is absence of evidence, not proof.}
+\end{frame}
+
+% ============================================================ 15
+\begin{frame}{The Estimator Must Match Second Moments}
+  \small
+  \begin{center}
+  \begin{tabular}{lcc}
+  \toprule
+  WBTC/WETH, daily, annualised & ECF fit without the penalty & Realised \\
+  \midrule
+  Correlation & $0.50$ & $0.81$ \\
+  Spread variance & $0.23$ & $0.14$ \\
+  Break-even $\nu^\star$ & $+0.049$ & $-0.023$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item An ECF fit on a bounded grid matches the body of the law, not its second moments
+    \item Spread variance overstated $\Rightarrow$ \alert{break-even sign flipped} ($+0.073$ on the 4h full history),
+      $\liq$ over-predicted $1.3$--$1.6\times$ out of sample
+    \item Our estimator penalises misfit of $\mathrm{Var}X_1,\mathrm{Var}X_2,\mathrm{Cov}$
+      $\Rightarrow$ $\nu^\star=-0.019$ (daily), $-0.0005$ (4h)
+    \item Same daily moments from Chainlink feeds (Aave's oracle): $\hat\nu^\star=-0.027$
+  \end{itemize}
+  \note{A methodological warning: a standard characteristic-function fit can match the shape of returns yet
+  get variance and correlation wrong, and that flips the sign of the threshold. Forcing the fit to match the
+  variances and the covariance fixes it.}
+\end{frame}
+
+% ============================================================ 16
+\begin{frame}{Crash Test, 13 Oct -- 3 Dec 2026: Out of Sample}
+  \small
+  Parameters and sizing frozen on 13 Oct; hourly Aave oracle prices the fit never saw ($51$ days)
+  \vspace{-0.2em}
+  \begin{center}
+    \includegraphics[width=0.88\linewidth]{\FH fig_crash_oos.pdf}
+  \end{center}
+  \vspace{-0.6em}
+  \begin{itemize}
+    \item \alert{Legs wrong}: WBTC $-45\%$, WETH $-47\%$ (log); model $\Pbb\le0.001$ and $0.011$;
+      $5$ large 4h WBTC moves vs $1.1$ expected
+    \item \alert{Spread right}: $+1.2\%$, trough $-0.5\%$ (model $\Pbb=0.46$): no book liquidated, min.\ $H=1.14$
+    \item Every book lost $\approx39\%$ in USD: the short leg protects the health factor, not dollar wealth
+    \item One $51$-day episode: a \alert{stress test}, not a validation
+  \end{itemize}
+  \note{Right after our sample ended, both coins crashed by almost half. The model said that was nearly
+  impossible for each coin, so its tails for the legs were too thin. But the ratio, which is what triggers
+  liquidation, barely moved, and no book was liquidated. Dollar losses were large for everyone, levered or not.}
+\end{frame}
+
+% ============================================================ 17
+\begin{frame}{Take-Aways}
+  \begin{itemize}
+    \item A leveraged DeFi long--short book is \alert{one scalar first-passage problem} in $h_0$
+    \item Killed moments, survival, exact recovery, overshoot law, bad debt, $\E\log W$: one $3\times3$ system,
+      two to three orders of magnitude faster than simulation
+    \item Sizing hinges on one break-even drift: $\approx0$ in the full-history fit, $-2.3\%$/yr model-free,
+      \alert{sign changes by year}
+    \item Ex post, leverage rarely paid ($4/37$ pairs at $1.25\times$, none significant)
+    \item The output is \alert{the map}, not a leverage number: it evaluates a buffer under a stated drift view or
+      stress scenario
+    \item Crash of late 2026: spread right, legs' tails wrong; bad debt is a scenario quantity, not a forecast
+  \end{itemize}
+  \vfill
+  \begin{center}
+    \large Thank you
+  \end{center}
+  \note{Three things to remember: one scalar problem, one threshold the data cannot sign, and the map as the
+  product. Close with the crash: the model measured liquidation risk correctly, but not dollar risk.}
+\end{frame}
+
+% ============================================================ BACKUP
+\appendix
+
+\begin{frame}
+  \begin{center}\Large Backup\end{center}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Backup: Where This Sits}
   \small
   \[
     \text{DeFi liquidation}\quad+\quad\text{first-passage methods for jump diffusions}
@@ -159,284 +532,41 @@
   Monte Carlo is biased by discrete monitoring; a 2-D PIDE is slow
 \end{frame}
 
-% ============================================================ 5
-\begin{frame}{Price Model: Bivariate Kou}
+% ------------------------------------------------------------
+\begin{frame}{Backup: Talbot Contour and Root Classification}\label{bk:talbot}
   \small
-  \[
-    S_{i,t}=S_{i,0}e^{X_{i,t}},\qquad
-    dX_{i,t}=\mu_i^X\,dt+\sigma_i\,dB_{i,t}+d\Big(\sum_{n=1}^{N_{i,t}}J_i^{(n)}\Big),\qquad
-    d\langle B_1,B_2\rangle_t=\rho\,dt
-  \]
-  Double-exponential jumps (Kou~\cite{Kou2002}), intensity $\lambda_i$:
-  \[
-    f_i(j)=\frac{p_i}{\eta_{i,+}}e^{-j/\eta_{i,+}}\one_{\{j>0\}}
-    +\frac{1-p_i}{\eta_{i,-}}e^{j/\eta_{i,-}}\one_{\{j<0\}}
-  \]
   \begin{itemize}
-    \item Crypto gaps and flash crashes cross the barrier between checks
-    \item Fit: ECF $+$ second-moment penalty on $840$ four-hour WBTC/WETH returns (Aave v3, 2026-03 to 08)
-    \item Many small jumps: $\approx360$--$450$/yr of $0.4$--$1.1\%$
-    \item \alert{Drift is not fitted}: its precision depends only on calendar length. Any stated view can be
-      substituted; the map is exact given its inputs
+    \item Talbot evaluates the transform at $32$ complex $q$, some with large negative $\operatorname{Re}q$
+    \item There the six roots of $\psi_Z^{(k)}(\gamma)=q$ need not split $3+3$ by sign: the code ranks them by real part
+    \item The split fails at $5/32$ nodes (full history; $1$--$2$ for the recent window), all at $\operatorname{Re}q\le-762$
+    \item Talbot weight there: $e^{qT}<e^{-63}$; zeroing the transform at those nodes changes nothing (terms $<10^{-30}$)
+    \item Independent checks: $M=16$--$48$ agree to $10^{-8}$; exact jump-time simulation within $1.5$ s.e.
   \end{itemize}
+  \vspace{0.3em}
+  {\footnotesize The earlier draft said the split ``holds at every node''; that was wrong and is corrected.}
 \end{frame}
 
-% ============================================================ 6
-\begin{frame}{From Two Assets to One Barrier}
+% ------------------------------------------------------------
+\begin{frame}{Backup: Jumps $\times20$, Recovery Below Zero}\label{bk:s20}
   \small
-  Factorise with $H_T=e^{h_0+Z_T}$:
-  \[
-    \Pi_T^k=\Big(\frac{n_2}{b}\Big)^kS_{2,0}^k\;\underbrace{e^{kX_{2,T}}}_{\text{WETH factor}}\;
-    \underbrace{(e^{h_0+Z_T}-b)^k\,\one_{\{\tau>T\}}}_{\text{killed ratio}}
-  \]
-  Absorb the WETH factor by an exponential tilt
-  $\left.\frac{d\Pbb^{(k)}}{d\Pbb}\right|_{\mathcal F_T}=\frac{e^{kX_{2,T}}}{\E[e^{kX_{2,T}}]}$:
-  \[
-    \E[\Pi_T^k]=\Big(\frac{n_2}{b}\Big)^kS_{2,0}^k\,\E[e^{kX_{2,T}}]\;
-    \E^{(k)}\!\left[(e^{h_0+Z_T}-b)^k\one_{\{\tau>T\}}\right]
-  \]
-  Under $\Pbb^{(k)}$, $Z$ is still L\'evy with exponent
-  \[
-    \psi_Z^{(k)}(s)=\mu_Z^{(k)}s+\tfrac12\sigma_Z^2s^2+\lambda_1\big(M_1(s)-1\big)+\lambda_2\big(M_2(k-s)-M_2(k)\big)
-  \]
-  \alert{A bivariate moment becomes a 1-D killed expectation of the log price ratio}
-\end{frame}
-
-% ============================================================ 7
-\begin{frame}{Laplace Transform: a $3\times3$ System}
-  \small
-  $U(t,z)=\E^{(k)}_z[g_k(Z_t)\one_{\{\tau>t\}}]$ solves $\partial_tU=\mathcal L^{(k)}U$, $U=0$ below $-h_0$.
-  Laplace in time:
-  \[
-    (q-\mathcal L^{(k)})\,\widehat U(q,z)=g_k(z;h_0),\qquad z>-h_0
-  \]
-  \begin{itemize}
-    \item Exponentials are eigenfunctions: $\mathcal L^{(k)}e^{\gamma z}=\psi^{(k)}_Z(\gamma)e^{\gamma z}$
-    \item $\psi^{(k)}_Z(\gamma)=q$ has three roots that decay towards the barrier
-    \item Three conditions: killing at the barrier $+$ one row per downward jump phase
-      (WBTC down-jumps, WETH up-jumps)
-  \end{itemize}
-  \[
-    \underbrace{\mathbf M_{\mathrm{bar}}^{(k)}(q)}_{3\times3}\,\mathbf B^{(k)}=-\mathbf b^{(k)}
-    \quad\xrightarrow{\ \text{Talbot}\ }\quad \E[\Pi_T^k],\ \surv
-  \]
-  \vspace{-0.2em}
-  Sanity check (no jumps, no drift): reflection principle $\liq=2\big(1-\Phi(h_0/\sigma\sqrt T)\big)$
-  \hfill details: backup~\ref{bk:resolvent}
-\end{frame}
-
-% ============================================================ 8
-\begin{frame}{Recovery, Overshoot and Bad Debt}
-  \small
-  Liquidator repays debt, seizes collateral worth $(1+\ell)\times$ repayment:
-  $R_\tau = V_{2,\tau}\big(e^{h_\tau}/b-(1+\ell)\big)$, $h_\tau\le0$
-  \begin{itemize}
-    \item A jump can \alert{overshoot} the barrier: creeping atom $+$ two exponential phases
-    \item Bivariate tilts of the \emph{same} system give the joint law of both legs at liquidation
-    \item Closed-form bad-debt probability: $10^{-11}$ (headline), $4\times10^{-5}$ (full-history fit)
-  \end{itemize}
-  \vspace{-0.3em}
+  Table 3 of the paper scales the fitted jump sizes by $s$ at $H_0=1.16$ (Design A: intensity fixed)
   \begin{center}
-    \includegraphics[width=0.80\linewidth]{fig_slide_recovery.pdf}
-  \end{center}
-  \vspace{-0.5em}
-  {\footnotesize At $H_0=1.16$: $\E[W_T]$ $0.969\to0.987$ with recovery; overshoot correction $-0.5\%$
-  \hfill formula: backup~\ref{bk:overshoot}}
-\end{frame}
-
-% ============================================================ 9
-\begin{frame}{Validation Against Monte Carlo}
-  \scriptsize
-  \begin{columns}[T]
-    \begin{column}{0.50\linewidth}
-      \begin{tabular}{cccc}
-      \toprule
-      $h_0$ & $H_0$ & $\surv^{\mathrm{Lap}}$ & $\surv^{\mathrm{MC}}$ \\
-      \midrule
-      $0.07$ & $1.07$ & $0.7040$ & $0.7140$ \\
-      $0.10$ & $1.11$ & $0.8567$ & $0.8628$ \\
-      $0.25$ & $1.28$ & $0.9996$ & $0.9997$ \\
-      $0.50$ & $1.65$ & $1.0000$ & $1.0000$ \\
-      \bottomrule
-      \end{tabular}
-      \vspace{0.6em}
-
-      \textbf{Survival at $h_0=0.07$} (Laplace $0.7040$)
-      \vspace{0.2em}
-
-      \begin{tabular}{rcc}
-      \toprule
-      steps & bridge MC & naive bias \\
-      \midrule
-      $125$ & $0.7003$ & $+0.0101$ \\
-      $500$ & $0.7023$ & $+0.0077$ \\
-      $4{,}000$ & $0.7019$ & $+0.0025$ \\
-      exact$^\ast$ & $0.7036$ & --- \\
-      \bottomrule
-      \end{tabular}
-    \end{column}
-    \begin{column}{0.48\linewidth}
-      \small
-      \begin{itemize}
-        \item The gap near the barrier is \alert{Monte Carlo's bias}: grid checks miss crossings between steps
-        \item Bridge-corrected MC agrees within $2$ s.e.\ from $250$ steps
-        \item Laplace $50$\,ms vs $\approx37$\,s: nearly three orders of magnitude, no noise
-        \item Kelly $\E\log W_T$ agrees with bridge MC within $0.5$ s.e.
-      \end{itemize}
-      {\scriptsize $^\ast$grid-free, $2\times10^6$ paths}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ============================================================ 10
-\begin{frame}{Decision Rules on the Map}
-  \small
-  Selected leverage as the drift view $\nu$ varies (everything else at the benchmark)
-  \begin{center}
-    \includegraphics[width=0.90\linewidth]{fig_slide_rules.pdf}
-  \end{center}
-  \vspace{-0.4em}
-  \begin{itemize}
-    \item Liquidation budget ($\liq\le5\%$, $L_0=3.13$): driven by volatility and jumps, nearly flat in $\nu$
-    \item Mean--variance and Kelly: \alert{unlevered below the break-even}, then step up with the view
-  \end{itemize}
-\end{frame}
-
-% ============================================================ 11
-\begin{frame}{The Break-Even Drift}
-  \small
-  First unit of debt $x\to0$: $W_T=(1+x)e^{X_{1,T}}-xe^{X_{2,T}}$
-  \[
-    \frac{\diff\,\E\log W_T}{\diff x}\Big|_{0}=1-\E e^{X_{2,T}-X_{1,T}}
-    \ \Rightarrow\
-    \nu^\star_{\mathrm{Kelly}}=\underbrace{\sigma_1^2-\rho\sigma_1\sigma_2}_{\text{diffusion}<0}
-    +\underbrace{\lambda_1\big[M_1(1)+M_1(-1)-2\big]}_{\text{WBTC jumps}>0}
-  \]
-  \vspace{-0.4em}
-  \begin{columns}[T]
-    \begin{column}{0.44\linewidth}
-      \scriptsize
-      \begin{tabular}{lcc}
-      \toprule
-      Calibration & $\alpha=1$ & Kelly \\
-      \midrule
-      Headline & $-0.018$ & $-0.018$ \\
-      Full, daily & $-0.022$ & $-0.019$ \\
-      2024--, 4h & $-0.019$ & $-0.018$ \\
-      \bottomrule
-      \end{tabular}
-      \vspace{0.3em}
-
-      \begin{itemize}
-        \item Liquidation leaves it unchanged at the margin; independent of $T$
-        \item \alert{Model-free}: $-2.3\%$/yr (95\% CI $-4.1$ to $-0.6$)
-        \item By year: $+3.7$, $+0.3$, $-8.5$, $-4.8\%$: \alert{the sign changes}
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.54\linewidth}
-      \includegraphics[width=\linewidth]{fig_buffer_drift.pdf}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ============================================================ 12
-\begin{frame}{Rebalanced Books: Same Break-Even}
-  \small
-  Reset to $h_0$ every $\Delta$, or hold constant leverage $L$:
-  \[
-    g'(1)=\nu-\nu^\star_{\mathrm{Kelly}}\qquad\text{(It\^o; WETH jumps cancel)}
-  \]
-  \vspace{-0.6em}
-  \begin{center}
-    \includegraphics[width=0.64\linewidth]{fig_rebalancing.pdf}
-  \end{center}
-  \vspace{-0.6em}
-  \begin{itemize}
-    \item Rebalancing changes \alert{how much} leverage pays above $\nu^\star$, not \alert{whether}
-    \item Before costs; $10$\,bp costs add $0.1$--$0.5\%$/yr
-  \end{itemize}
-\end{frame}
-
-% ============================================================ 13
-\begin{frame}{Can the Data Tell?}
-  \small
-  \[
-    \operatorname{sd}(\widehat\mu)=\frac{\sigma}{\sqrt{\mathcal T}}\qquad\text{(calendar length only, not sampling frequency)}
-  \]
-  \begin{itemize}
-    \item Sample spread drift $\hat\nu=+0.10$; s.e.\ $0.19$ over $3.7$ years
-    \item Margin over the model-free break-even $+0.12$, s.e.\ $0.21$ $\Rightarrow$ $\approx40$ years of data to detect
-    \item Posterior $\Pbb(\nu>\nu^\star)=0.54$--$0.73$ under a carry-anchored prior: \alert{little better than a coin}
-    \item Bayes--Kelly levers only to $1.3$--$1.4\times$
-  \end{itemize}
-  \vspace{0.6em}
-  \begin{center}
-    \alert{\large Optimal leverage hinges on an input the data cannot pin down}
-  \end{center}
-\end{frame}
-
-% ============================================================ 14
-\begin{frame}{Did Leverage Pay? Realised Replay of 37 Pairs}
-  \small
-  Hourly replay, Aave v3, 2023-01 to 2026-10: protocol liquidation rules, historical reserve parameters, \emph{no model}
-  \begin{center}
-    \includegraphics[width=0.74\linewidth]{fig_realised_backtest.pdf}
-  \end{center}
-  \vspace{-0.5em}
-  \begin{itemize}
-    \item $1.25\times$ beat unlevered in \alert{4 of 37} pairs, none significantly; pooled loss significant from $2\times$
-    \item One cycle only: absence of evidence for leverage, not evidence that it never pays
-    \hfill table: backup~\ref{bk:replay}
-  \end{itemize}
-\end{frame}
-
-% ============================================================ 15
-\begin{frame}{The Estimator Must Match Second Moments}
-  \small
-  \begin{center}
-  \begin{tabular}{lcc}
+  \begin{tabular}{lcccc}
   \toprule
-  WBTC/WETH, annualised & ECF fit without the penalty & Realised, daily \\
+  $s$ & $1$ & $3$ & $10$ & $20$ \\
   \midrule
-  Correlation & $0.50$ & $0.81$ \\
-  Spread variance & $0.23$ & $0.14$ \\
-  Break-even $\nu^\star$ & $+0.049$ & $-0.023$ \\
+  $\liq$ & $0.16$ & $0.53$ & $0.77$ & $0.79$ \\
+  overshoot correction to $\E[R_\tau\one]$ & $-4\%$ & $-15\%$ & $-53\%$ & $-106\%$ \\
   \bottomrule
   \end{tabular}
   \end{center}
   \begin{itemize}
-    \item An ECF fit on a bounded grid matches the body of the law, not its second moments
-    \item Spread variance overstated by $60\%$ $\Rightarrow$ \alert{break-even sign flipped}, $\liq$ over-predicted
-      $1.3$--$1.6\times$ out of sample
-    \item Our estimator penalises misfit of $\mathrm{Var}X_1,\mathrm{Var}X_2,\mathrm{Cov}$ $\Rightarrow$ $\nu^\star=-0.019$
-    \item Same daily moments from Chainlink feeds (Aave's oracle): $\hat\nu^\star=-0.027$
+    \item $R_\tau$ is \alert{signed} residual equity; at $s=20$ jumps are $14$--$22\%$, one-directional, so the
+      overshoot often exceeds $u^\star=0.20$ and the exact mean is $-0.026$
+    \item Simulation recording the legs at liquidation: $-0.030\pm0.002$; bad debt on $27\%$ of paths
+    \item A non-recourse borrower receives $R_\tau^+$: that correction is capped at $-100\%$
+    \item Stress scenario only: far outside the fitted jumps
   \end{itemize}
-\end{frame}
-
-% ============================================================ 16
-\begin{frame}{Take-Aways}
-  \begin{itemize}
-    \item A leveraged DeFi long--short book is \alert{one scalar first-passage problem} in $h_0$
-    \item Killed moments, survival, exact recovery, overshoot law, bad debt, $\E\log W$: one $3\times3$ system,
-      two to three orders of magnitude faster than simulation
-    \item Sizing hinges on one break-even drift, estimable without a model, \alert{whose sign changes by year}
-    \item Ex post, leverage rarely paid ($4/37$ pairs at $1.25\times$, none significant)
-    \item The output is \alert{the map}, not a leverage number: it evaluates a buffer under a stated drift view or
-      stress scenario
-    \item Bad debt rests on jump-size tails identified only within a factor of $5$--$15$: a scenario quantity,
-      not a forecast
-  \end{itemize}
-  \vfill
-  \begin{center}
-    \large Thank you
-  \end{center}
-\end{frame}
-
-% ============================================================ BACKUP
-\appendix
-
-\begin{frame}
-  \begin{center}\Large Backup\end{center}
 \end{frame}
 
 % ------------------------------------------------------------
@@ -474,14 +604,14 @@
   \]
   \vspace{-0.6em}
   \begin{center}
-    \includegraphics[width=0.66\linewidth]{fig_slide_overshoot.pdf}
+    \includegraphics[width=0.56\linewidth]{\FH fig_slide_overshoot.pdf}
   \end{center}
   \vspace{-0.4em}
   \begin{itemize}
     \item Memorylessness: given a jump crosses, the excess is again exponential
-    \item Weights from three hitting moments ($f=e^{-ju}$, $j=0,1,2$; checked at $j=5,10$ to $10^{-10}$)
+    \item Weights from three hitting moments ($f=e^{-ju}$, $j=0,1,2$; checked at $j=5,10$ to $10^{-10}$, recent window)
     \item Bad debt iff $u>u^\star=-\log\big(b(1+\ell)\big)$: $\ \Pbb=P_1e^{-r_1u^\star}+P_2e^{-r_2u^\star}$
-    \item $b=0.78$, $\ell=0.05$: $u^\star=0.200$; $10^{-11}$ headline, $4\times10^{-5}$ full-history fit
+    \item $b=0.78$, $\ell=0.05$: $u^\star=0.200$; $10^{-9}$ headline, $4\times10^{-5}$ daily fit; jumps $\times20$: backup~\ref{bk:s20}
   \end{itemize}
 \end{frame}
 
@@ -563,20 +693,20 @@
   \begin{center}
   \begin{tabular}{lcccc}
   \toprule
-  BTC/ETH, 4h (Coinbase) & overshoot at $H_0=1.16$ & $P(\text{bad debt})$ & $L_0$ Kou & $L_0$ GBM$^\dagger$ \\
+  4h returns & overshoot at $H_0=1.16$ & $P(\text{bad debt})$ & $L_0$ Kou & $L_0$ GBM$^\dagger$ \\
   \midrule
-  Headline 2026 & $-0.5\%$ & $10^{-11}$ & $3.13$ & $3.04$ \\
+  Full history (Aave) & $-3.9\%$ & $10^{-9}$ & $2.70$ & $2.67$ \\
   March 2020 & $-9\%$ & $3\times10^{-4}$ & $2.14$ & $2.08$ \\
   May--June 2022 & $-2\%$ & $5\times10^{-9}$ & $2.63$ & $2.58$ \\
   November 2022 & $-1.4\%$ & $10^{-6}$ & $2.74$ & $2.65$ \\
   \bottomrule
   \end{tabular}
   \end{center}
-  \footnotesize $L_0$ at a $5\%$ liquidation budget; GBM$^\dagger$ with the same total spread variance.
+  \footnotesize First row: Aave WBTC/WETH, full history; others: BTC/ETH on Coinbase. $L_0$ at a $5\%$ budget; GBM$^\dagger$: same total spread variance.
   \small
   \begin{itemize}
     \item Jumps matter for \alert{recovery and bad debt}, not for the liquidation budget
-    \item Governance: a $3$-point cut of $b$ triples $\liq$ at $H_0=1.16$ ($0.03\to0.11$)
+    \item Governance: a $3$-point cut of $b$ nearly doubles $\liq$ at $H_0=1.16$ ($0.16\to0.28$)
   \end{itemize}
 \end{frame}
 
