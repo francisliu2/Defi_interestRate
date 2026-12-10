@@ -27,6 +27,8 @@ DT = 4/(24*365)
 df = pd.read_parquet("data/AAVE/merged_wbtc_weth_4h.parquet")
 lb = np.diff(np.log(df["close_btc"].to_numpy()))
 le = np.diff(np.log(df["close_eth"].to_numpy()))
+_ok = np.isfinite(lb) & np.isfinite(le)   # stale bars of the full-history panel are NaN
+lb, le = lb[_ok], le[_ok]
 # EWM demean, span 30, to match the stored calibration pipeline
 lb = lb - pd.Series(lb).ewm(span=30).mean().to_numpy()
 le = le - pd.Series(le).ewm(span=30).mean().to_numpy()

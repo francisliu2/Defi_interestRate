@@ -16,6 +16,7 @@ from scipy.optimize import least_squares
 
 df = pd.read_parquet("data/AAVE/merged_wbtc_weth_4h.parquet")
 lb = np.diff(np.log(df["close_btc"].to_numpy())); le = np.diff(np.log(df["close_eth"].to_numpy()))
+_ok = np.isfinite(lb) & np.isfinite(le); lb, le = lb[_ok], le[_ok]   # stale bars (full-history panel)
 lb = lb - pd.Series(lb).ewm(span=30).mean().to_numpy(); le = le - pd.Series(le).ewm(span=30).mean().to_numpy()
 Z = lb - le
 n = len(Z); sd = Z.std(); print("n spread returns", n, "std", sd)

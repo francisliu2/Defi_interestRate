@@ -137,6 +137,8 @@ def newey_west(x, lags):
 def sample_drift_headline():
     df = pd.read_parquet(ROOT / "data/AAVE/merged_wbtc_weth_4h.parquet")
     r1, r2 = np.diff(np.log(df.close_btc.values)), np.diff(np.log(df.close_eth.values))
+    ok = np.isfinite(r1) & np.isfinite(r2)   # stale bars (full-history panel) are NaN; no-op on the 140-day window
+    r1, r2 = r1[ok], r2[ok]
     dt = 4 / (24 * 365)
     g1, g2 = math.log(np.mean(np.exp(r1))) / dt, math.log(np.mean(np.exp(r2))) / dt
     s1 = float(df.supply_apr_btc.mean() / 100.0)

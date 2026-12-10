@@ -26,7 +26,9 @@ b = blob["aave_constraint"]["b"]; T = 1/12
 U_OPT = 0.90  # WETH optimalUtilisationRate
 
 w = pd.read_parquet("data/AAVE/hourly_weth.parquet")
-win = w.loc["2026-03-17 18:00:00":"2026-08-04 16:00:00"].copy()
+import os  # A3_REGIME_WINDOW="start,end" overrides the 140-day headline window (full-history re-run)
+_ws, _we = os.environ.get("A3_REGIME_WINDOW", "2026-03-17 18:00:00,2026-08-04 16:00:00").split(",")
+win = w.loc[_ws:_we].copy()
 u = win["utilization"].astype(float).to_numpy()
 if np.nanmax(u) > 1.5:  # percent -> fraction
     u = u/100.0
