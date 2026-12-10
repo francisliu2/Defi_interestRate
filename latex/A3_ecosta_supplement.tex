@@ -1,0 +1,417 @@
+%% Online supplement (old Appendices D-E of commit f3b79b9), Econometrics and Statistics submission.
+\documentclass[preprint,11pt,authoryear]{elsarticle}
+\usepackage[textwidth=160mm,textheight=230mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,rotating,multirow,tabularx,placeins}
+\usepackage{xcolor}
+\usepackage{enumerate}
+\setlength{\emergencystretch}{2em}
+% the approved text writes the full stop in \paragraph{...}; elsarticle would add a second one
+\makeatletter\def\els@aparagraph[#1]#2{\elsparagraph[#1]{#2}}\def\els@bparagraph#1{\elsparagraph*{#1}}\makeatother
+\usepackage{xr-hyper}
+\externaldocument{A3_ecosta_main}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+% ==== OPTIONAL RESULT-SCRIPT PROVENANCE ====
+% Change the next line to \showresultscriptpathstrue to print the generating
+% script below each numerical table or figure. Keep it false for submission.
+\newif\ifshowresultscriptpaths
+\showresultscriptpathsfalse
+\newcommand{\resultscript}[1]{%
+  \ifshowresultscriptpaths
+    \par\smallskip
+    {\raggedright\footnotesize\itshape Result-generation script: \path{#1}\par}%
+  \fi
+}
+
+% ==== CUSTOM COMMANDS ====
+\newcommand{\proofref}[1]{%
+  \par\noindent\hfill{\small\itshape\hyperref[#1]{$\triangleright$ Proof, p.\,\pageref{#1}}}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\diff}{\mathrm{d}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Rea}{\operatorname{Re}}
+
+% ==== THEOREM ENVIRONMENTS ====
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S.\arabic{equation}}
+\renewcommand{\thetable}{S.\arabic{table}}
+\renewcommand{\thefigure}{S.\arabic{figure}}
+\makeatletter\let\A@seccnt\@seccntformat\renewcommand{\@seccntformat}[1]{\ifnum\pdfstrcmp{#1}{section}=0 Appendix~\fi\A@seccnt{#1}}\makeatother
+
+\begin{document}
+\begin{frontmatter}
+\title{Online Supplement to ``Evaluating Leveraged DeFi Long-Short Positions under Jump Risk''}
+\author{Francis Liu}
+\author{Andrei-Theodor Ginavar}
+\author{Daniel Traian Pele}
+\author{Wolfgang Karl H\"ardle}
+\end{frontmatter}
+
+\noindent Equation, section, table and proposition numbers without the prefix ``S'' refer to the main paper.
+
+% ============================================================
+\section{Common Jumps and Moment-Matched Calibration}\label{sec:common}
+% ============================================================
+
+The estimator of Appendix~\ref{sec:calibration} carries a penalty on the legs' second moments. This
+appendix shows why, and separates that penalty from the independent-jump restriction: it refits
+every calibration without the penalty, adds common jumps, and refits with and without it.
+
+\paragraph{Model.} Let $N^c$ be a Poisson process with intensity $\lambda_c$, independent of
+everything else. At each of its jumps, with probability $p_c$ both legs jump up,
+$(Y_1,Y_2)=(E_1,E_2)$ with $E_i$ exponential of mean $\eta^c_{i,+}$, and otherwise both jump down,
+$(Y_1,Y_2)=(-E'_1,-E'_2)$ with means $\eta^c_{i,-}$; all sizes are independent. Each leg is still a
+jump-diffusion with double-exponential jumps, now from two Poisson sources, and the joint Laplace
+exponent of Section~\ref{sec:model} gains the term $\lambda_c\bigl(M_c(a_1,a_2)-1\bigr)$ with
+\[
+M_c(a_1,a_2)=\frac{p_c}{(1-a_1\eta^c_{1,+})(1-a_2\eta^c_{2,+})}
++\frac{1-p_c}{(1+a_1\eta^c_{1,-})(1+a_2\eta^c_{2,-})}.
+\]
+The log drifts $\mu_i^X$ subtract the common compensator $\lambda_c(M_c(\mathbf e_i)-1)$ as well,
+so that $\mu_i$ keeps its meaning as expected price growth.
+
+\paragraph{The spread stays mixed-exponential.} Under the tilt $e^{aX_1+bX_2}$ of
+Sections~\ref{sec:tilted} and~\ref{sec:overshoot}, the sizes of a common upward jump are exponential
+with rates $\alpha_1=1/\eta^c_{1,+}-a$ and $\alpha_2=1/\eta^c_{2,+}-b$, and $Z$ moves by $E_1-E_2$.
+A difference of two independent exponentials is an upward exponential of rate $\alpha_1$ with
+probability $\alpha_2/(\alpha_1+\alpha_2)$ and a downward exponential of rate $\alpha_2$ otherwise;
+a common downward jump splits in the same way with rates $\beta_1=1/\eta^c_{1,-}+a$ and
+$\beta_2=1/\eta^c_{2,-}+b$. The spread is therefore L\'evy with $n_+=4$ upward and $n_-=4$
+downward exponential phases (two idiosyncratic, two common on each side), and
+Proposition~\ref{prop:Ubar} carries over with only the counts changed: the characteristic equation is a polynomial of degree
+$2+n_++n_-=10$, with $n_++1$ roots of positive and $n_-+1$ of negative real part for $q>0$, and the
+barrier system has size $(1+n_-)\times(1+n_-)$, one continuity condition and one phase condition
+per downward rate, with forcing entries of the same form as in Section~\ref{sec:resolvent}. The
+proof is unchanged, since it uses only that each downward phase is exponential. With $\lambda_c=0$
+two phases on each side remain and the system is the paper's $3\times3$ one. The Kelly break-even
+keeps its closed form; solving $\Psi_{\mathrm M}(-1,1)=0$ as in \eqref{eq:kelly-breakeven} gives
+\begin{equation}\label{eq:kelly-breakeven-common}
+\nu^\star_{\mathrm{Kelly}}=\sigma_1^2-\rho\sigma_1\sigma_2+\lambda_1\bigl[M_1(1)+M_1(-1)-2\bigr]
++\lambda_c\bigl[M_c(1,0)-M_c(0,1)+M_c(-1,1)-1\bigr].
+\end{equation}
+The implementation reproduces the $3\times3$ results to $10^{-11}$ at $\lambda_c=0$ and, with
+$\lambda_c=12$ added to the benchmark, a bridge-corrected simulation within one standard error
+($p_{\mathrm{liq}}=0.4409$ against $0.4422\pm0.0016$ at $h_0=0.07$); one evaluation takes $0.03$\,s.
+
+\paragraph{Calibration.} We refit the three calibrations of Table~\ref{tab:fullhist} with the
+pipeline of Appendix~\ref{sec:calibration}, the anchors acting on each leg's marginal jump law, so
+that the split between idiosyncratic and common jumps is set by co-movement alone. The
+\emph{ECF-only} variants drop the moment penalty ($\kappa_m=0$); the \emph{moment-matched} ones keep
+it, as the paper's estimator does.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & ECF distance & $\mathrm{Var}\,X_1$ & $\mathrm{Cov}$ & $\mathrm{Var}\,Z$ & $\nu^\star_{\mathrm{Kelly}}$ & $p_{\mathrm{liq}}$, $h_0=0.10$ \\
+ & ($\times10^{-3}$) & \multicolumn{3}{c}{per year} & & \\
+\midrule
+\multicolumn{7}{l}{\emph{Headline, 4h}} \\
+\quad Sample & - & $0.139$ & $0.158$ & $0.069$ & $-0.022$ & - \\
+\quad Paper (moment-matched) & $8.49$ & $0.139$ & $0.157$ & $0.071$ & $-0.018$ & $0.143$ \\
+\quad ECF only, independent & $2.02$ & $0.081$ & $0.073$ & $0.112$ & $+0.008$ & $0.246$ \\
+\quad ECF only, common jumps & $1.93$ & $0.097$ & $0.087$ & $0.109$ & $+0.010$ & $0.238$ \\
+\quad Paper with common jumps & $6.68$ & $0.139$ & $0.156$ & $0.076$ & $-0.016$ & $0.149$ \\
+\multicolumn{7}{l}{\emph{Full history, daily}} \\
+\quad Sample & - & $0.194$ & $0.216$ & $0.128$ & $-0.023$ & - \\
+\quad Paper (moment-matched) & $8.12$ & $0.194$ & $0.214$ & $0.133$ & $-0.019$ & $0.259$ \\
+\quad ECF only, independent & $2.78$ & $0.154$ & $0.106$ & $0.228$ & $+0.049$ & $0.359$ \\
+\quad ECF only, common jumps & $2.69$ & $0.167$ & $0.131$ & $0.213$ & $+0.036$ & $0.344$ \\
+\quad Paper with common jumps & $5.87$ & $0.195$ & $0.213$ & $0.137$ & $-0.018$ & $0.254$ \\
+\multicolumn{7}{l}{\emph{2024 onward, 4h}} \\
+\quad Sample & - & $0.200$ & $0.222$ & $0.153$ & $-0.025$ & - \\
+\quad Paper (moment-matched) & $11.37$ & $0.200$ & $0.218$ & $0.164$ & $-0.018$ & $0.328$ \\
+\quad ECF only, independent & $1.89$ & $0.128$ & $0.083$ & $0.235$ & $+0.046$ & $0.410$ \\
+\quad ECF only, common jumps & $1.88$ & $0.134$ & $0.089$ & $0.228$ & $+0.045$ & $0.404$ \\
+\quad Paper with common jumps & $7.19$ & $0.201$ & $0.218$ & $0.165$ & $-0.017$ & $0.319$ \\
+\bottomrule
+\end{tabular}
+\caption{The moment penalty and common jumps, WBTC/WETH. ``ECF distance'' is the weighted
+characteristic-function misfit of Appendix~\ref{sec:calibration}, without penalties. Sample moments
+are of the EWM-demeaned returns the fits use, and the sample $\nu^\star_{\mathrm{Kelly}}$ is computed
+from them as the realised break-even of Section~\ref{sec:realised}. $p_{\mathrm{liq}}$ is the one-month
+liquidation probability at the window's sample drifts (as in Table~\ref{tab:thresholds}), so that only
+the shape parameters differ across rows. Scripts \texttt{common\_jumps\_calibration.py},
+\texttt{common\_jumps\_tables.py}.}
+\label{tab:common}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:common} separates the two effects.
+\emph{(i)} Without the moment penalty the ECF fit misses the second moments. It understates both
+legs' variances and, by much more, their covariance ($0.073$ against $0.158$ in the headline window,
+$0.106$ against $0.216$ over the full history), so it overstates the spread variance by $60$-$80\%$
+and turns the Kelly break-even, collateral variance minus covariance plus jump terms, positive
+($+0.008$ to $+0.049$) where the realised one is $-0.022$ to $-0.025$. The estimator matches the
+characteristic function over the grid of Appendix~\ref{sec:calibration} and is anchored on the
+tails; it fits the body of the joint law and not its second moments.
+\emph{(ii)} Common jumps alone do not repair this: fitted without the penalty they lower the ECF
+distance by $0.5$-$5\%$, raise the covariance only slightly and leave the break-even positive
+($+0.036$ instead of $+0.049$ over the full history). The misfit is a property of the estimator, not
+of the independent-jump restriction.
+\emph{(iii)} With the penalty the break-even is $-0.016$ to $-0.019$ in every calibration, with or
+without common jumps. That agreement is largely by construction: the penalty matches the variance and
+covariance, so the remaining gap of $0.003$-$0.008$ is mostly the jump terms. What common jumps buy
+is consistency between the matched moments and the shape of the law: they lower the ECF distance of
+the moment-matched fit by $20$-$37\%$, at the cost of six parameters, with most jump activity
+becoming common ($\lambda_c=75$-$255$ per year, mean common sizes $1.0$-$3.1\%$). We treat them as
+a robustness check. The test that is not by construction is the out-of-sample one below.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llccccc}
+\toprule
+Calibration & Fit & model $\bar\sigma_Z$ & $\alpha=0.5$ & $\alpha=1$ & Kelly & $\alpha=2$ \\
+\midrule
+Headline, 4h & ECF only & $0.335$ & $+0.004$ & $+0.008$ & $+0.008$ & $+0.016$ \\
+ & Paper & $0.267$ & $-0.009$ & $-0.018$ & $-0.018$ & $-0.037$ \\
+ & MM, common & $0.276$ & $-0.008$ & $-0.017$ & $-0.016$ & $-0.033$ \\
+Full history, daily & ECF only & $0.478$ & $+0.027$ & $+0.054$ & $+0.049$ & $+0.110$ \\
+ & Paper & $0.364$ & $-0.011$ & $-0.022$ & $-0.019$ & $-0.045$ \\
+ & MM, common & $0.370$ & $-0.009$ & $-0.019$ & $-0.018$ & $-0.038$ \\
+2024 onward, 4h & ECF only & $0.485$ & $+0.024$ & $+0.049$ & $+0.046$ & $+0.099$ \\
+ & Paper & $0.405$ & $-0.010$ & $-0.019$ & $-0.018$ & $-0.039$ \\
+ & MM, common & $0.406$ & $-0.009$ & $-0.018$ & $-0.017$ & $-0.036$ \\
+\midrule
+\multicolumn{7}{l}{Liquidation-budget buffers $H_0$ ($L_0$), headline window, sample drift} \\
+ & & $\bar p=0.01$ & $\bar p=0.05$ & $\bar p=0.10$ & $\bar p=0.20$ & \\
+ & ECF only & $1.281$ ($2.56$) & $1.199$ ($2.86$) & $1.160$ ($3.05$) & $1.118$ ($3.31$) & \\
+ & Paper & $1.198$ ($2.86$) & $1.146$ ($3.13$) & $1.120$ ($3.30$) & $1.091$ ($3.51$) & \\
+ & MM, common & $1.205$ ($2.84$) & $1.149$ ($3.11$) & $1.122$ ($3.28$) & $1.092$ ($3.50$) & \\
+\bottomrule
+\end{tabular}
+\caption{Tables~\ref{tab:thresholds} and~\ref{tab:rules} without the moment penalty (ECF only) and
+with common jumps (MM, common). Top: break-even drift views $\nu^\star$, computed as in
+Table~\ref{tab:thresholds}; the paper rows reproduce it exactly. Bottom: the liquidation-budget rows
+of Table~\ref{tab:rules}. Script \texttt{common\_jumps\_tables.py}.}
+\label{tab:common-decisions}
+\end{table}
+
+\paragraph{Decisions.} Table~\ref{tab:common-decisions} shows how the sizing results of
+Section~\ref{sec:sizing} would move without the penalty. Every break-even would turn positive, by
+$1.3$ to $15\%$ per year, so that no objective would lever without a relative-drift view, and the
+liquidation-budget rule would allow less leverage, because the spread variance is overstated: at a
+$5\%$ budget, $L_0=2.86$ instead of $3.13$. Common jumps move the paper's numbers by at most $0.004$
+in the break-evens and $0.02$ in the budget leverage.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{mean one-month crossing probability} & \multicolumn{3}{c}{Brier score} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Scheme & Fit & $h_0=0.05$ & $h_0=0.10$ & $h_0=0.15$ & $0.05$ & $0.10$ & $0.15$ \\
+\midrule
+ & Realised frequency / base rate & $0.455$ & $0.273$ & $0.091$ & $0.248$ & $0.198$ & $0.083$ \\
+\midrule
+Daily, 12 m & ECF only & $0.620$ & $0.375$ & $0.207$ & $0.282$ & $0.220$ & $0.098$ \\
+ & Paper (moment-matched) & $0.585$ & $0.315$ & $0.152$ & $0.274$ & $0.210$ & $0.081$ \\
+ & Moment-matched, common & $0.574$ & $0.302$ & $0.144$ & $0.271$ & $0.208$ & $0.080$ \\
+4h, 6 m & ECF only & $0.679$ & $0.436$ & $0.258$ & $0.304$ & $0.226$ & $0.090$ \\
+ & Paper (moment-matched) & $0.617$ & $0.345$ & $0.171$ & $0.289$ & $0.206$ & $0.074$ \\
+ & Moment-matched, common & $0.609$ & $0.340$ & $0.170$ & $0.283$ & $0.205$ & $0.074$ \\
+\midrule
+4h, 12 m & Block bootstrap & $0.558$ & $0.300$ & $0.165$ & $0.269$ & $0.214$ & $0.086$ \\
+\bottomrule
+\end{tabular}
+\caption{The out-of-sample test of Table~\ref{tab:barrier} without the moment penalty (ECF only) and
+with common jumps, carry-only drift, same $33$ months, windows and seeds; the paper rows repeat
+Table~\ref{tab:barrier}. Each predictor is refitted every month on the window before it ($4$
+optimiser starts). The block bootstrap resamples the trailing year of four-hourly spread
+returns in $5$-day blocks into $30$-day paths read at the outcome's four-hour marks. Scripts
+\texttt{rolling\_backtest\_common.py}, \texttt{nonparametric\_benchmarks.py}.}
+\label{tab:common-oos}
+\end{table}
+
+\paragraph{Out of sample.} The moment penalty is what removes most of the upward bias
+(Table~\ref{tab:common-oos}). Without it the daily predictor's mean probability at $h_0=0.10$ is
+$0.375$ against a realised $0.273$, a ratio of $1.37$; with it, $0.315$, a ratio of $1.15$ ($1.12$
+with four-hour monitoring), and the bias at $h_0=0.15$ falls by a quarter. Brier scores improve at
+every buffer. Common jumps improve on
+independent ones by at most $0.011$ in mean probability and $0.003$ in Brier score; with fitted
+drifts the bias falls similarly but the Brier scores stay worse than the base rate. A model-free
+block bootstrap (Table~\ref{tab:common-oos}) does about as well as the paper's fit, slightly worse
+at $h_0=0.15$, and also fails to beat the base rate; block lengths of one to ten days and a
+six-month window move its means by at most $0.03$. With its second moments right, the map forecasts
+about as well as the data alone; what it adds is recovery, overshoot and bad debt at any buffer,
+which a bootstrap cannot supply because liquidations with overshoot barely occur in the sample.
+
+
+% ============================================================
+\section{Interest-Rate Carry and Regime Switching}\label{app:carry}\label{sec:carry}
+% ============================================================
+
+On Aave the collateral earns a supply rate and the debt accrues a borrow rate; both turn out to be
+small at a monthly horizon.
+
+\subsection{Carry as an effective drift}\label{sec:carry-drift}
+With supply rate $r_s$ on $S_1$ and borrow rate $r_b$ on $S_2$, constant over $[0,T]$,
+$V_{1,t}=n_1S_{1,0}e^{X_{1,t}+r_st}$ and $V_{2,t}=n_2S_{2,0}e^{X_{2,t}+r_bt}$, so
+$h_t=h_0+Z_t+ct$ with net carry $c:=r_s-r_b$. The carry-adjusted log-prices $X_{i,t}+r_it$ are Kou
+processes with the same diffusion and jump law and drifts $\mu_i+r_i$.
+
+\begin{proposition}[Carry is an effective drift]\label{prop:carry}
+The carry-adjusted book coincides with the book of Sections~\ref{sec:setup}-\ref{sec:resolvent}
+under $(\mu_1,\mu_2)\mapsto(\mu_1+r_s,\mu_2+r_b)$; survival and every admissible killed moment are given
+by the formulas of Sections~\ref{sec:moments}-\ref{sec:resolvent} at the shifted drifts.
+\end{proposition}
+
+\subsection{The cross-section: when deterministic carry matters}\label{sec:carry-crosssection}
+A rule fixed before any results were computed (blue-chip majors and canonical wrappers active for the
+full window, collateral with positive LTV, debt with borrowing enabled) gives eight Aave v3 Ethereum
+reserves and $37$ ordered pairs. The diagnostic is
+the number of barrier standard deviations carry is worth over the horizon,
+\begin{equation}\label{eq:carry-ratio}
+\mathrm{CB}:=\frac{c\,T}{\bar\sigma_Z\sqrt{T}},
+\end{equation}
+with $\bar\sigma_Z$ the realised total volatility of daily $Z$ (hourly oracle noise would inflate it:
+$0.39$ against $0.08$ for wstETH/WETH) and $T=1/12$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+Collateral & Debt & $\bar\sigma_Z$ & $r_s-r_b$ & $\mathrm{CB}$ & debt $U>U_{\mathrm{opt}}$ \\
+\midrule
+USDT & USDC  & $0.0039$ & $-1.42\%$ & $-1.043$ & $10.4\%$ \\
+USDC & USDT  & $0.0039$ & $-0.43\%$ & $-0.318$ & $8.5\%$ \\
+USDT & USDe  & ${<}10^{-4}$ & $-0.51\%$ & - & $5.2\%$ \\
+wstETH & WETH & $0.078$ & $-2.51\%$ & $-0.093$ & $13.6\%$ \\
+weETH & WETH  & $0.176$ & $-2.51\%$ & $-0.041$ & $13.6\%$ \\
+WBTC & cbBTC  & $0.073$ & $-0.30\%$ & $-0.012$ & $0.0\%$ \\
+WETH & USDC  & $0.514$ & $-2.67\%$ & $-0.015$ & $10.4\%$ \\
+WETH & WBTC  & $0.238$ & $+1.52\%$ & $+0.018$ & $0.0\%$ \\
+WBTC & WETH  & $0.238$ & $-2.51\%$ & $-0.030$ & $13.6\%$ \\
+cbBTC & USDC & $0.375$ & $-4.54\%$ & $-0.035$ & $10.4\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Representative rows of the $37$-pair cross-section (stablecoin, same-underlying and
+cross-asset pairs), 2026-03-17 to 2026-08-04, $T=1/12$. $\mathrm{CB}$: carry-to-barrier ratio
+\eqref{eq:carry-ratio}; last column: share of hours the debt reserve's curve-implied utilization
+exceeds its kink. Script \texttt{horizon\_analysis.py}.}
+\label{tab:carry-xs}
+\end{table}
+
+For every cross-asset pair deterministic carry is negligible, $|\mathrm{CB}|\le0.035$
+(Table~\ref{tab:carry-xs}). Same-underlying pairs ($\bar\sigma_Z$ of $0.07$-$0.18$) reach
+$\mathrm{CB}=-0.09$; their risk lies mainly in depegs. Stablecoin pairs ($\bar\sigma_Z<0.004$) reach
+$\mathrm{CB}=-1.04$, but their barrier sits tens of standard deviations away. A leveraged long-crypto book generally pays
+carry ($-1.8\%$ to $-4.5\%$); only wrapped-BTC debt, at near-floor utilization, gives positive carry to
+WETH collateral ($+1.5\%$).
+
+\subsection{Regime-switching carry and the \texorpdfstring{$6\times6$}{6x6} resolvent}\label{sec:carry-regime}
+Aave's variable borrow rate is a published piecewise-linear function of utilization $U$ with a kink at
+$U_{\mathrm{opt}}$, where the slope jumps from $0.03$-$0.06$ to $0.6$-$3$; the borrower is short a
+call on utilization. The observed rate identifies utilization through the invertible curve. We let net carry switch between a normal and a stressed state following a
+two-state Markov chain, calibrated by thresholding utilization at $U_{\mathrm{opt}}$. Only the drift
+switches, so this is Proposition~\ref{prop:carry} state by state, and the barrier system grows to
+$6\times6$ (Appendix~\ref{app:regime}).
+
+For WETH debt the stressed fraction is $19.9\%$ ($q_1=16.3$, $q_2=65.5$ per year; $c_1=-2.1\%$,
+$c_2=-4.0\%$). Mean carry
+($c=-2.5\%$) lowers survival by $0.58$ points near the barrier (Table~\ref{tab:regime}); the opening
+regime adds at most $0.09$ point. Stressed spells of a few days wash out over a month, so the regime channel is
+inert at a monthly horizon.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+$h_0$ & price-only & det.\ mean carry & open normal & open stressed \\
+\midrule
+$0.10$ & $0.8625$ & $0.8567$ & $0.8568$ & $0.8560$ \\
+$0.25$ & $0.9996$ & $0.9996$ & $0.9996$ & $0.9996$ \\
+\bottomrule
+\end{tabular}
+\caption{Survival at the calibrated regime parameters, benchmark dynamics with price-only drifts,
+$T=1/12$ (at $h_0=0.5$ all columns are $1.0000$). Script \texttt{regime\_calibration.py}.}
+\label{tab:regime}
+\end{table}
+
+\subsection{Collateral-depeg sensitivity}\label{sec:carry-depeg}
+A depeg that haircuts collateral by $d$ scales $H_0$ by $1-d$: the same book at cushion
+$h_0+\log(1-d)$, read off the existing map. For stablecoin and same-underlying pairs a haircut of a
+few percent exceeds the spread's one-month standard deviation, so the
+leverage that low $\bar\sigma_Z$ affords is what makes these books depeg-fragile.
+
+\subsection{Governance changes of the liquidation threshold}\label{sec:threshold}
+The threshold $b$ is a governance parameter. The on-chain \texttt{CollateralConfigurationChanged}
+events of the Aave v3 Ethereum PoolConfigurator show that over 2023-2026 the thresholds of the seven
+collateral reserves changed up to four times each, by half a point to five points (WBTC
+$0.75\to0.78$). A change $b\to b'$ rescales the health factor
+by $b'/b$, so it is the overlay above with $\log(1-d)$ replaced by $\log(b'/b)$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cc ccccc}
+\toprule
+ & & \multicolumn{5}{c}{new threshold $b'$} \\
+\cmidrule(lr){3-7}
+$H_0$ & $L_0$ & $0.73$ & $0.75$ & $0.78$ & $0.80$ & $0.83$ \\
+\midrule
+$1.069$ & $3.70$ & $1.000$ & $0.669$ & $0.321$ & $0.178$ & $0.064$ \\
+$1.100$ & $3.44$ & $0.647$ & $0.396$ & $0.162$ & $0.080$ & $0.024$ \\
+$1.160$ & $3.05$ & $0.224$ & $0.112$ & $0.033$ & $0.013$ & $0.003$ \\
+$1.200$ & $2.86$ & $0.092$ & $0.040$ & $0.009$ & $0.003$ & $0.001$ \\
+\bottomrule
+\end{tabular}
+\caption{One-month liquidation probability of a book opened at $b=0.78$ when the threshold changes to
+$b'$ at the start of the month (benchmark parameters). Scripts \texttt{threshold\_sensitivity.py},
+\texttt{fetch\_reserve\_config\_history.py}.}
+\label{tab:threshold}
+\end{table}
+
+At $H_0=1.16$ a three-point cut more than triples the one-month liquidation probability, from
+$0.033$ to $0.112$ (Table~\ref{tab:threshold}). The realised backtest of Section~\ref{sec:realised} includes the changes
+that occurred; a random threshold is left for future work.
+
+\subsection{The \texorpdfstring{$6\times6$}{6x6} regime resolvent}\label{app:regime}
+Let $J_t\in\{1,2\}$ be a Markov chain with generator
+$Q=\bigl(\begin{smallmatrix}-q_1 & q_1\\ q_2 & -q_2\end{smallmatrix}\bigr)$ and net carry $c_i$ in state
+$i$, so that $Z$ has exponent $\psi^i(s)=\psi_Z^{(k)}(s)+c_is$ in state $i$. In the coordinates of
+Section~\ref{sec:resolvent}, the killed resolvents $\widehat U^i$ started in state $i$ satisfy
+$(q+q_1-\mathcal L^{1})\widehat U^{1}-q_1\widehat U^{2}=G_k$ and
+$-q_2\widehat U^{1}+(q+q_2-\mathcal L^{2})\widehat U^{2}=G_k$ for $x>0$, and $Bv(\gamma)e^{\gamma x}$ is a
+homogeneous mode when $v$ spans the kernel of
+$A(\gamma)=\bigl(\begin{smallmatrix} q+q_1-\psi^1(\gamma) & -q_1\\ -q_2 & q+q_2-\psi^2(\gamma)\end{smallmatrix}\bigr)$.
+
+\begin{proposition}[Regime-switching killed resolvent]\label{prop:regime}
+Writing $\psi^i=N^i/D$ with the common quartic $D$, $\Delta(s)D(s)^2=\widetilde N^1\widetilde N^2-q_1q_2D^2$
+with $\widetilde N^i:=(q+q_i)D-N^i$ is a degree-$12$ polynomial with exactly six roots of negative real
+part for $\operatorname{Re}q>0$ (since $|\Delta(i\omega)|\ge(\operatorname{Re}q+q_1)(\operatorname{Re}q+q_2)-q_1q_2>0$,
+no root crosses the imaginary axis as the switching rates grow from zero). The six boundary conditions (absorption and the two
+downward-phase conditions in each state) give, for $i,d=1,2$,
+\[
+\sum_{m=1}^{6}B_m v^i(\gamma_m) = -\sum_{j=0}^{k}P^i_j,
+\qquad
+\sum_{m=1}^{6}B_m v^i(\gamma_m)\frac{r_{d,-}}{r_{d,-}+\gamma_m}
+= -\sum_{j=0}^{k}P^i_j\frac{r_{d,-}}{r_{d,-}+j},
+\]
+where $A(j)P_j=(d_{k,j},d_{k,j})^\top$ defines the particular solution; at $q_1=q_2=0$ this is two
+decoupled copies of Proposition~\ref{prop:Ubar}.
+\end{proposition}
+
+\noindent
+The system is invertible off a null set of switching rates, and the solver reproduces the
+single-regime answer to $10^{-14}$ when $c_1=c_2$.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{finance,additions}
+
+\end{document}
