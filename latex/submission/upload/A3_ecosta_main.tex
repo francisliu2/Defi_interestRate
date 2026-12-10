@@ -857,13 +857,16 @@ three on each side, and since clearing denominators gives a polynomial of degree
 roots and they are simple \citep{KouWang2003,Sepp2004,CaiKou2011}. The assumption has content for the
 complex $q$ at which the Talbot contour evaluates the transform, part of which lies in
 $\Rea q<0$. There the roots are continued analytically from the real case, and the implementation
-classifies them by the rank of their real parts rather than by sign. At the headline calibration the
-sign split fails at $5$ of the $32$ Talbot nodes for $k=0,1,2$, so there the rank-based
-classification is what is used; the resulting survival probability agrees with an exact jump-time
-simulation (Section~\ref{sec:mc-benchmark}), and node counts from $M=16$ to $48$ agree to $10^{-8}$.
-The split holds at every node used for $k=0,1,2$ under the full-history daily calibration, whose
-third and fourth roots stay at least $11$ from the imaginary axis, and fails at one node under the
-2024 calibration (script \texttt{talbot\_root\_check.py}).
+classifies them by the rank of their real parts rather than by sign. The rank-ordered roots do not
+split three-and-three at every node: at the headline calibration the split fails at $5$ of the $32$
+Talbot nodes for $k=0,1,2$ ($1$-$2$ at the recent-window calibration, $1$ at the 2024 one, none at
+the daily one), always at the far left of the contour ($\Rea q\le-762$). There the Talbot weight
+$e^{qT}$ is below $e^{-63}$: setting the transform to zero at those nodes leaves $p_{\mathrm{surv}}$
+and the killed moments unchanged to machine precision (the weighted terms are below
+$10^{-30}$), so the classification there does not affect the inversion. Node counts from $M=16$ to
+$48$ agree to $10^{-8}$, and the survival probability agrees with an exact jump-time simulation
+(Section~\ref{sec:mc-benchmark}) (scripts \texttt{talbot\_root\_check.py},
+\texttt{talbot\_root\_impact.py}).
 
 
 The forcing expansion \eqref{eq:forcing-expansion} and generator eigenrelation
@@ -1071,8 +1074,13 @@ At the headline calibration's jump sizes ($\eta\approx0.7$-$1.6\%$) the correcti
 recovery falls from $0.0889$ to $0.0854$ ($-3.9\%$) and wealth variance rises by $3.9\%$.
 To see when overshoot bites, Table~\ref{tab:overshoot} scales the jumps two ways. Design~A scales
 the mean jump size by $s$ at fixed intensity, which multiplies jump variance by $s^2$ - a far more
-volatile market. The correction reaches $-53\%$ at $s=10$ and $-106\%$ at $s=20$, where mean
-recovery turns negative. Design~B also divides intensity by $s^2$, holding jump variance fixed -
+volatile market. The correction reaches $-53\%$ at $s=10$ and $-106\%$ at $s=20$. A correction
+beyond $-100\%$ is not a numerical failure: $R_\tau$ is signed residual equity, and with $14$-$22\%$
+mean jumps (WBTC only down, WETH only up) the overshoot often exceeds $u^\star$, so its mean turns
+negative, while the continuous-crossing value, which ignores overshoot, cannot. A simulation that
+records the leg values at liquidation agrees ($-0.030\pm0.002$ against the exact $-0.026$) and finds
+bad debt on $27\%$ of paths; for a non-recourse borrower, who receives $R_\tau^+$, the correction
+cannot fall below $-100\%$. Scales this large lie far outside the fitted jumps and are reported only as stress. Design~B also divides intensity by $s^2$, holding jump variance fixed -
 genuinely rarer, larger jumps. The correction is nearly as large ($-43\%$ at $s=10$, $-87\%$ at
 $s=20$). The driver is jump size rather than jump variance: at fixed variance the correction grows
 almost as fast, while the headline jumps carry $73\%$ of the spread variance yet give only $-4\%$
@@ -1104,7 +1112,9 @@ $20\times$ & $-0.026$ & $-0.033$ & $-106\%$ & $0.005$ & $0.078$ & $-87\%$ \\
 relative to the continuous-crossing value \eqref{eq:recovery}. The conditional column is free of the
 change in $p_{\mathrm{liq}}$ across designs. The continuous-crossing \emph{expected} recovery moves with
 $p_{\mathrm{liq}}$: under Design~A $p_{\mathrm{liq}}$ rises from $0.16$ to $0.79$ (continuous mean
-recovery $0.089\to0.464$); under Design~B it falls to $0.064$ ($\to0.039$). Script
+recovery $0.089\to0.464$); under Design~B it falls to $0.064$ ($\to0.039$). A relative correction
+below $-100\%$ means the exact mean of the signed residual equity is negative (bad debt). Scripts
+\texttt{overshoot\_table.py}, \texttt{overshoot\_mc\_check.py} (simulation check). Script
 \texttt{overshoot\_table.py}.}
 \label{tab:overshoot}
 \end{table}
@@ -1404,7 +1414,8 @@ leg does not hedge, add back $+0.010$ to $+0.042$; under the headline calibratio
 the diffusion part ($+0.0416$ against $-0.0421$), which is why its break-even is close to zero. The
 Kelly break-even also needs no model: its sample counterpart (Section~\ref{sec:realised}) is $-0.023$
 over the full history from daily returns (20-day block-bootstrap standard error $0.009$; 95\%
-interval $-0.041$ to $-0.006$), $-0.006$ from the four-hourly returns the headline fit uses, and
+interval $-0.041$ to $-0.006$; $-0.006$ for a book rolled every four hours, a different quantity,
+sensitive to the sampling interval, Appendix~\ref{sec:full-history}), and
 $-0.035$ over the recent window, against the models' $-0.0005$ (headline) and $-0.018$ to $-0.019$
 (the other three); the agreement is largely by construction, since the estimator matches the
 variance and covariance that make up the diffusion part (Appendix~\ref{sec:common}, where the fit
@@ -1599,9 +1610,9 @@ pairs when rolled and $13$ when held, and in no stablecoin pair.
 The realised break-even confirms the rule and checks the model. For a daily-rolled book the marginal
 log growth of the first unit of debt is $\E[1-R_2/R_1]$, so leverage pays at the margin if and only if
 $\hat\nu>\hat\nu^\star$, the realised counterpart of \eqref{eq:kelly-breakeven}; this sorts all $37$
-pairs correctly. For WBTC/WETH, $\hat\nu^\star=-0.023$ (daily; $-0.026$ four-hourly), against the
-daily full-history model's $-0.019$; the headline model's $-0.0005$ is closer to zero, as is the
-model-free value on its own four-hourly sample ($-0.006$). The agreement comes from the estimator's
+pairs correctly. For WBTC/WETH, $\hat\nu^\star=-0.023$, against the daily full-history model's
+$-0.019$; the headline model's $-0.0005$ is closer to zero, as is the same statistic computed from
+four-hourly instead of daily returns ($-0.006$). The agreement comes from the estimator's
 second-moment penalty. Fitted without it (Appendix~\ref{sec:common}), the daily model understates both legs' variances (WBTC
 $0.15$ against $0.21$ per year) and, by much more, their covariance ($0.11$ against $0.24$;
 correlation $0.50$ against $0.81$), so it overstates the spread variance ($0.23$ against $0.14$),
@@ -1922,7 +1933,11 @@ Table~\ref{tab:barrier} (script \texttt{chainlink\_validation.py}). The headline
 is close to the four-hourly sample value ($0.394$) and exceeds the daily value over the same history
 ($0.358$, EWM-de-meaned), through noise or short-horizon mean reversion. Variance ratios
 \citep{LoMacKinlay1988} relative to four-hourly returns are $0.86$-$0.92$ from one day to one month
-over the full sample but vary by period ($0.33$ at one month in 2023, $1.56$ in 2025).
+over the full sample but vary by period ($0.33$ at one month in 2023, $1.56$ in 2025). The same
+sampling effect moves the model-free break-even: from four-hourly returns it is $-0.006$ over the full
+history against $-0.023$ from daily ones, with the gap in 2023-2024 ($+0.054$ and $+0.016$ against
+$+0.037$ and $+0.003$), when snapshots were sparse; from 2024 onward it is $-0.025$ (script
+\texttt{breakeven\_4h\_trace.py}).
 
 \paragraph{Full-history calibrations.} Table~\ref{tab:fullhist} compares the headline fit
 (four-hourly bars over the full history) with the same pipeline applied to daily bars over the same
