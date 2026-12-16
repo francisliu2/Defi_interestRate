@@ -72,8 +72,8 @@
 \author[lgt]{Francis Liu}
 \author[ase,cardo]{Andrei-Theodor Ginavar\corref{cor1}}
 \ead{ginavarandrei19@stud.ase.ro}
-\author[ase]{Daniel Traian Pele}
-\author[hdl]{Wolfgang Karl H\"ardle}
+\author[ase,ief]{Daniel Traian Pele}
+\author[ase_u,ida,hu]{Wolfgang Karl H\"ardle}
 \cortext[cor1]{Corresponding author.}
 \nonumnote{\pending{ORCIDs of all authors; e-mails of Liu, Pele and H\"ardle}}
 
@@ -83,27 +83,44 @@
 \affiliation[ase]{organization={Department of Statistics and Econometrics, Bucharest University of Economic Studies},
             city={Bucharest},
             country={Romania}}
-\affiliation[cardo]{organization={Cardo AI [PENDING: legal name]},
+\affiliation[cardo]{organization={Cardo S.r.l.},
             city={Milan},
             country={Italy}}
-\affiliation[hdl]{organization={[PENDING: H\"ardle's affiliation, as he wants it printed]}}
+\affiliation[ief]{organization={Institute for Economic Forecasting, Romanian Academy},
+            city={Bucharest},
+            country={Romania}}
+\affiliation[ase_u]{organization={Bucharest University of Economic Studies},
+            city={Bucharest},
+            country={Romania}}
+\affiliation[ida]{organization={Institute for Digital Assets (IDA), Bucharest University of Economic Studies},
+            city={Bucharest},
+            country={Romania}}
+\affiliation[hu]{organization={Humboldt-Universit\"at zu Berlin},
+            city={Berlin},
+            country={Germany}}
 
 \begin{abstract}
-We develop a semi-analytic evaluation map for leveraged long-short positions on DeFi lending
-protocols, which are liquidated when a health factor falls below one. Under bivariate Kou
-jump-diffusion, a change of numeraire reduces every admissible killed payoff moment to a
-one-dimensional killed expectation of the log price ratio, whose Laplace transform solves a
-$3\times3$ system; bivariate tilts of the same system give the joint law of both legs at
-liquidation, hence exact recovery under jump overshoot and a closed-form probability of bad debt.
-The map matches bridge-corrected Monte Carlo at two to three orders of magnitude less run time.
-Under the usual sizing objectives the leverage decision reduces to a break-even drift that
-liquidation leaves unchanged at the margin, that before costs is the same for static and
-rebalanced books, and that can be estimated without a model. For WBTC/WETH over the full Aave v3
-history (2023-2026) it is within a few percent per year of zero and changes sign from year to year,
-against a drift standard error of about $0.2$, so the data cannot tell an investor whether to lever; a replay of $37$ Aave v3 pairs over
-2023-2026 agrees. A characteristic-function fit that does not also match the legs' second moments
-overstates liquidation probabilities out of sample and gives the break-even the wrong sign; the
-estimator used here penalises that misfit.
+Decentralized finance (DeFi) replaces traditional financial intermediaries with open,
+smart-contract-based markets on public blockchains, and has grown into a multi-billion-dollar
+ecosystem for permissionless trading, liquidity provision and collateralised borrowing. On
+overcollateralised lending protocols such as Aave and Compound, investors can construct leveraged
+long-short positions by depositing one crypto asset as collateral, borrowing a second and selling it
+short, subject to automated liquidation whenever the position's health factor falls below one.
+Evaluating and sizing such positions requires accounting for sudden price jumps that can breach the
+liquidation threshold and leave negative residual equity. We develop a semi-analytic evaluation map
+for these leveraged long-short positions under a bivariate Kou jump-diffusion: a change of numeraire
+reduces every admissible killed payoff moment to a one-dimensional killed expectation of the log
+price ratio, whose Laplace transform solves a $3\times3$ system; bivariate tilts of the same system
+give the joint law of both legs at liquidation, hence exact recovery under jump overshoot and a
+closed-form probability of bad debt. The map matches bridge-corrected Monte Carlo at two to three
+orders of magnitude less run time. Under the usual sizing objectives the leverage decision reduces to
+a break-even drift that liquidation leaves unchanged at the margin, that before costs is the same for
+static and rebalanced books, and that can be estimated without a model. For WBTC/WETH over the full
+Aave v3 history (2023-2026) it is within a few percent per year of zero and changes sign from year to
+year, against a drift standard error of about $0.2$, so the data cannot tell an investor whether to
+lever; a replay of $37$ Aave v3 pairs over 2023-2026 agrees. A characteristic-function fit that does
+not also match the legs' second moments overstates liquidation probabilities out of sample and gives
+the break-even the wrong sign; the estimator used here penalises that misfit.
 \end{abstract}
 
 \begin{keyword}
@@ -2166,8 +2183,14 @@ $j=0,1,2$, gives a system for the weights, nonsingular when $r_1\neq r_2$.
 \end{proof}
 
 \paragraph{Acknowledgements.} Andrei-Theodor Ginavar has received funding from the European
-Union's Horizon Europe research and innovation programme under the Marie Sk\l{}odowska-Curie grant
-agreement No.~101119635.
+Union's Horizon Europe research and innovation programme under the Marie Sk\l{}odowska-Curie Actions
+(MSCA) Doctoral Network on Digital Finance, grant agreement No.~101119635.
+Daniel Traian Pele and Wolfgang Karl H\"ardle acknowledge support from the project ``IDA --
+Institute for Digital Assets'', financed by the European Union -- NextGenerationEU and the Romanian
+Government under Romania's National Recovery and Resilience Plan (PNRR), Pillar~III, Component~9,
+Investment~8, call PNRR-III-C9-2022-I8, project code CF~166/15.11.2022, contract
+No.~760046/23.05.2023. The content of this material does not necessarily reflect the official
+position of the European Union or the Government of Romania.
 % PENDING (Liu): ASE co-financing sentence, needed for the CSUD conference-fee claim:
 % This paper was co-financed by The Bucharest University of Economic Studies during the PhD program.
 % PENDING (Liu): competing-interests, generative-AI-use, CRediT and data/code availability statements.
@@ -2179,7 +2202,7 @@ and \texttt{results/README.md} maps each result to its script and data.\par}
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships
 that could have appeared to influence the work reported in this paper.
-\pending{each author to confirm, in particular Liu (LGT Bank) and Ginavar (Cardo AI)}
+\pending{each author to confirm, in particular Liu (LGT Bank) and Ginavar (Cardo S.r.l.)}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
 During the preparation of this work the authors used Claude (Anthropic) in order to assist with code,
