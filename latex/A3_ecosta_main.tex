@@ -100,27 +100,21 @@
             country={Germany}}
 
 \begin{abstract}
-Decentralized finance (DeFi) replaces traditional financial intermediaries with open,
-smart-contract-based markets on public blockchains, and has grown into a multi-billion-dollar
-ecosystem for permissionless trading, liquidity provision and collateralised borrowing. On
-overcollateralised lending protocols such as Aave and Compound, investors can construct leveraged
-long-short positions by depositing one crypto asset as collateral, borrowing a second and selling it
-short, subject to automated liquidation whenever the position's health factor falls below one.
-Evaluating and sizing such positions requires accounting for sudden price jumps that can breach the
-liquidation threshold and leave negative residual equity. We develop a semi-analytic evaluation map
-for these leveraged long-short positions under a bivariate Kou jump-diffusion: a change of numeraire
-reduces every admissible killed payoff moment to a one-dimensional killed expectation of the log
-price ratio, whose Laplace transform solves a $3\times3$ system; bivariate tilts of the same system
-give the joint law of both legs at liquidation, hence exact recovery under jump overshoot and a
-closed-form probability of bad debt. The map matches bridge-corrected Monte Carlo at two to three
-orders of magnitude less run time. Under the usual sizing objectives the leverage decision reduces to
-a break-even drift that liquidation leaves unchanged at the margin, that before costs is the same for
-static and rebalanced books, and that can be estimated without a model. For WBTC/WETH over the full
-Aave v3 history (2023-2026) it is within a few percent per year of zero and changes sign from year to
-year, against a drift standard error of about $0.2$, so the data cannot tell an investor whether to
-lever; a replay of $37$ Aave v3 pairs over 2023-2026 agrees. A characteristic-function fit that does
-not also match the legs' second moments overstates liquidation probabilities out of sample and gives
-the break-even the wrong sign; the estimator used here penalises that misfit.
+Decentralized finance (DeFi) is an alternative to traditional financial intermediaries built on open,
+smart-contract markets on public blockchains, growing into a multi-billion-dollar system for
+permissionless trading and collateralised borrowing. On lending protocols such as Aave and Compound,
+investors build leveraged long-short positions by depositing one crypto asset as collateral,
+borrowing a second and selling it short, subject to automated liquidation if the health factor falls
+below one. We develop a semi-analytic evaluation map for these positions under bivariate Kou
+jump-diffusion: a change of numeraire reduces every admissible killed payoff moment to a
+unidimensional Laplace transform solving a $3\times3$ system, while bivariate tilts yield exact
+recovery under jump overshoot and a closed-form bad-debt probability, matching bridge-corrected
+Monte Carlo two to three orders of magnitude faster. Under standard sizing objectives, leverage
+reduces to a model-free break-even drift unchanged at the margin by liquidation or rebalancing. Over
+the full Aave v3 history (2023-2026), WBTC/WETH's break-even lies within a few percent of zero
+against a $0.2$ standard error, so the data cannot justify leverage; a $37$-pair replay serves as
+confirmation, and penalising leg second-moment misfit corrects the overstatement of liquidation risk
+in plain characteristic-function fits.
 \end{abstract}
 
 \begin{keyword}
