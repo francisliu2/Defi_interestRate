@@ -1518,7 +1518,25 @@ in every calibration. Under the daily calibration, with $R_i$ the legs' gross re
 swap, $L(L-1)|R_1-R_2|$ per unit of equity, raises the break-even by $\kappa\E|1-R_2/R_1|/\Delta$: at $10$\,bp,
 $0.5\%$ a year for daily and $0.1\%$ for monthly resets, leaving the optimum at $1.8$; at $30$\,bp daily
 resets optimise at $1.6$. The realised cost effect matches ($-0.009$ against the model's $-0.010$ for
-daily resets at $L=2$; script \texttt{rebalancing\_policies.py}).
+daily resets at $L=2$; script \texttt{rebalancing\_policies.py}). In practice, dynamic rebalancing
+therefore fails on both fronts: it cannot lower the break-even hurdle below the static book's, and
+each reset incurs swap fees, slippage and gas that actively push the hurdle higher and erode net
+growth.
+
+\begin{remark}[Value added over a diffusion-only baseline]\label{rem:jumps-vs-diffusion}
+Comparing the fitted Kou model with a diffusion-only (GBM) baseline of equal total spread variance
+separates where jumps are dispensable from where they are structurally essential. For first-order
+liquidation-budget sizing ($5\%$-budget $H_0=1.240$ under Kou vs.\ $1.247$ under GBM; Table~\ref{tab:kappa-stress})
+and rolling out-of-sample liquidation Brier scores ($0.206$-$0.210$ vs.\ $0.213$ at $h_0=0.10$;
+Table~\ref{tab:barrier}), a variance-matched GBM performs similarly. By contrast, jumps account for
+$73\%$ of the spread variance and cut out-of-sample spread ECF misfit by $4.5\times$, and they are
+indispensable for every tail-risk and sizing-boundary quantity that GBM sets identically to zero:
+liquidation overshoot ($-3.9\%$ on the full history, $-9.1\%$ in March 2020, and $-43\%$ to $-106\%$
+under jump stress; Tables~\ref{tab:overshoot} and~\ref{tab:kappa-stress}), positive bad-debt
+probability ($10^{-9}$ to $3\times10^{-4}$ across regimes, and $27\%$ at $20\times$ stress),
+single-jump liquidation of continuously rebalanced books, and the $+0.0416$ unhedged-jump offset in
+$\nu^\star_{\mathrm{Kelly}}$ that nearly cancels the $-0.0421$ diffusive hedge.
+\end{remark}
 
 \begin{figure}[ht]
 \centering
@@ -1656,7 +1674,9 @@ under Kou dynamics by a $3\times3$ barrier system; bivariate tilts of the same s
 recovery under jump overshoot, the probability of bad debt and the expected log of terminal wealth.
 
 Applied to sizing, every usual objective hinges on one break-even drift, which liquidation leaves
-unchanged at the margin and which, before trading costs, is the same for static and rebalanced books. Its Kelly form can be
+unchanged at the margin and which, before trading costs, is the same for static and rebalanced books;
+once swap, slippage and gas costs are included, dynamic rebalancing actively raises the break-even
+hurdle and erodes net growth rather than rescuing leverage. Its Kelly form can be
 estimated without a model: for WBTC/WETH it is $-2.3\%$ per year over 2023-2026 (the full-history
 model's is $-0.05\%$) but has changed sign from year to year, against a drift standard error several times the gap, so the data cannot tell an
 investor whether to lever. Ex post, leverage rarely paid: replayed under Aave's rules, it beat the
