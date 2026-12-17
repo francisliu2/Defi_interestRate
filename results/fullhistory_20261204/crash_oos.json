@@ -1,0 +1,376 @@
+{
+  "frozen_params_file": "results/fullhistory_20261204/params_WBTC_WETH_benchmark.json",
+  "b": 0.78,
+  "window": [
+    "2026-10-13 08:00:00",
+    "2026-12-03 15:00:00"
+  ],
+  "n_hours": 1232,
+  "legs": {
+    "WBTC_return": -0.36521500894772185,
+    "WETH_return": -0.37457498911307674,
+    "WBTC_max_drawdown": 0.3939505501896631,
+    "WETH_max_drawdown": 0.4056344051725119,
+    "spread_logchange_incl_carry": 0.012077005578742972,
+    "spread_min_logchange": -0.005122667719614837
+  },
+  "frozen_model": {
+    "kelly_breakeven": {
+      "diffusion_part": -0.04211437877656793,
+      "jump_part": 0.0416441471405877,
+      "nu_star": -0.0004702316359802283
+    },
+    "nu_model": 0.10269284908284332,
+    "p_liq_one_month": {
+      "p_liq<=0.01": 0.009999999999259046,
+      "p_liq<=0.05": 0.049999999996372835,
+      "p_liq<=0.10": 0.09999999999793341,
+      "p_liq<=0.20": 0.19999999999541362,
+      "mean-variance a=0.5 @ sample drift": 0.002110923946028964,
+      "mean-variance a=1.0 @ sample drift": 4.307454178897885e-07,
+      "mean-variance a=2.0 @ sample drift": -2.521383102305208e-11,
+      "kelly @ sample drift": 4.307454178897885e-07,
+      "fixed L0=1.25": -2.521383102305208e-11,
+      "fixed L0=2.0": 0.0002262365815991485,
+      "fixed H0=1.16 (paper example)": 0.15681747449837447
+    }
+  },
+  "books": {
+    "p_liq<=0.01": {
+      "H0": 1.341466147405897,
+      "L0": 2.3892199976860224,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.3346118332516328,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.967947308908085,
+      "W_end": 0.6453741068450187,
+      "max_drawdown_one_month": 0.11460084358341782,
+      "max_drawdown_end": 0.39150445362544595,
+      "model_P_drawdown_at_least": 0.1233,
+      "model_P_W_end_at_most": 0.0582,
+      "model_P_liq_by_end": 0.0337
+    },
+    "p_liq<=0.05": {
+      "H0": 1.239844466529613,
+      "L0": 2.6962256953673043,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.2335093953893879,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.9880966117248198,
+      "W_end": 0.6477135608676461,
+      "max_drawdown_one_month": 0.11701443744666573,
+      "max_drawdown_end": 0.3910694590538347,
+      "model_P_drawdown_at_least": 0.1811,
+      "model_P_W_end_at_most": 0.09955,
+      "model_P_liq_by_end": 0.10895
+    },
+    "p_liq<=0.10": {
+      "H0": 1.1925227393821718,
+      "L0": 2.8908048588259465,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.1864294618830444,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 1.0008671710856603,
+      "W_end": 0.6491962988432305,
+      "max_drawdown_one_month": 0.11858934840941937,
+      "max_drawdown_end": 0.39083862226299226,
+      "model_P_drawdown_at_least": 0.19675,
+      "model_P_W_end_at_most": 0.1185,
+      "model_P_liq_by_end": 0.1808
+    },
+    "p_liq<=0.20": {
+      "H0": 1.1416374185770009,
+      "L0": 3.156856453265276,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.135804143147485,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 1.0183285868890841,
+      "W_end": 0.6512236731803798,
+      "max_drawdown_one_month": 0.12101295913253396,
+      "max_drawdown_end": 0.3907274748694288,
+      "model_P_drawdown_at_least": 0.1788,
+      "model_P_W_end_at_most": 0.1022,
+      "model_P_liq_by_end": 0.29385
+    },
+    "mean-variance a=0.5 @ sample drift": {
+      "H0": 1.4333798818575012,
+      "L0": 2.193792496001758,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.4260559281135676,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.9551210716756996,
+      "W_end": 0.643884904337051,
+      "max_drawdown_one_month": 0.11304847773081594,
+      "max_drawdown_end": 0.39178423173116594,
+      "model_P_drawdown_at_least": 0.08605,
+      "model_P_W_end_at_most": 0.03845,
+      "model_P_liq_by_end": 0.0107
+    },
+    "mean-variance a=1.0 @ sample drift": {
+      "H0": 1.9068149289638594,
+      "L0": 1.6922166009259691,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.8970719260692772,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.9222017979560675,
+      "W_end": 0.6400627806623098,
+      "max_drawdown_one_month": 0.11034126801157518,
+      "max_drawdown_end": 0.3925127604801375,
+      "model_P_drawdown_at_least": 0.01625,
+      "model_P_W_end_at_most": 0.0082,
+      "model_P_liq_by_end": 0.0
+    },
+    "mean-variance a=2.0 @ sample drift": {
+      "H0": 3.3320127719279347,
+      "L0": 1.3056411035947693,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 3.3149876219836143,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.8968301947054254,
+      "W_end": 0.6371169864665954,
+      "max_drawdown_one_month": 0.12434069918662283,
+      "max_drawdown_end": 0.39308476290236805,
+      "model_P_drawdown_at_least": 0.0029,
+      "model_P_W_end_at_most": 0.0018,
+      "model_P_liq_by_end": 0.0
+    },
+    "kelly @ sample drift": {
+      "H0": 1.9068149289638594,
+      "L0": 1.6922166009259691,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.8970719260692772,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.9222017979560675,
+      "W_end": 0.6400627806623098,
+      "max_drawdown_one_month": 0.11034126801157518,
+      "max_drawdown_end": 0.3925127604801375,
+      "model_P_drawdown_at_least": 0.01625,
+      "model_P_W_end_at_most": 0.0082,
+      "model_P_liq_by_end": 0.0
+    },
+    "fixed L0=1.0": {
+      "H0": null,
+      "L0": 1.0,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": null,
+      "t_min_HF": null,
+      "W_one_month": 0.8767704525049227,
+      "W_end": 0.6347879309647415,
+      "max_drawdown_one_month": 0.1401086276380703,
+      "max_drawdown_end": 0.39394819576197326,
+      "model_P_drawdown_at_least": 0.00165,
+      "model_P_W_end_at_most": 0.00095,
+      "model_P_liq_by_end": 0.0
+    },
+    "fixed L0=1.25": {
+      "H0": 3.9000000000000004,
+      "L0": 1.25,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 3.88007267999023,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.8931783750360972,
+      "W_end": 0.6366929884606582,
+      "max_drawdown_one_month": 0.12708769153289,
+      "max_drawdown_end": 0.39316786128113934,
+      "model_P_drawdown_at_least": 0.00235,
+      "model_P_W_end_at_most": 0.00145,
+      "model_P_liq_by_end": 0.0
+    },
+    "fixed L0=2.0": {
+      "H0": 1.56,
+      "L0": 2.0,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.5520290719960919,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 0.9424021426296205,
+      "W_end": 0.6424081609484087,
+      "max_drawdown_one_month": 0.11149665491798944,
+      "max_drawdown_end": 0.39206391196650336,
+      "model_P_drawdown_at_least": 0.05165,
+      "model_P_W_end_at_most": 0.02245,
+      "model_P_liq_by_end": 0.00205
+    },
+    "fixed H0=1.16 (paper example)": {
+      "H0": 1.16,
+      "L0": 3.052631578947369,
+      "liquidated": false,
+      "t_liq": null,
+      "min_HF": 1.1540728996894016,
+      "t_min_HF": "2026-11-04 21:00:00",
+      "W_one_month": 1.0114881322345655,
+      "W_end": 0.6504294556680583,
+      "max_drawdown_one_month": 0.12006688482655137,
+      "max_drawdown_end": 0.39077086207358036,
+      "model_P_drawdown_at_least": 0.1925,
+      "model_P_W_end_at_most": 0.11505,
+      "model_P_liq_by_end": 0.2478
+    }
+  },
+  "rolling_30d": {
+    "p_liq<=0.01": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 0.009999999999259046
+    },
+    "p_liq<=0.05": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 0.049999999996372835
+    },
+    "p_liq<=0.10": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 0.09999999999793341
+    },
+    "p_liq<=0.20": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 0.19999999999541362
+    },
+    "mean-variance a=0.5 @ sample drift": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 0.002110923946028964
+    },
+    "mean-variance a=1.0 @ sample drift": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 4.307454178897885e-07
+    },
+    "mean-variance a=2.0 @ sample drift": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": -2.521383102305208e-11
+    },
+    "kelly @ sample drift": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 4.307454178897885e-07
+    },
+    "fixed L0=1.25": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": -2.521383102305208e-11
+    },
+    "fixed L0=2.0": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 0.0002262365815991485
+    },
+    "fixed H0=1.16 (paper example)": {
+      "n_windows": 22,
+      "realised_liq_freq": 0.0,
+      "model_p_liq": 0.15681747449837447
+    }
+  },
+  "tails": {
+    "WBTC_logret": {
+      "realised": -0.4544643028534972,
+      "model_P_at_most": 0.00095,
+      "model_q01": -0.3293678123680872,
+      "model_q50": 0.05871827906972918
+    },
+    "WETH_logret": {
+      "realised": -0.4665413084322402,
+      "model_P_at_most": 0.0108,
+      "model_q01": -0.47236211769598757,
+      "model_q50": 0.03134627176055155
+    },
+    "spread_logret": {
+      "realised": 0.012077005578742972,
+      "model_P_at_most": 0.45705,
+      "model_q01": -0.3243347067349368,
+      "model_q50": 0.02908121844089926
+    },
+    "spread_min": {
+      "realised": -0.005122667719614837,
+      "model_P_at_most": 0.8999,
+      "model_q01": -0.36375797791386966,
+      "model_q50": -0.07845847776204112
+    },
+    "WBTC_min": {
+      "realised": -0.491278186423027,
+      "model_P_at_most": 0.00095,
+      "model_q01": -0.36998782317686596,
+      "model_q50": -0.07757661226354076
+    },
+    "WETH_min": {
+      "realised": -0.515265938837084,
+      "model_P_at_most": 0.0109,
+      "model_q01": -0.5216425105192457,
+      "model_q50": -0.12496474067987368
+    }
+  },
+  "large_moves": {
+    "WBTC": {
+      "threshold_4h": 0.0334018998546773,
+      "in_sample_count": 104,
+      "in_sample_years": 3.643835616438356,
+      "oos_count": 5,
+      "oos_years": 0.14063926940639268,
+      "model_expected_count_oos": 1.0957,
+      "model_P_count_at_least_oos": 0.005,
+      "calibrated_lambda_per_year": 414.32377173861335,
+      "lambda_times_window": 58.27019255501959
+    },
+    "WETH": {
+      "threshold_4h": 0.04506489820639593,
+      "in_sample_count": 88,
+      "in_sample_years": 3.643835616438356,
+      "oos_count": 3,
+      "oos_years": 0.14063926940639268,
+      "model_expected_count_oos": 1.16105,
+      "model_P_count_at_least_oos": 0.1121,
+      "calibrated_lambda_per_year": 283.88975382777033,
+      "lambda_times_window": 39.92604757029829
+    }
+  },
+  "refit_including_crash": {
+    "params_file": "results/fullhistory_20261204/params_refit_to20261203_benchmark.json",
+    "params": {
+      "mu1": 0.35215614846338966,
+      "sigma1": 0.396700022440947,
+      "lam1": 422.04883137091343,
+      "p1": 0.0010000000000000005,
+      "eta1_pos": 0.00998785035715145,
+      "eta1_neg": 0.006869953590597578,
+      "mu2": 0.2369098410269287,
+      "sigma2": 0.5233473121854693,
+      "lam2": 285.0602657468149,
+      "p2": 0.0010000000000000005,
+      "eta2_pos": 0.01417773732622427,
+      "eta2_neg": 0.011499775055760228,
+      "rho": 0.9490054502843669
+    },
+    "kelly_breakeven": {
+      "diffusion_part": -0.03965390781267056,
+      "jump_part": 0.039884508081388,
+      "nu_star": 0.0002306002687174416
+    },
+    "nu_model": 0.11524630743646097,
+    "p_liq_one_month": {
+      "p_liq<=0.01": 0.004343260597147736,
+      "p_liq<=0.05": 0.03450701038669812,
+      "p_liq<=0.10": 0.08058761913287171,
+      "p_liq<=0.20": 0.1821792328300802,
+      "mean-variance a=0.5 @ sample drift": 0.0005256618162197135,
+      "mean-variance a=1.0 @ sample drift": 1.7169463628619042e-09,
+      "mean-variance a=2.0 @ sample drift": -2.521383102305208e-11,
+      "kelly @ sample drift": 1.7169463628619042e-09,
+      "fixed L0=1.25": -2.521383102305208e-11,
+      "fixed L0=2.0": 2.205594742554773e-05,
+      "fixed H0=1.16 (paper example)": 0.13738410535904977
+    }
+  }
+}

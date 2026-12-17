@@ -208,3 +208,9 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
+# Local derived data panels (not committed; ~61 MB; rebuilt from the public
+# The Graph subgraphs / on-chain logs, see README "Data provenance")
+data/AAVE/
+data/AAVE_full/
+data/cex_stress/
+data/chainlink/

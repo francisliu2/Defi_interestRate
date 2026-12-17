@@ -35,6 +35,8 @@ from .frequency_grid import StandardizedCalibrationGrid
 from .initializer import initialize, build_multistart_cloud, pot_anchors, _lambda_from_moments
 from .ecf_objective import (
     empirical_cf,
+    model_second_moments,
+    sample_second_moments,
     objective_by_group,
     objective_by_group_shape,
     objective_shape_unc,
@@ -100,6 +102,9 @@ class ECFCalibrationResult:
     scale_info: dict
     drift_mode: str = "free"
     diagnostics: dict = field(default_factory=dict)
+    moment_weight: float = 0.0
+    moment_target: dict = field(default_factory=dict)
+    moment_model: dict = field(default_factory=dict)
 
 
 def calibrate_ecf(
@@ -119,6 +124,7 @@ def calibrate_ecf(
     max_moment_order: int = 4,
     moment_anchor_weight: float = 0.05,
     eta_anchor_weight: float = 0.02,
+    moment_weight: float = 1.0,
     drift_mode: str = "free",
     seed: int | None = None,
     run_diagnostics: bool = True,
@@ -152,6 +158,8 @@ def calibrate_ecf(
     max_moment_order   : K such that both K*eta1_pos < 1 and
                          K*eta2_pos < 1 are enforced.
     moment_anchor_weight : Weight of the log-lambda POT soft penalty.
+    moment_weight      : Weight of the relative penalty tying the model's annualised
+                         variances and covariance to the sample's (0 disables it).
     eta_anchor_weight    : Weight of the log-eta POT soft penalty (lambda-eta
                            degeneracy guard; default 0.02).
     drift_mode           : ``"free"`` estimates both price-growth exponents.
@@ -247,11 +255,12 @@ def calibrate_ecf(
             if drift_mode == "zero_expected_log_return"
             else objective_unc_pot_anchored
         )
+        moment_target = sample_second_moments(r1, r2, dt_years) if moment_weight > 0 else None
         opt_args = (phi_hat, dt_years, freqs, weights,
                     log_lam1_anch, log_lam2_anch, moment_anchor_weight,
                     eta_anch["log_ep1"], eta_anch["log_en1"],
                     eta_anch["log_ep2"], eta_anch["log_en2"],
-                    eta_anchor_weight, bounds)
+                    eta_anchor_weight, bounds, moment_target, moment_weight)
     else:
         obj_fn = (
             objective_shape_unc
@@ -259,6 +268,7 @@ def calibrate_ecf(
             else objective_unc
         )
         opt_args = (phi_hat, dt_years, freqs, weights, bounds)
+        moment_target = None
 
     best_fun  = np.inf
     best_res  = None
@@ -317,6 +327,9 @@ def calibrate_ecf(
         groups             = groups,
         scale_info         = scale_info,
         drift_mode         = drift_mode,
+        moment_weight      = float(moment_weight if moment_target is not None else 0.0),
+        moment_target      = dict(moment_target) if moment_target is not None else {},
+        moment_model       = model_second_moments(params_to_theta(best_params)),
     )
 
     if run_diagnostics:

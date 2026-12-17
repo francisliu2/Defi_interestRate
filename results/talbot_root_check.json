@@ -1,0 +1,92 @@
+{
+  "benchmark|k=0|h0=0.07": {
+    "nodes": 32,
+    "violations": 1,
+    "min_distance_to_axis": -15.176173170791941
+  },
+  "benchmark|k=0|h0=0.25": {
+    "nodes": 32,
+    "violations": 1,
+    "min_distance_to_axis": -15.176173170791941
+  },
+  "benchmark|k=1|h0=0.07": {
+    "nodes": 32,
+    "violations": 1,
+    "min_distance_to_axis": -17.08521210809019
+  },
+  "benchmark|k=1|h0=0.25": {
+    "nodes": 32,
+    "violations": 1,
+    "min_distance_to_axis": -17.08521210809019
+  },
+  "benchmark|k=2|h0=0.07": {
+    "nodes": 32,
+    "violations": 2,
+    "min_distance_to_axis": -18.993662626492664
+  },
+  "benchmark|k=2|h0=0.25": {
+    "nodes": 32,
+    "violations": 2,
+    "min_distance_to_axis": -18.993662626492664
+  },
+  "daily_full|k=0|h0=0.07": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 10.968909613412222
+  },
+  "daily_full|k=0|h0=0.25": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 10.968909613412222
+  },
+  "daily_full|k=1|h0=0.07": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 12.412964851180732
+  },
+  "daily_full|k=1|h0=0.25": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 12.412964851180732
+  },
+  "daily_full|k=2|h0=0.07": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 13.857604835089717
+  },
+  "daily_full|k=2|h0=0.25": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 13.857604835089717
+  },
+  "4h_2024|k=0|h0=0.07": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 20.45033708596003
+  },
+  "4h_2024|k=0|h0=0.25": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 20.45033708596003
+  },
+  "4h_2024|k=1|h0=0.07": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 19.301817408842396
+  },
+  "4h_2024|k=1|h0=0.25": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 19.301817408842396
+  },
+  "4h_2024|k=2|h0=0.07": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 18.15383081352246
+  },
+  "4h_2024|k=2|h0=0.25": {
+    "nodes": 32,
+    "violations": 0,
+    "min_distance_to_axis": 18.15383081352246
+  }
+}

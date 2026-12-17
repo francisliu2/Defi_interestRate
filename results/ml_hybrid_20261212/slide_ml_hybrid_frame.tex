@@ -1,0 +1,45 @@
+% Drop-in Beamer frame for latex/cfe2026_talk_slides.tex (CFE-CMStatistics 2026, session CO044)
+% Generated reproducibly by jobs/ml_hybrid_extension.py from results/ml_hybrid_20261212/ml_hybrid_results.json
+\begin{frame}{Can ML Replace the $3\times 3$ Resolvent? Walk-Forward Test}
+  \small
+  \vspace{-0.4em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.57\textwidth}
+      \includegraphics[width=\linewidth]{../results/ml_hybrid_20261212/fig_ml_hybrid_brier.pdf}
+      \vspace{0.5em}
+      {\scriptsize\color{muted}\textbf{Walk-forward protocol (zero lookahead):} 33 OOS months
+      (2024-01--2026-09). For each month $m$, ML trains strictly on daily windows ending $\le m$
+      ($18$ lagged vol, correlation, jump \& Aave carry features). Base Kou jump template
+      calibrated strictly on 2023 data; paired bootstrap $p$-values ($10{,}000$ draws).}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \vspace{0.2em}
+      \begin{tabular}{lccc}
+        \toprule
+        \scriptsize Model & \scriptsize $0.05$ & \scriptsize $0.10$ & \scriptsize $0.15$ \\
+        \midrule
+        \scriptsize Static Kou (paper) & \scriptsize \textbf{0.274} & \scriptsize 0.210 & \scriptsize 0.081 \\
+        \scriptsize Direct GBDT clf & \scriptsize \alert{0.412} & \scriptsize \alert{0.314} & \scriptsize \alert{0.128} \\
+        \scriptsize GBDT $\to 3\times3$ Kou & \scriptsize 0.309 & \scriptsize 0.216 & \scriptsize 0.092 \\
+        \scriptsize RF $\to 3\times3$ Kou & \scriptsize 0.292 & \scriptsize \textbf{0.208} & \scriptsize 0.090 \\
+        \scriptsize HAR-Ridge $\to$ Kou & \scriptsize 0.282 & \scriptsize 0.226 & \scriptsize \textbf{0.080} \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.5em}
+      \begin{itemize}\scriptsize
+        \item \alert{ML cannot fix drift}: walk-forward $R^2_{\mathrm{OOS}}=-0.94$ (GBDT), $-1.02$ (Ridge)
+        \item \alert{Pure ML fails calibration}: direct GBDT inflates Brier $+50$--$58\%$ and cannot price overshoot or bad debt
+        \item \textbf{Hybrid ML $\to 3\times3$ Kou} cuts GBDT Brier by $25$--$31\%$ ($p=0.065$ at $h_0=0.05$, $p=0.004$ at $0.10$)
+        \item \textbf{Next step}: train ML state layer cross-sectionally ($37$ pairs) with perp funding \& implied vol
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Since this is an ML-in-finance session, we tested directly whether gradient boosting can replace or
+  improve the analytical map, strictly walk-forward over the same 33 months with zero lookahead. Three findings.
+  First, ML cannot beat Merton's blur on drift: OOS R-squared is minus 0.94 for GBDT and minus 1.02 for Ridge.
+  Second, pure ML classifiers for liquidation suffer severe overconfidence, inflating Brier error by over 50
+  percent, and cannot output recovery or bad debt. Third, a physics-informed hybrid—feeding ML volatility
+  forecasts into our 3x3 Kou resolvent—cuts GBDT's Brier error by 25 to 31 percent and matches the static Kou
+  frontier. On one pair, the analytical barrier physics does the heavy lifting; ML's real upside is as a
+  cross-sectional state-input layer across all 37 pairs.}
+\end{frame}
