@@ -48,6 +48,7 @@
 \newcommand{\liq}{p_{\mathrm{liq}}}
 \newcommand{\hf}{H}
 \newcommand{\diff}{\mathrm{d}}
+\newcommand{\defeq}{\mathrel{\overset{\mathrm{def}}{=}}}
 \usepackage{appendixnumberbeamer}
 \newcommand{\FH}{../results/fullhistory_20261204/figures/}
 \ifdefined\shownotes\setbeameroption{show notes on second screen=right}\fi
@@ -58,29 +59,30 @@
 % frame; notes PDF: pdflatex -jobname=cfe2026_talk_notes '\def\shownotes{}\input{cfe2026_talk_slides}'.
 
 \title[Leveraged DeFi long--short positions]{Evaluating Leveraged DeFi Long--Short Positions under Jump Risk}
-\author[Liu, Ginavar, Pele, H\"ardle]{Francis Liu$^{a}$\qquad \underline{Andrei-Theodor Ginavar}$^{b,c,*}$\qquad Daniel Traian Pele$^{b}$\qquad Wolfgang Karl H\"ardle}
-\institute{CFE-CMStatistics 2026, HTW Berlin, session CO044}
-\date{14 December 2026}
+\author[Liu, Ginavar, Pele, H\"ardle]{Francis Liu$^{a,c}$\qquad \underline{Andrei-Theodor Ginavar}$^{b,c,d,*}$\qquad Daniel Traian Pele$^{b,c,e}$\qquad Wolfgang Karl H\"ardle$^{f,c,g}$}
+\institute{CFE-CMStatistics 2026, HTW Berlin, session CO044 (Extended Mathematical Edition)}
+\date{December 2026}
 
 \begin{document}
 
 % ============================================================ 1
 \begin{frame}
-  \vspace{1.0em}
+  \vspace{0.6em}
   {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
-  \vspace{1.2em}
+  \vspace{0.9em}
   {\usebeamerfont{author}\insertauthor\par}
-  % Author order set 3 Dec 2026 (Liu's reply): Liu, Ginavar (corresponding), Pele, Haerdle.
-  % PENDING (Theo): Haerdle's affiliation(s); TODO: confirm LGT city (Zurich per Theo, 3 Dec) with Liu.
-  % PENDING (Theo): exact legal name of Cardo AI; whether the ASE cotutelle contract
-  % (Art. 4(2), ASE-only affiliation) allows the dual affiliation (Theo checking with Pele).
-  {\usebeamerfont{jointwork}$^{a}$LGT Bank (Schweiz) AG, Zurich, Switzerland\par
-    $^{b}$Department of Statistics and Econometrics, Bucharest University of Economic Studies, Bucharest, Romania\par
-    $^{c}$Cardo AI, Milan, Italy\par}
+  \vspace{0.2em}
+  {\usebeamerfont{jointwork}$^{a}$LGT Bank (Schweiz) AG, Zurich, Switzerland\quad
+    $^{b}$Department of Statistics and Econometrics, Bucharest University of Economic Studies, Romania\par
+    $^{c}$Institute for Digital Assets (IDA), Bucharest University of Economic Studies, Romania\quad
+    $^{d}$Cardo S.r.l., Milan, Italy\par
+    $^{e}$Institute for Economic Forecasting, Romanian Academy, Bucharest, Romania\quad
+    $^{f}$Bucharest University of Economic Studies, Romania\quad
+    $^{g}$Humboldt-Universit\"at zu Berlin, Germany\par}
   \vspace{0.3em}
   {\usebeamerfont{jointwork}Presenter underlined.\quad $^{*}$Corresponding author:
     \href{mailto:ginavarandrei19@stud.ase.ro}{ginavarandrei19@stud.ase.ro}\par}
-  \vspace{0.4em}
+  \vspace{0.3em}
   {\usebeamerfont{date}\insertinstitute\hspace{0.6em}|\hspace{0.6em}\insertdate\par}
   \vfill
   \begin{center}
@@ -89,9 +91,9 @@
       \draw[wine,thick] (0,-0.12) -- (2.4,-0.12);
     \end{tikzpicture}
   \end{center}
-  \vspace{0.4em}
-  {\tiny This project has received funding from the European Union's Horizon Europe research and
-  innovation programme under the Marie Sk\l{}odowska-Curie grant agreement No.~101119635.\par}
+  \vspace{0.3em}
+  {\tiny A.-T.~Ginavar has received funding from the European Union's Horizon Europe programme under MSCA Doctoral Network on Digital Finance, grant agreement No.~101119635.
+  The authors acknowledge support from the project ``IDA -- Institute for Digital Assets'' (EU NextGenerationEU / Romania PNRR, Pillar~III, C9, I8, call PNRR-III-C9-2022-I8, CF~166/15.11.2022, contract No.~760046/23.05.2023).\par}
 \end{frame}
 
 % ============================================================ 2
@@ -120,102 +122,157 @@
 \end{frame}
 
 % ============================================================ 3
-\begin{frame}{The Position: One Knob}
+\begin{frame}{DeFi Lending \& The Position: One Knob}
   \small
-  Supply WBTC ($V_1=n_1S_1$), borrow WETH ($V_2=n_2S_2$), liquidation threshold $b$
+  \textbf{DeFi lending} (Aave v3, Compound): permissionless smart-contract pools replacing banks. Deposit one crypto asset as collateral ($V_{1,t}\defeq n_1S_{1,t}$, WBTC), borrow a second ($V_{2,t}\defeq n_2S_{2,t}$, WETH) and sell it short.
   \[
-    H_t=\frac{b\,V_{1,t}}{V_{2,t}},\qquad \text{liquidation when } H_t<1,\qquad
-    h_0:=\log H_0,\qquad L_0=\frac{H_0}{H_0-b}
+    H_t\defeq \frac{b\,V_{1,t}}{V_{2,t}},\qquad \text{liquidation when } H_t<1,\qquad
+    h_0\defeq \log H_0,\qquad L_0\defeq \frac{H_0}{H_0-b}
   \]
-  Log price ratio $Z_t=X_{1,t}-X_{2,t}$: liquidated at $\tau=\inf\{t:Z_t<-h_0\}$
-  \vspace{0.4em}
-
-  \textbf{Example} ($b=0.78$, $H_0=1.16$):
+  Unit-equity normalisation ($V_{1,0}-V_{2,0}=1$) collapses $(n_1,n_2)$ to one knob $h_0$; with $Z_t\defeq X_{1,t}-X_{2,t}$,
+  \[
+    h_t = \log H_t = h_0 + Z_t,\qquad \tau \defeq \inf\{t\ge 0 : h_t < 0\} = \inf\{t\ge 0 : Z_t < -h_0\}.
+  \]
   \begin{itemize}
-    \item $h_0=0.148$, leverage $L_0=1.16/0.38=3.05\times$ (borrow $2.05$ per unit of equity)
-    \item Liquidated if WBTC falls about $13.8\%$ against WETH
-    \item One-month $\liq=0.157$ under the full-history Kou fit
+    \item \textbf{Concrete example} ($b=0.78$, $H_0=1.16$): $h_0=0.148$, leverage $L_0=1.16/0.38=3.05\times$ (borrow $2.05$ per unit equity); liquidated if WBTC falls $\approx13.8\%$ against WETH ($\liq=0.157$ at $1$ month)
+    \item \textbf{Survivor trap:} $\E[\Pi_T\mid\tau>T]$ \alert{rises} as the buffer thins — conditioning on survival hides ruin. Evaluate unconditional wealth $W_T=\Pi_T+R_\tau\one_{\{\tau\le T\}}$.
   \end{itemize}
-  \vspace{0.4em}
-  \textbf{Trap:} the survival-conditional mean $\E[\Pi_T\mid\tau>T]$ \alert{rises} as the buffer thins:
-  survivor selection rewards leverage. Use unconditional quantities with recovery.
-  \note{One number describes the book: the starting health factor. Liquidation happens when WBTC loses
-  about 14\% against WETH, not when either coin falls in dollars. Warn about the trap: averaging only over
-  survivors makes leverage look good.}
+  \note{Start from the economic mechanism: DeFi lending lets you go leveraged long-short on-chain, governed by one ratio, the health factor. Liquidation depends on the relative price ratio Z, not either coin's USD price alone.}
 \end{frame}
 
-% ============================================================ 4
-\begin{frame}{Price Model: Bivariate Kou}
+% ============================================================ 4a
+\begin{frame}{Price Model: Bivariate Kou Jump-Diffusion (SDE)}
   \small
+  Each asset price $S_{i,t}=S_{i,0}e^{X_{i,t}}$ ($i=1$ WBTC collateral, $i=2$ WETH debt) evolves as a Kou~\cite{Kou2002} double-exponential jump-diffusion:
   \[
-    S_{i,t}=S_{i,0}e^{X_{i,t}},\qquad
-    dX_{i,t}=\mu_i^X\,dt+\sigma_i\,dB_{i,t}+d\Big(\sum_{n=1}^{N_{i,t}}J_i^{(n)}\Big),\qquad
-    d\langle B_1,B_2\rangle_t=\rho\,dt
+    \diff X_{i,t} = \underbrace{\mu_i^X\,\diff t}_{\text{log-price drift}}
+    + \underbrace{\sigma_i\,\diff B_{i,t}}_{\text{continuous diffusion}}
+    + \underbrace{\diff\!\Big(\sum_{n=1}^{N_{i,t}} J_i^{(n)}\Big)}_{\text{compound Poisson jumps}},\qquad
+    \diff\langle B_1,B_2\rangle_t = \rho\,\diff t
   \]
-  Double-exponential jumps (Kou~\cite{Kou2002}), intensity $\lambda_i$:
+  \vspace{-0.4em}
+  \begin{center}
+  \scriptsize
+  \begin{tabular}{@{}l p{0.64\linewidth}@{}}
+  \toprule
+  \textbf{Term} & \textbf{Meaning \& role in the model} \\
+  \midrule
+  $\mu_i^X \defeq \mu_i - \tfrac12\sigma_i^2 - \lambda_i\chi_i$ & Log-price drift: subtracts It\^o convexity ($\tfrac12\sigma_i^2$) and jump compensator ($\lambda_i\chi_i$) so $\E[S_{i,t}]=S_{i,0}e^{\mu_i t}$ \\
+  $\mu_i$ & Expected annualised price growth rate (economic drift input; \alert{not} fitted by ECF) \\
+  $\sigma_i > 0$, $\rho\in(-1,1)$ & Diffusive volatilities and instantaneous Brownian correlation between WBTC and WETH \\
+  $N_{i,t} \sim \text{Poisson}(\lambda_i t)$ & Independent jump-arrival counters (expected $\lambda_i$ jumps per year on leg $i$) \\
+  $J_i^{(n)}$ & i.i.d.\ double-exponential jump sizes (asymmetric up/down tails; independent of $B_i, N_i$) \\
+  $\chi_i \defeq \E[e^{J_i}-1] = M_i(1)-1$ & Mean percentage price impact per jump (finite iff $\eta_{i,+}<1$) \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \note{Walk through every term of the SDE slowly. Emphasise why we separate the economic expected-price drift mu_i from the log-drift mu_i^X: the compensator ensures that changing jump parameters does not silently distort expected returns.}
+\end{frame}
+
+% ============================================================ 4b
+\begin{frame}{Kou Jump Law, MGF \& Joint L\'evy Exponent $\Psi(u,v)$}
+  \small
+  \textbf{Double-exponential jump density} (Kou~\cite{Kou2002}):
   \[
-    f_i(j)=\frac{p_i}{\eta_{i,+}}e^{-j/\eta_{i,+}}\one_{\{j>0\}}
-    +\frac{1-p_i}{\eta_{i,-}}e^{j/\eta_{i,-}}\one_{\{j<0\}}
+    f_i(y) = \underbrace{\frac{p_i}{\eta_{i,+}}e^{-y/\eta_{i,+}}\one_{\{y>0\}}}_{\text{up-jump (prob }p_i\text{, mean }\eta_{i,+}\text{)}}
+    + \underbrace{\frac{1-p_i}{\eta_{i,-}}e^{y/\eta_{i,-}}\one_{\{y<0\}}}_{\text{down-jump (prob }1-p_i\text{, mean }\eta_{i,-}\text{)}}
   \]
+  \textbf{Jump MGF} (analytic on the strip $-\eta_{i,-}^{-1} < s < \eta_{i,+}^{-1}$):
+  \[
+    M_i(s) \defeq \E[e^{s J_i}] = \frac{p_i}{1 - s\eta_{i,+}} + \frac{1-p_i}{1 + s\eta_{i,-}},
+    \qquad \chi_i = M_i(1)-1
+  \]
+  \textbf{Joint characteristic exponent} $\E[e^{iuX_{1,t}+ivX_{2,t}}] = e^{t\Psi(u,v)}$:
+  \[
+    \Psi(u,v) = \underbrace{i(\mu_1^X u + \mu_2^X v)}_{\text{drift}}
+    \underbrace{-\tfrac12(\sigma_1^2 u^2 + 2\rho\sigma_1\sigma_2 uv + \sigma_2^2 v^2)}_{\text{correlated diffusion}}
+    + \underbrace{\lambda_1(M_1(iu)-1) + \lambda_2(M_2(iv)-1)}_{\text{independent Kou jump blocks}}
+  \]
+  {\scriptsize\textbf{Headline WBTC/WETH fit} ($7{,}980$ 4h bars, 2023-01--2026-10): $\sigma_1=0.391$, $\sigma_2=0.527$, $\rho=0.946$; $\lambda_1=414$, $\lambda_2=284$, $\eta\approx0.7$--$1.6\%$ ($73\%$ of spread variance); $p_1=0.001, p_2=0.999$ sit on bounds (jump direction not identified).}
+  \note{Explain the exponential tails: heavier than Gaussian (leptokurtic, asymmetric) yet possessing a rational MGF with simple poles. That rational MGF is what makes the entire paper semi-analytic.}
+\end{frame}
+
+% ============================================================ 4c
+\begin{frame}{Why the Spread $Z_t = X_{1,t}-X_{2,t}$ Is Hyper-Exponential}
+  \small
+  Liquidation depends only on the log price ratio $Z_t \defeq X_{1,t} - X_{2,t}$. Subtracting $X_2$ flips the sign of WETH's jumps:
+  \vspace{0.2em}
+  \begin{columns}[T]
+    \begin{column}{0.48\linewidth}
+      \textbf{\alert{Downward jumps of $Z$ (liquidation risk):}}
+      \begin{itemize}
+        \item WBTC jumps \textbf{down} (rate $r_1 = 1/\eta_{1,-}$, intensity $\lambda_1(1-p_1)$)
+        \item WETH jumps \textbf{up} (rate $r_2 = 1/\eta_{2,+}$, intensity $\lambda_2 p_2$)
+      \end{itemize}
+      $\Rightarrow$ \textbf{2 downward exponential phases} with strictly positive weights.
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \textbf{\textcolor{forest}{Upward jumps of $Z$ (safety buffer grows):}}
+      \begin{itemize}
+        \item WBTC jumps \textbf{up} (rate $1/\eta_{1,+}$, intensity $\lambda_1 p_1$)
+        \item WETH jumps \textbf{down} (rate $1/\eta_{2,-}$, intensity $\lambda_2(1-p_2)$)
+      \end{itemize}
+      $\Rightarrow$ \textbf{2 upward exponential phases} with strictly positive weights.
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \textbf{Key mathematical payoff (Cai~\cite{Cai2009}):}
   \begin{itemize}
-    \item Fit: ECF $+$ second-moment penalty on $7{,}980$ four-hour WBTC/WETH returns (Aave v3, 2023-01 to 2026-10)
-    \item Many small jumps: $\approx280$--$410$/yr of $0.7$--$1.1\%$, $73\%$ of the spread variance
-    \item Jump \emph{direction} not identified: the fit puts $p_1,p_2$ on their bounds (WBTC only down, WETH only up)
-    \item \alert{Drift is not fitted}: its precision depends only on calendar length. Any stated view can be
-      substituted; the map is exact given its inputs
+    \item $Z_t$ is a \alert{hyper-exponential jump-diffusion} (positive mixing weights on each side).
+    \item \textbf{Memorylessness:} if a downward jump crosses the barrier $h_t=0$, the excess overshoot past $0$ is again exponential with the exact same rate ($r_1$ or $r_2$), independent of the prior path.
+    \item This turns an infinite-dimensional integro-differential equation (PIDE) into a \textbf{$3\times 3$ linear system}.
   \end{itemize}
-  \note{Each coin is a random walk with jumps up or down, each jump size exponential. We fit the shape on
-  3.7 years of four-hour data, but say honestly that the data cannot tell up-jumps from down-jumps. The drift
-  is an input, not an estimate.}
+  \note{Highlight the intuition: there are two ways a jump can liquidate you—your collateral crashes, or your borrowed asset spikes. Both have exponential tails, so Z is hyper-exponential (positive weights), not general mixed-exponential.}
 \end{frame}
 
 % ============================================================ 5
-\begin{frame}{From Two Assets to One Barrier}
+\begin{frame}{From Two Assets to One Barrier: Change of Numeraire}
   \small
-  Factorise with $H_T=e^{h_0+Z_T}$:
+  Factorise the killed payoff moment with $H_T=e^{h_0+Z_T}$:
   \[
-    \Pi_T^k=\Big(\frac{n_2}{b}\Big)^kS_{2,0}^k\;\underbrace{e^{kX_{2,T}}}_{\text{WETH factor}}\;
-    \underbrace{(e^{h_0+Z_T}-b)^k\,\one_{\{\tau>T\}}}_{\text{killed ratio}}
+    \Pi_T^k = \Big(\frac{n_2}{b}\Big)^k S_{2,0}^k\;\underbrace{e^{kX_{2,T}}}_{\text{WETH numeraire}}\;
+    \underbrace{(e^{h_0+Z_T}-b)^k\,\one_{\{\tau>T\}}}_{\text{depends ONLY on } Z}
   \]
-  Absorb the WETH factor by an exponential tilt
-  $\left.\frac{d\Pbb^{(k)}}{d\Pbb}\right|_{\mathcal F_T}=\frac{e^{kX_{2,T}}}{\E[e^{kX_{2,T}}]}$:
+  Define the exponential tilt (Esscher measure change, valid for $k\eta_{2,+}<1$):
   \[
-    \E[\Pi_T^k]=\Big(\frac{n_2}{b}\Big)^kS_{2,0}^k\,\E[e^{kX_{2,T}}]\;
+    \left.\frac{\diff\Pbb^{(k)}}{\diff\Pbb}\right|_{\mathcal F_T} \defeq e^{kX_{2,T}-T\Psi(0,-ik)}
+    \ \Longrightarrow\
+    \E[\Pi_T^k] = \Big(\frac{n_2}{b}\Big)^k S_{2,0}^k\,e^{T\Psi(0,-ik)}\;
     \E^{(k)}\!\left[(e^{h_0+Z_T}-b)^k\one_{\{\tau>T\}}\right]
   \]
-  Under $\Pbb^{(k)}$, $Z$ is still L\'evy with exponent
+  \textbf{What the tilt $\Pbb^{(k)}$ does to $Z_t$ (Lemma~4.1, still L\'evy!):}
   \[
-    \psi_Z^{(k)}(s)=\mu_Z^{(k)}s+\tfrac12\sigma_Z^2s^2+\lambda_1\big(M_1(s)-1\big)+\lambda_2\big(M_2(k-s)-M_2(k)\big)
+    \psi_Z^{(k)}(s) = \mu_Z^{(k)} s + \tfrac12\sigma_Z^2 s^2 + \lambda_1\big(M_1(s)-1\big) + \lambda_2\big(M_2(k-s)-M_2(k)\big)
   \]
-  \alert{A bivariate moment becomes a 1-D killed expectation of the log price ratio}
-  \note{The trick: measure everything in units of WETH. Then only the ratio of the two prices matters, and a
-  two-dimensional problem becomes one-dimensional. The tilt is just a reweighting of probabilities.}
+  \begin{itemize}\scriptsize
+    \item \textbf{Spread variance unchanged:} $\sigma_Z^2 = \sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2$.
+    \item \textbf{Girsanov drift shift:} $\mu_Z^{(k)} = (\mu_1^X-\mu_2^X) - k(\sigma_2^2 - \rho\sigma_1\sigma_2)$.
+    \item \textbf{WETH jump rates tilt:} $r_{2,+}^{(k)} = \eta_{2,-}^{-1} + k$ and $r_{2,-}^{(k)} = \eta_{2,+}^{-1} - k$ (requires $k\eta_{2,+}<1$); WBTC rates unchanged.
+  \end{itemize}
+  \note{The trick: measure everything in units of WETH. By Girsanov / Esscher tilting, Z stays a hyper-exponential Levy process with explicitly shifted drift and WETH jump rates. A 2-D killed moment becomes a 1-D problem.}
 \end{frame}
 
 % ============================================================ 6
-\begin{frame}{Laplace Transform: a $3\times3$ System}
+\begin{frame}{Laplace Transform \& The Explicit $3\times3$ Barrier System}
   \small
-  $U(t,z)=\E^{(k)}_z[g_k(Z_t)\one_{\{\tau>t\}}]$ solves $\partial_tU=\mathcal L^{(k)}U$, $U=0$ below $-h_0$.
-  Laplace in time:
-  \[
-    (q-\mathcal L^{(k)})\,\widehat U(q,z)=g_k(z;h_0),\qquad z>-h_0
-  \]
-  \begin{itemize}
-    \item Exponentials are eigenfunctions: $\mathcal L^{(k)}e^{\gamma z}=\psi^{(k)}_Z(\gamma)e^{\gamma z}$
-    \item $\psi^{(k)}_Z(\gamma)=q$ has three roots that decay towards the barrier
-    \item Three conditions: killing at the barrier $+$ one row per downward jump phase
-      (WBTC down-jumps, WETH up-jumps)
+  Let $U_k(t,x)\defeq \E^{(k)}_x[(e^{x+Z_t}-b)^k\one_{\{\tau>t\}}]$. Taking the Laplace transform $\widehat U_k(q,x)=\int_0^\infty e^{-qt}U_k(t,x)\,\diff t$ turns the PIDE into the resolvent ODE/integro-equation $(q-\mathcal L^{(k)})\widehat U_k(q,x) = (e^x-b)^k$ on $x>0$, $\widehat U_k=0$ on $x\le 0$.
+  \begin{itemize}\scriptsize
+    \item \textbf{Eigenrelation:} $\mathcal L^{(k)}e^{\gamma x}=\psi_Z^{(k)}(\gamma)e^{\gamma x}$. For real $q>0$, clearing denominators in $\psi_Z^{(k)}(\gamma)=q$ yields a \textbf{degree-6 polynomial} with 3 positive and 3 negative simple roots interlaced with the poles (Cai~\cite{Cai2009}).
+    \item \textbf{Ansatz} ($x>0$): particular polynomial forcing $+$ 3 decaying exponentials $\sum_{m=1}^3 B_m^{(k)}(q)\,e^{\gamma_{m+3}^{(k)}(q)x}$ (where $\operatorname{Re}\gamma_{m+3}<0$).
   \end{itemize}
+  \vspace{-0.3em}
   \[
-    \underbrace{\mathbf M_{\mathrm{bar}}^{(k)}(q)}_{3\times3}\,\mathbf B^{(k)}=-\mathbf b^{(k)}
-    \quad\xrightarrow{\ \text{Talbot}\ }\quad \E[\Pi_T^k],\ \surv
+    \underbrace{\begin{pmatrix}
+      1 & 1 & 1 \\[2pt]
+      \dfrac{r_{1,-}^{(k)}}{r_{1,-}^{(k)}+\gamma_4} & \dfrac{r_{1,-}^{(k)}}{r_{1,-}^{(k)}+\gamma_5} & \dfrac{r_{1,-}^{(k)}}{r_{1,-}^{(k)}+\gamma_6} \\[8pt]
+      \dfrac{r_{2,-}^{(k)}}{r_{2,-}^{(k)}+\gamma_4} & \dfrac{r_{2,-}^{(k)}}{r_{2,-}^{(k)}+\gamma_5} & \dfrac{r_{2,-}^{(k)}}{r_{2,-}^{(k)}+\gamma_6}
+    \end{pmatrix}}_{\mathbf M_{\mathrm{bar}}^{(k)}(q)\text{ (Cauchy det }\neq 0\text{, Lemma~4.2)}}
+    \begin{pmatrix} B_1^{(k)} \\ B_2^{(k)} \\ B_3^{(k)} \end{pmatrix}
+    = -\mathbf b^{(k)}(q)
+    \quad\xrightarrow{\ \text{Talbot~\cite{Talbot1979}}\ }\quad \E[\Pi_T^k],\ \surv
   \]
-  \vspace{-0.2em}
-  Sanity check (no jumps, no drift): reflection principle $\liq=2\big(1-\Phi(h_0/\sigma\sqrt T)\big)$
-  \hfill details: backup~\ref{bk:resolvent}, \ref{bk:talbot}
-  \note{Transform time away; then the problem is a small linear system, three equations, at each point of
-  the inversion contour. Talbot's method turns it back into a one-month answer. If asked about root
-  failures on the contour: backup slide; they sit where the weight is below e to the minus 63.}
+  {\scriptsize \textbf{Three rows:} (1) absorption $\widehat U_k(q,0)=0$; (2) cancels WBTC down-jump integral ($r_{1,-}^{(k)}$); (3) cancels WETH up-jump integral ($r_{2,-}^{(k)}$). \hfill backup~\ref{bk:resolvent}, \ref{bk:talbot}}
+  \note{Show the actual 3x3 matrix! Row 1 enforces zero at the barrier; Rows 2 and 3 cancel the two exponential jump integrals below zero. Its determinant is a Cauchy determinant, so invertibility is proved in closed form (Lemma 4.2). Then Talbot contour inversion brings us back from Laplace parameter q to horizon T.}
 \end{frame}
 
 % ============================================================ 7
@@ -238,6 +295,31 @@
   \note{When you are liquidated you do not lose everything: you keep what is left after the liquidator's
   bonus. A jump can push you past the line, which costs a little more; here about 4\%. Only if jumps were
   twenty times larger would the average leftover turn negative, which is bad debt.}
+\end{frame}
+
+% ============================================================ 7b
+\begin{frame}{Overshoot Law, Bivariate Tilts \& Closed-Form Bad Debt}
+  \small
+  At liquidation $\tau$, write $u \defeq -h_\tau \ge 0$ for the \alert{overshoot} past the barrier $h=0$.
+  \begin{itemize}\scriptsize
+    \item \textbf{Bivariate hitting transform:} tilting by $e^{a_1 X_{1,t}+a_2 X_{2,t}-t\Psi_{\mathrm M}(a_1,a_2)}$ gives the joint hitting moments $\mathrm{Hit}(a_1,a_2)\defeq \E[e^{a_1 X_{1,\tau}+a_2 X_{2,\tau}}\one_{\{\tau\le T\}}]$ from the \textbf{same} $3\times 3$ barrier system $\implies$ exact $\E[R_\tau\one]$ and $\E[R_\tau^2\one]$.
+    \item \textbf{Overshoot law (Proposition~5.1, Cai~\cite{Cai2009}):} by memorylessness, crossing happens in only three ways:
+  \end{itemize}
+  \vspace{-0.3em}
+  \[
+    \E\!\left[f(u)\,\one_{\{\tau\le T\}}\right]
+    = \underbrace{P_0\,f(0)}_{\substack{\text{creeping atom}\\(\text{diffusion hits }u=0)}}
+    + \underbrace{P_1\!\int_0^\infty f(u)\,r_1 e^{-r_1 u}\,\diff u}_{\text{WBTC down-jump }(r_1=1/\eta_{1,-})}
+    + \underbrace{P_2\!\int_0^\infty f(u)\,r_2 e^{-r_2 u}\,\diff u}_{\text{WETH up-jump }(r_2=1/\eta_{2,+})}
+  \]
+  \begin{itemize}\scriptsize
+    \item Weights $(P_0,P_1,P_2)$ solve a $3\times 3$ linear system from $f(u)=e^{-ju}$ ($j=0,1,2$); $P_0+P_1+P_2=\liq(T)$.
+    \item \textbf{Closed-form bad debt:} recovery $R_\tau \le 0 \iff u \ge u^\star \defeq -\log\big(b(1+\ell)\big)$ ($0.200$ at $b=0.78,\ell=0.05$):
+    \[
+      \Pbb(\text{bad debt by } T) = P_1 e^{-r_1 u^\star} + P_2 e^{-r_2 u^\star}
+    \]
+  \end{itemize}
+  \note{Explain creeping clearly: Brownian diffusion touches the barrier continuously with zero overshoot (an atom at 0). Jumps punch through the barrier; by memorylessness, the leftover excess past 0 is again exponential. Bad debt occurs iff the overshoot exceeds u* = 20\%, which integrates in one line.}
 \end{frame}
 
 % ============================================================ 8
@@ -438,11 +520,12 @@
   \begin{center}
   \begin{tabular}{lcc}
   \toprule
-  WBTC/WETH, daily, annualised & ECF fit without the penalty & Realised \\
+  WBTC/WETH, daily, annualised (EWM-demeaned) & ECF fit without penalty & Realised (Table~S.1) \\
   \midrule
-  Correlation & $0.50$ & $0.81$ \\
-  Spread variance & $0.23$ & $0.14$ \\
-  Break-even $\nu^\star$ & $+0.049$ & $-0.023$ \\
+  WBTC variance $\mathrm{Var}\,X_1$ & $0.154$ & $0.194$ \\
+  Covariance $\mathrm{Cov}(X_1,X_2)$ & $0.106$ & $0.216$ \\
+  Spread variance $\mathrm{Var}\,Z$ & $0.228$ & $0.128$ \\
+  Break-even $\nu^\star_{\mathrm{Kelly}}$ & $+0.049$ & $-0.023$ \\
   \bottomrule
   \end{tabular}
   \end{center}
@@ -481,6 +564,51 @@
 \end{frame}
 
 % ============================================================ 17
+\begin{frame}{Can ML Replace the $3\times 3$ Resolvent? Walk-Forward Test}
+  \small
+  \vspace{-0.4em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.57\textwidth}
+      \includegraphics[width=\linewidth]{../results/ml_hybrid_20261212/fig_ml_hybrid_brier.pdf}
+      \vspace{0.5em}
+      {\scriptsize\color{muted}\textbf{Walk-forward protocol (zero lookahead):} 33 OOS months
+      (2024-01--2026-09). For each month $m$, ML trains strictly on daily windows ending $\le m$
+      ($18$ lagged vol, correlation, jump \& Aave carry features). Base Kou jump template
+      calibrated strictly on 2023 data; paired bootstrap $p$-values ($10{,}000$ draws).}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \vspace{0.2em}
+      \begin{tabular}{lccc}
+        \toprule
+        \scriptsize Model & \scriptsize $0.05$ & \scriptsize $0.10$ & \scriptsize $0.15$ \\
+        \midrule
+        \scriptsize Static Kou (paper) & \scriptsize \textbf{0.274} & \scriptsize 0.210 & \scriptsize 0.081 \\
+        \scriptsize Direct GBDT clf & \scriptsize \alert{0.412} & \scriptsize \alert{0.314} & \scriptsize \alert{0.128} \\
+        \scriptsize GBDT $\to 3\times3$ Kou & \scriptsize 0.309 & \scriptsize 0.216 & \scriptsize 0.092 \\
+        \scriptsize RF $\to 3\times3$ Kou & \scriptsize 0.292 & \scriptsize \textbf{0.208} & \scriptsize 0.090 \\
+        \scriptsize HAR-Ridge $\to$ Kou & \scriptsize 0.282 & \scriptsize 0.226 & \scriptsize \textbf{0.080} \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.5em}
+      \begin{itemize}\scriptsize
+        \item \alert{ML cannot fix drift}: walk-forward $R^2_{\mathrm{OOS}}=-0.94$ (GBDT), $-1.02$ (Ridge)
+        \item \alert{Pure ML fails calibration}: direct GBDT inflates Brier $+50$--$58\%$ and cannot price overshoot or bad debt
+        \item \textbf{Hybrid ML $\to 3\times3$ Kou} cuts GBDT Brier by $25$--$31\%$ ($p=0.065$ at $h_0=0.05$, $p=0.004$ at $0.10$)
+        \item \textbf{Next step}: train ML state layer cross-sectionally ($37$ pairs) with perp funding \& implied vol
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{Since this is an ML-in-finance session, we tested directly whether gradient boosting can replace or
+  improve the analytical map, strictly walk-forward over the same 33 months with zero lookahead. Three findings.
+  First, ML cannot beat Merton's blur on drift: OOS R-squared is minus 0.94 for GBDT and minus 1.02 for Ridge.
+  Second, pure ML classifiers for liquidation suffer severe overconfidence, inflating Brier error by over 50
+  percent, and cannot output recovery or bad debt. Third, a physics-informed hybrid—feeding ML volatility
+  forecasts into our 3x3 Kou resolvent—cuts GBDT's Brier error by 25 to 31 percent and matches the static Kou
+  frontier. On one pair, the analytical barrier physics does the heavy lifting; ML's real upside is as a
+  cross-sectional state-input layer across all 37 pairs.}
+\end{frame}
+
+% ============================================================ 18
 \begin{frame}{Take-Aways}
   \begin{itemize}
     \item A leveraged DeFi long--short book is \alert{one scalar first-passage problem} in $h_0$
@@ -489,8 +617,8 @@
     \item Sizing hinges on one break-even drift: $\approx0$ in the full-history fit, $-2.3\%$/yr model-free,
       \alert{sign changes by year}
     \item Ex post, leverage rarely paid ($4/37$ pairs at $1.25\times$, none significant)
-    \item The output is \alert{the map}, not a leverage number: it evaluates a buffer under a stated drift view or
-      stress scenario
+    \item \alert{ML + physics}: pure ML fails drift ($R^2<0$) and barrier calibration; feeding ML into the
+      $3\times3$ resolvent cuts Brier error $25$--$31\%$
     \item Crash of late 2026: spread right, legs' tails wrong; bad debt is a scenario quantity, not a forecast
   \end{itemize}
   \vfill
@@ -583,7 +711,7 @@
     +\sum_{m=1}^{3}B_m^{(k)}(q;h_0)\,e^{\gamma_{m+3}(q)(z+h_0)}
   \]
   \begin{itemize}
-    \item $\psi_Z^{(k)}(\gamma)=q$: degree-six characteristic equation (Sepp~\cite{Sepp2004} idea)
+    \item $\psi_Z^{(k)}(\gamma)=q$: degree-six characteristic equation (hyper-exponential interlacing of Cai~\cite{Cai2009}, extending the degree-four DEJD case of Kou--Wang~\cite{KouWang2003} and Sepp~\cite{Sepp2004})
     \item Three admissible roots $\gamma_4,\gamma_5,\gamma_6$ $+$ three boundary conditions:
     \[
       \underbrace{\mathbf M_{\mathrm{bar}}^{(k)}(q)}_{3\times3}\underbrace{\mathbf B^{(k)}}_{3\times1}

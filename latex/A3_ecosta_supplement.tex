@@ -35,6 +35,7 @@
 \newcommand{\F}{\mathcal{F}}
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\defeq}{\mathrel{\overset{\mathrm{def}}{=}}}
 
 % ==== THEOREM ENVIRONMENTS ====
 \theoremstyle{plain}
@@ -87,13 +88,13 @@ M_c(a_1,a_2)=\frac{p_c}{(1-a_1\eta^c_{1,+})(1-a_2\eta^c_{2,+})}
 The log drifts $\mu_i^X$ subtract the common compensator $\lambda_c(M_c(\mathbf e_i)-1)$ as well,
 so that $\mu_i$ keeps its meaning as expected price growth.
 
-\paragraph{The spread stays mixed-exponential.} Under the tilt $e^{aX_1+bX_2}$ of
+\paragraph{The spread stays hyper-exponential.} Under the tilt $e^{a_1X_1+a_2X_2}$ of
 Sections~\ref{sec:tilted} and~\ref{sec:overshoot}, the sizes of a common upward jump are exponential
-with rates $\alpha_1=1/\eta^c_{1,+}-a$ and $\alpha_2=1/\eta^c_{2,+}-b$, and $Z$ moves by $E_1-E_2$.
+with rates $\alpha_1=1/\eta^c_{1,+}-a_1$ and $\alpha_2=1/\eta^c_{2,+}-a_2$, and $Z$ moves by $E_1-E_2$.
 A difference of two independent exponentials is an upward exponential of rate $\alpha_1$ with
 probability $\alpha_2/(\alpha_1+\alpha_2)$ and a downward exponential of rate $\alpha_2$ otherwise;
-a common downward jump splits in the same way with rates $\beta_1=1/\eta^c_{1,-}+a$ and
-$\beta_2=1/\eta^c_{2,-}+b$. The spread is therefore L\'evy with $n_+=4$ upward and $n_-=4$
+a common downward jump splits in the same way with rates $\beta_1=1/\eta^c_{1,-}+a_1$ and
+$\beta_2=1/\eta^c_{2,-}+a_2$. The spread is therefore L\'evy with $n_+=4$ upward and $n_-=4$
 downward exponential phases (two idiosyncratic, two common on each side), and
 Proposition~\ref{prop:Ubar} carries over with only the counts changed: the characteristic equation is a polynomial of degree
 $2+n_++n_-=10$, with $n_++1$ roots of positive and $n_-+1$ of negative real part for $q>0$, and the
@@ -110,10 +111,10 @@ The implementation reproduces the $3\times3$ results to $10^{-11}$ at $\lambda_c
 $\lambda_c=12$ added to the recent-window benchmark, a bridge-corrected simulation within one standard error
 ($p_{\mathrm{liq}}=0.4409$ against $0.4422\pm0.0016$ at $h_0=0.07$); one evaluation takes $0.03$\,s.
 
-\paragraph{Calibration.} We refit the three calibrations of Table~\ref{tab:fullhist} with the
+\paragraph{Calibration.} We refit the four calibrations of Table~\ref{tab:fullhist} with the
 pipeline of Appendix~\ref{sec:calibration}, the anchors acting on each leg's marginal jump law, so
 that the split between idiosyncratic and common jumps is set by co-movement alone. The
-\emph{ECF-only} variants drop the moment penalty ($\kappa_m=0$); the \emph{moment-matched} ones keep
+ECF-only variants drop the moment penalty ($\kappa_m=0$); the moment-matched ones keep
 it, as the paper's estimator does.
 
 \begin{table}[ht]
@@ -123,25 +124,25 @@ it, as the paper's estimator does.
  & ECF distance & $\mathrm{Var}\,X_1$ & $\mathrm{Cov}$ & $\mathrm{Var}\,Z$ & $\nu^\star_{\mathrm{Kelly}}$ & $p_{\mathrm{liq}}$, $h_0=0.10$ \\
  & ($\times10^{-3}$) & \multicolumn{3}{c}{per year} & & \\
 \midrule
-\multicolumn{7}{l}{\emph{Full history, 4h (headline)}} \\
+\multicolumn{7}{l}{Full history, 4h (headline)} \\
 \quad Sample & - & $0.193$ & $0.199$ & $0.141$ & $-0.006$ & - \\
 \quad Paper (moment-matched) & $13.04$ & $0.194$ & $0.195$ & $0.152$ & $-0.0005$ & $0.316$ \\
 \quad ECF only, independent & $1.96$ & $0.138$ & $0.066$ & $0.247$ & $+0.073$ & $0.425$ \\
 \quad ECF only, common jumps & $1.98$ & $0.142$ & $0.099$ & $0.186$ & $+0.043$ & $0.361$ \\
 \quad Paper with common jumps & $7.96$ & $0.195$ & $0.195$ & $0.153$ & $+0.0002$ & $0.305$ \\
-\multicolumn{7}{l}{\emph{Full history, daily}} \\
+\multicolumn{7}{l}{Full history, daily} \\
 \quad Sample & - & $0.194$ & $0.216$ & $0.128$ & $-0.023$ & - \\
 \quad Paper (moment-matched) & $8.12$ & $0.194$ & $0.214$ & $0.133$ & $-0.019$ & $0.259$ \\
 \quad ECF only, independent & $2.78$ & $0.154$ & $0.106$ & $0.228$ & $+0.049$ & $0.359$ \\
 \quad ECF only, common jumps & $2.69$ & $0.167$ & $0.131$ & $0.213$ & $+0.036$ & $0.344$ \\
 \quad Paper with common jumps & $5.87$ & $0.195$ & $0.213$ & $0.137$ & $-0.018$ & $0.254$ \\
-\multicolumn{7}{l}{\emph{2024 onward, 4h}} \\
+\multicolumn{7}{l}{2024 onward, 4h} \\
 \quad Sample & - & $0.200$ & $0.222$ & $0.153$ & $-0.025$ & - \\
 \quad Paper (moment-matched) & $11.37$ & $0.200$ & $0.218$ & $0.164$ & $-0.018$ & $0.328$ \\
 \quad ECF only, independent & $1.89$ & $0.128$ & $0.083$ & $0.235$ & $+0.046$ & $0.410$ \\
 \quad ECF only, common jumps & $1.88$ & $0.134$ & $0.089$ & $0.228$ & $+0.045$ & $0.404$ \\
 \quad Paper with common jumps & $7.19$ & $0.201$ & $0.218$ & $0.165$ & $-0.017$ & $0.319$ \\
-\multicolumn{7}{l}{\emph{Recent window, 4h, 2026-03 to 08}} \\
+\multicolumn{7}{l}{Recent window, 4h, 2026-03 to 08} \\
 \quad Sample & - & $0.139$ & $0.158$ & $0.069$ & $-0.022$ & - \\
 \quad Paper (moment-matched) & $8.49$ & $0.139$ & $0.157$ & $0.071$ & $-0.018$ & $0.143$ \\
 \quad ECF only, independent & $2.02$ & $0.081$ & $0.073$ & $0.112$ & $+0.008$ & $0.246$ \\
@@ -160,7 +161,7 @@ the shape parameters differ across rows. Scripts \texttt{common\_jumps\_calibrat
 \end{table}
 
 \paragraph{Results.} Table~\ref{tab:common} separates the two effects.
-\emph{(i)} Without the moment penalty the ECF fit misses the second moments. It understates both
+(i) Without the moment penalty the ECF fit misses the second moments. It understates both
 legs' variances and, by much more, their covariance ($0.066$ against $0.199$ in the four-hourly full
 history, $0.106$ against $0.216$ in the daily one, $0.073$ against $0.158$ in the recent window), so it
 overstates the spread variance by $55$-$80\%$ and turns the Kelly break-even, collateral variance minus
@@ -168,12 +169,12 @@ covariance plus jump terms, positive ($+0.008$ to $+0.073$) where the realised o
 $-0.025$. The estimator matches the
 characteristic function over the grid of Appendix~\ref{sec:calibration} and is anchored on the
 tails; it fits the body of the joint law and not its second moments.
-\emph{(ii)} Common jumps alone do not repair this: fitted without the penalty they change the ECF
+(ii) Common jumps alone do not repair this: fitted without the penalty they change the ECF
 distance by $-5\%$ to $+1\%$, raise the covariance only partly and leave the break-even positive
 ($+0.036$ instead of $+0.049$ in the daily full history, $+0.043$ instead of $+0.073$ in the
 four-hourly one). The misfit is a property of the estimator, not
 of the independent-jump restriction.
-\emph{(iii)} With the penalty the break-even is $-0.016$ to $-0.019$ in the daily, 2024 and
+(iii) With the penalty the break-even is $-0.016$ to $-0.019$ in the daily, 2024 and
 recent-window calibrations, with or without common jumps, and within $0.001$ of zero in the
 four-hourly full history ($-0.0005$, and $+0.0002$ with common jumps: the only change of sign). That agreement is largely by construction: the penalty matches the variance and
 covariance, so the remaining gap of $0.003$-$0.008$ is mostly the jump terms. What common jumps buy
@@ -280,7 +281,7 @@ small at a monthly horizon.
 \subsection{Carry as an effective drift}\label{sec:carry-drift}
 With supply rate $r_s$ on $S_1$ and borrow rate $r_b$ on $S_2$, constant over $[0,T]$,
 $V_{1,t}=n_1S_{1,0}e^{X_{1,t}+r_st}$ and $V_{2,t}=n_2S_{2,0}e^{X_{2,t}+r_bt}$, so
-$h_t=h_0+Z_t+ct$ with net carry $c:=r_s-r_b$. The carry-adjusted log-prices $X_{i,t}+r_it$ are Kou
+$h_t=h_0+Z_t+ct$ with net carry $c\defeq r_s-r_b$. The carry-adjusted log-prices $X_{i,t}+r_it$ are Kou
 processes with the same diffusion and jump law and drifts $\mu_i+r_i$.
 
 \begin{proposition}[Carry is an effective drift]\label{prop:carry}
@@ -295,7 +296,7 @@ full window, collateral with positive LTV, debt with borrowing enabled) gives ei
 reserves and $37$ ordered pairs. The diagnostic is
 the number of barrier standard deviations carry is worth over the horizon,
 \begin{equation}\label{eq:carry-ratio}
-\mathrm{CB}:=\frac{c\,T}{\bar\sigma_Z\sqrt{T}},
+\mathrm{CB}\defeq \frac{c\,T}{\bar\sigma_Z\sqrt{T}},
 \end{equation}
 with $\bar\sigma_Z$ the realised total volatility of daily $Z$ (hourly oracle noise would inflate it:
 $0.39$ against $0.08$ for wstETH/WETH) and $T=1/12$.
@@ -410,7 +411,7 @@ $A(\gamma)=\bigl(\begin{smallmatrix} q+q_1-\psi^1(\gamma) & -q_1\\ -q_2 & q+q_2-
 
 \begin{proposition}[Regime-switching killed resolvent]\label{prop:regime}
 Writing $\psi^i=N^i/D$ with the common quartic $D$, $\Delta(s)D(s)^2=\widetilde N^1\widetilde N^2-q_1q_2D^2$
-with $\widetilde N^i:=(q+q_i)D-N^i$ is a degree-$12$ polynomial with exactly six roots of negative real
+with $\widetilde N^i\defeq (q+q_i)D-N^i$ is a degree-$12$ polynomial with exactly six roots of negative real
 part for $\operatorname{Re}q>0$ (since $|\Delta(i\omega)|\ge(\operatorname{Re}q+q_1)(\operatorname{Re}q+q_2)-q_1q_2>0$,
 no root crosses the imaginary axis as the switching rates grow from zero). The six boundary conditions (absorption and the two
 downward-phase conditions in each state) give, for $i,d=1,2$,
